@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12 實作題｜助教版：連段傷害遞減與破招獎勵</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f3f5f7; color: #202b36;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-size: 17px; line-height: 1.8;
+    }
+    main {
+      max-width: 960px; margin: 40px auto; padding: 40px 48px;
+      background: #fff; border: 1px solid #e1e6eb; border-radius: 12px;
+    }
+    h1, h2, h3 { line-height: 1.4; color: #172d46; }
+    h1 { margin-top: 0; font-size: 2rem; }
+    h2 { margin-top: 2rem; padding-bottom: .35rem; border-bottom: 1px solid #e1e6eb; font-size: 1.4rem; }
+    h3 { margin-top: 1.5rem; font-size: 1.15rem; }
+    p { margin: .8rem 0; }
+    ul, ol { padding-left: 1.7rem; }
+    li { margin: .6rem 0; }
+    table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+    th, td { padding: .65rem .9rem; border: 1px solid #dbe2e8; text-align: left; }
+    th { background: #edf3f8; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    code { font-family: Consolas, "Cascadia Code", monospace; font-size: .9em; overflow-wrap: anywhere; }
+    :not(pre) > code { padding: .15em .35em; background: #eef2f6; border-radius: 4px; }
+    pre {
+      padding: 20px; background: #f6f8fa; border: 1px solid #dbe2e8;
+      border-radius: 8px; overflow-x: auto; line-height: 1.6;
+    }
+    pre code { overflow-wrap: normal; }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; }
+      h1 { font-size: 1.65rem; }
+      th, td { padding: .5rem; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      h1, h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre code { overflow-wrap: anywhere; }
+    }
+
+    body { overflow-wrap: anywhere; }
+    code { font-size: 16px; }
+    h4, h5 { font-size: 17px; line-height: 1.5; color: #172d46; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { overflow-wrap: anywhere; }
+    th, td { vertical-align: top; overflow-wrap: anywhere; }
+    /* 表格內的識別字（如 CounterHit）不拆字，欄寬依它撐開。 */
+    td code, th code { white-space: nowrap; overflow-wrap: normal; }
+    .prompt-example { margin: 20px 0; padding: 14px 18px; border: 1px solid #cbdced; border-radius: 8px; background: #f8fbff; }
+    .prompt-example summary { cursor: pointer; color: #17456c; font-weight: 700; font-size: 17px; }
+    .prompt-example summary:focus-visible { outline: 3px solid #326daa; outline-offset: 4px; }
+    nav { padding: 12px 16px; background: #edf3f8; border-radius: 8px; }
+    nav ul { margin: 0; }
+    .page-nav {
+      position: fixed; top: 24px; bottom: 24px; left: 20px; width: 280px;
+      overflow-y: auto; overscroll-behavior: contain; background: #fff;
+      border: 1px solid #dbe2e8; padding: 18px 12px; border-radius: 12px;
+    }
+    .page-nav strong { display: block; padding: 0 10px 10px; color: #172d46; }
+    .page-nav a {
+      display: block; padding: 7px 10px; margin: 2px 0; border-radius: 6px;
+      color: #294761; text-decoration: none; font-size: 16px; line-height: 1.5;
+    }
+    .page-nav a.sub { padding-left: 24px; }
+    .page-nav a.step { padding-left: 36px; border-left: 2px solid #dbe2e8; margin-left: 10px; }
+    .page-nav a:hover { background: #edf3f8; }
+    .page-nav a[aria-current="location"] { background: #dceafa; color: #123d6a; font-weight: 700; }
+    .page-nav a:focus-visible { outline: 3px solid #326daa; outline-offset: 1px; }
+    main { margin: 24px 24px 40px 324px; max-width: 1060px; }
+    main h1, main h2, main h3, main h4 { scroll-margin-top: 24px; }
+    @media (max-width: 1000px) {
+      .page-nav { position: static; width: auto; max-height: 260px; margin: 16px; }
+      main { margin: 16px; padding: 28px; }
+    }
+    @media print {
+      .page-nav { display: none; }
+      main { margin: 0; padding: 0; max-width: none; }
+    }
+
+    .prompt-guide { margin: 20px 0; padding: 14px 18px; border: 1px solid #cbdced; border-radius: 8px; background: #f8fbff; }
+    .prompt-guide summary { cursor: pointer; color: #17456c; font-weight: 700; font-size: 17px; }
+    .prompt-guide summary:focus-visible { outline: 3px solid #326daa; outline-offset: 4px; }
+    .prompt-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .copy-prompt { font: inherit; font-size: 16px; cursor: pointer; color: #17456c; background: #edf3f8; border: 1px solid #9db4ca; border-radius: 6px; padding: 6px 12px; }
+    .copy-prompt:hover { background: #dceafa; }
+    .copy-prompt:focus-visible { outline: 3px solid #326daa; outline-offset: 3px; }
+    .copy-status { font-size: 16px; color: #294761; }
+    @media print { .prompt-tools { display: none; } }
+</style>
+</head>
+<body><nav class="page-nav" aria-label="章節導覽"><strong>Week 12 · 章節導覽</strong><a class="section" href="#week-12" data-section="week-12">回到頁首</a>
+<a class="section" href="#_1" data-section="_1">參考設計</a>
+<a class="section" href="#ai" data-section="ai">AI 解法</a>
+<a class="sub" href="#_2" data-section="_2">開始前</a>
+<a class="sub" href="#1" data-section="1">第 1 步：共用開場（兩段）</a>
+<a class="sub" href="#2" data-section="2">第 2 步：共用提示詞</a>
+<a class="sub" href="#3" data-section="3">第 3 步：設計需求</a>
+<a class="sub" href="#4-spec" data-section="4-spec">第 4 步：回答提問、確認 SPEC</a>
+<a class="section" href="#_3" data-section="_3">判讀重點</a>
+<a class="sub" href="#_4" data-section="_4">展示後的口頭說明</a>
+<a class="section" href="#_5" data-section="_5">可以追問</a></nav><main>
+<h1 id="week-12">Week 12 實作題｜助教版：連段傷害遞減與破招獎勵</h1>
+<h2 id="_1">參考設計</h2>
+<p>助教照做時用這組數值，批改時不要求學生相同。</p>
+<table>
+<thead>
+<tr>
+<th>規則</th>
+<th>參考值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>連段</td>
+<td>受擊方在 <code>Hitstun</code> 中又被打中，算同一段連段的下一擊；受擊方不在 <code>Hitstun</code> 時被打中，從第 1 擊重新算</td>
+</tr>
+<tr>
+<td>遞減倍率</td>
+<td>第 1 擊 100%，之後每擊少 20%，最低 40%：100%、80%、60%、40%、40%…</td>
+</tr>
+<tr>
+<td>小數</td>
+<td>四捨五入；原始傷害大於 0 時至少扣 1</td>
+</tr>
+<tr>
+<td>破招傷害</td>
+<td>×1.2，與遞減倍率相乘後再四捨五入</td>
+</tr>
+<tr>
+<td>破招硬直</td>
+<td>原始 Hitstun 大於 0 時加 10 設計幀；原始為 0 時不加，維持只扣血</td>
+</tr>
+<tr>
+<td>重設時機</td>
+<td>下一次命中時，依受擊方當下是否仍在 <code>Hitstun</code> 決定，不另外在硬直結束時清零</td>
+</tr>
+<tr>
+<td>參數位置</td>
+<td>新增一個 <code>UDeveloperSettings</code> 子類別，放每擊遞減量、下限、破招傷害倍率、破招硬直加成四個參數；企劃在 Project Settings 的 Game 分類調整，值存在 <code>DefaultGame.ini</code></td>
+</tr>
+</tbody>
+</table>
+<p>重設採「下一擊時判斷」：防禦成功、受擊方恢復可行動與擊倒，都會讓下一擊看到受擊方不在 <code>Hitstun</code>，自然回到第 1 擊。這樣不必掛新的狀態轉移回呼，是最少改動的做法。學生若改成在硬直結束時清零，也符合題目。</p>
+<p>參數選 <code>UDeveloperSettings</code>，理由是全場只有一份：玩家與 CPU 一定套用同一組值，也沿用了專案既有的 <code>UTndaDataTableSettings</code> 慣例。命中時以 <code>GetDefault&lt;&gt;()</code> 讀取，在 Project Settings 改值後，下一次命中應該就會用新值。PIE 中修改是否立即生效尚未實測。</p>
+<p>學生的其他做法也接受，但各有要注意的地方：</p>
+<ul>
+<li><strong>角色 Blueprint 的 <code>UPROPERTY</code></strong>：玩家和 CPU 的 Blueprint 各存一份，兩邊可能不一致。</li>
+<li><strong>DamageTable 新增欄位</strong>：可以做到每招不同，但要改 Row 結構、Reader 與 CSV，改完要 Reimport。</li>
+<li><strong>Console 變數</strong>：可以即時調，但重開 PIE 就回到預設值，企劃的調整存不下來。</li>
+<li><strong>寫死在 C++ 的常數</strong>：不符合題目。</li>
+</ul>
+<h2 id="ai">AI 解法</h2>
+<p>先貼兩段共用開場，再貼一段共用提示詞，最後只交設計需求。工程提示詞不另外寫，由 AI 讀專案後提問，再整理成 SPEC。SPEC 內含實作設計五步、手動驗證清單與分階段工單。助教在過程中做四件事：回答 AI 的提問、確認 SPEC、檢查每張工單的異動導覽、照手動驗證步驟操作並回報結果。建置、PIE 與自動化測試都由助教操作，AI 只提供步驟。</p>
+<p>助教實際照做的每輪輸入、工具呼叫與 AI 回覆，見<a href="#dev-log">完整開發歷程</a>。</p>
+<h3 id="_2">開始前</h3>
+<ul>
+<li>從 week-12 tag 開新分支。</li>
+<li>開啟 Unreal Editor 與 unreal-mcp，再在專案根目錄啟動 AI 代理。</li>
+<li>這題會改 header。AI 會給停止 PIE、關閉 Editor、建置與重開的步驟，由助教操作後回報結果。</li>
+</ul>
+<h3 id="1">第 1 步：共用開場（兩段）</h3>
+<p>依序貼上 <a href="#shared-prompt">共用 AI 提示詞</a> 的「共用開場 1」與「共用開場 2」。兩段共用開場引用的文件、資產路徑與 <code>.codex/config.toml</code> 的 MCP 位址，在 week-12 專案都已核對存在。先貼第一段，收到回覆後再貼第二段。</p>
+<h3 id="2">第 2 步：共用提示詞</h3>
+<p>再貼其中的「共用提示詞」。貼完後確認 AI 只回指定的一句話。</p>
+<h3 id="3">第 3 步：設計需求</h3>
+<p>格式沿用 week-11 講稿的「示範需求」。這裡只寫玩家看到的規則、數值與驗收目標；連段計數放在哪、參數存在哪、Log 怎麼印，都讓 AI 查完專案再提出。</p>
+<div class="prompt-tools"><button type="button" class="copy-prompt" data-copy-target="ai-prompt-1" aria-controls="ai-prompt-1">複製提示詞</button><span class="copy-status" role="status" aria-live="polite"></span></div><pre id="ai-prompt-1"><code class="language-markdown"># 需求：連段傷害遞減與破招獎勵
+我想讓連段打越多下傷害越低，並獎勵搶在對手出招時先打中對手的破招；兩套規則的數值由企劃在 Editor 調整。
+# 規格
+- 連段：受擊方在受擊硬直中又被打中，算同一段連段的下一擊；受擊方恢復可行動、防禦成功或被擊倒後，下一次命中從第 1 擊重新算。
+- 遞減：第 1 擊 100%，之後每擊少 20%，最低 40%；四捨五入，原始傷害大於 0 時至少扣 1。
+- 破招：傷害 ×1.2，與遞減相乘後再四捨五入；受擊硬直加 10 設計幀，原始硬直為 0 的招式不加。
+- 截擊、確反與一般命中維持原本的傷害與硬直。
+- 玩家與 CPU 都套用；DamageTable 與 CommandTable 的數值不變。
+- 遞減與破招的數值都由企劃在 Editor 調整，玩家與 CPU 共用同一組值，改完不需重新建置 C++；上面的數字是預設值。
+- 每次扣血在 Output Log 看得到連段第幾擊、原始傷害、是否破招、實際扣血與實際硬直。
+- 不做新 UI、連段數字顯示、特效與音效，不調整招式幀數與 Link。
+# 驗收目標
+- 情境 E（1→4→2）CPU 依序扣 10、16、9；情境 D（1→4→5）依序扣 10、16、6。
+- 情境 C 的 CPU 確反不加成，Player 依序扣 10、16、6。
+- 情境 A 的破招扣 12、受擊硬直 39 幀；情境 B 的截擊扣 10、受擊硬直 29 幀。
+- 連段結束後重新起手，第一擊回到原始傷害；被防禦不累計連段數。
+- 新增可重播的情境 H（`tnda.Debug.FrameScenario H`），由我在 PIE 執行：X 破招後收招再出 X，第二個 X 是連段第 2 擊、扣 8；一般命中做同樣操作，第二個 X 從第 1 擊算、扣 10。
+- 不重新建置，在 Editor 把最低倍率改成 100%，情境 E 依序扣 10、20、15；改回後恢復。
+- 我在 Session Frontend 跑既有自動化測試仍通過；除了情境 A 的幀優勢會因破招硬直加成而變大，其他情境的幀優勢不變。
+# 現在開始
+接續 week-12 專案；傷害來源是 _DataTable/DamageTable.csv（DT_Damage），命中分類沿用專案既有的破招／截擊／確反。
+依共用提示詞先查專案、提出方案，只問未決問題並附建議；確認後整理 SPEC，再等我確認實作。
+</code></pre>
+<p>情境 H 是給助教確認可行性用的驗證工具，學生題目不要求。學生若自己請 AI 做了類似的情境，批改時可以加分。</p>
+<h3 id="4-spec">第 4 步：回答提問、確認 SPEC</h3>
+<p>AI 讀完專案後應該會先提問。下表是預期的問題與建議回答，回答以參考設計為準。</p>
+<table>
+<thead>
+<tr>
+<th>AI 可能問的問題</th>
+<th>建議回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>企劃參數放在哪裡：Project Settings、角色 Blueprint、DamageTable 新欄位或 Console 變數</td>
+<td>Project Settings，新增 <code>UDeveloperSettings</code> 子類別，沿用 <code>UTndaDataTableSettings</code> 的慣例</td>
+</tr>
+<tr>
+<td>連段計數在受擊硬直結束時清零，還是下一擊時判斷</td>
+<td>下一擊時判斷，不另掛狀態轉移</td>
+</tr>
+<tr>
+<td>連段計數放在攻擊者或受擊方</td>
+<td>受擊方</td>
+</tr>
+<tr>
+<td>破招的硬直加成，在原始 Hitstun 為 0 時是否套用</td>
+<td>不套用</td>
+</tr>
+<tr>
+<td>情境 H 的第二個 X 何時送出</td>
+<td>Player 的 X 完全收招後第一個可行動的幀</td>
+</tr>
+</tbody>
+</table>
+<p>確認 SPEC 時，對照下表與程式示意。AI 的方案和下表差異大不一定錯，但要問清楚理由；碰到「判讀重點」列出的錯誤就退回。分階段工單預期約三張：設定類別與純函式加自動化測試、接入命中結算與 Log、情境 H。每張經助教檢查異動、手動驗證通過後各自 commit，正好對應學生題目的分次 commit。</p>
+<table>
+<thead>
+<tr>
+<th>規格項</th>
+<th>預期內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資料與介面</td>
+<td><code>AFightingCharacter</code> 新增受擊方自己的連段計數（初始 0）；新增 <code>UDeveloperSettings</code> 子類別保存四個企劃參數；新增純函式，參數以引數傳入，方便自動化測試</td>
+</tr>
+<tr>
+<td>Init</td>
+<td><code>TryApplyHit</code> 確定不是防禦後，受擊方不在 <code>Hitstun</code> 就把計數設為 1</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>受擊方仍在 <code>Hitstun</code> 就加 1；<code>RecordExchangeHit</code> 改為回傳分類，取得是否破招；先算傷害再扣血，硬直依原始值加成後交給 <code>EvaluateHitOutcome</code> 與 <code>QueueStun</code></td>
+</tr>
+<tr>
+<td>End</td>
+<td>依參考設計採「下一擊時判斷」，可以不加清除點；防禦分支可順手把計數歸零</td>
+</tr>
+<tr>
+<td>接入與測試</td>
+<td>改 <code>FightingCharacter.h／.cpp</code>，新增設定類別檔案，並在 <code>DefaultGame.ini</code> 寫入預設值；<code>Hit:</code> Log 加上 <code>combo</code>、<code>counter</code> 與加成後的 <code>hitstun</code>；在 <code>Tests/FightingHitRuleTests.cpp</code> 這類純規則測試加上倍率、下限、至少扣 1、破招加成的案例</td>
+</tr>
+</tbody>
+</table>
+<p>助教照做時，AI 依上述問答整理出的規劃與規格：<a href="#spec-plan">plan.md</a>、<a href="#spec-spec">spec.md</a>。</p>
+<h2 id="_3">判讀重點</h2>
+<ul>
+<li><strong>連段的定義要對</strong>：用受擊方是否仍在 <code>Hitstun</code> 判斷。用「攻擊者沿 Link 接招」判斷是錯的，揮空接段和被防禦也會被算進去。</li>
+<li><strong>計數放在受擊方</strong>：放在攻擊者身上，CPU 打玩家與玩家打 CPU 會互相干擾，重設時機也只能看受擊方的狀態。</li>
+<li><strong>分類要在扣血前取得</strong>：讀 <code>LastReceivedHitClassification</code> 這類舊欄位，可能讀到上一次命中留下的分類。</li>
+<li><strong>擊倒判斷用實際扣血</strong>：<code>EvaluateHitOutcome</code> 要拿扣完遞減傷害後的 HP。</li>
+<li><strong>參數真的能外調</strong>：遞減與破招參數不能是 C++ 常數或寫死的字面值。放在角色 Blueprint 時，要確認玩家和 CPU 的值一致。驗收時要看到不重新建置就改變結果。</li>
+<li><strong>沒有改 DataTable</strong>：<code>DamageTable.csv</code>／<code>DT_Damage</code> 與 week-12 一致。</li>
+<li><strong>Log 看得到計算過程</strong>：只印最終扣血的作業，驗收時看不出倍率與破招。</li>
+</ul>
+<h3 id="_4">展示後的口頭說明</h3>
+<ol>
+<li><strong>說明做了哪些設計決定。</strong> 聽學生怎麼決定連段遞減、破招加成與參數外調，確認理由能對應自己的規則與展示結果。</li>
+<li><strong>逐一解釋各個 commit 改了什麼。</strong> 請學生打開 Git 紀錄，依序說明完成這個功能的每個 commit。對照實際異動，確認說得出每筆做了哪些改動，以及和這項功能有什麼關係。</li>
+</ol>
+<h2 id="_5">可以追問</h2>
+<ul>
+<li>破招只會落在連段第一擊，為什麼？如果要讓「破招開頭的整段連段」都加成，要改哪裡？</li>
+<li>如果把遞減下限設為 0%，再加上「至少扣 1」，會出現什麼玩家能利用的行為？</li>
+<li>同一幀雙方互相打中時，兩人的連段計數各自怎麼算？</li>
+</ul>
+</main>
+<script>
+(() => {
+  const nav = document.querySelector('.page-nav');
+  const links = [...nav.querySelectorAll('a[data-section]')];
+  const sections = links.map(link => document.getElementById(link.dataset.section));
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    let current = 0;
+    sections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= 100) current = index;
+    });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = sections.length - 1;
+    }
+    links.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', () => {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('hashchange', update);
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+<script>
+(() => {
+  function fallbackCopy(text) {
+    const previous = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.append(field);
+    field.select();
+    try {
+      if (!document.execCommand('copy')) throw new Error('Copy failed');
+    } finally {
+      field.remove();
+      previous?.focus({ preventScroll: true });
+    }
+  }
+  document.querySelectorAll('.copy-prompt').forEach(button => {
+    button.addEventListener('click', async () => {
+      const code = document.getElementById(button.dataset.copyTarget).querySelector('code');
+      const status = button.nextElementSibling;
+      status.textContent = '';
+      try {
+        // 僅讀取提示詞框，避免把按鈕、標題與後續操作說明一起複製。
+        const text = code.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // 本機檔案或剪貼簿 API 不可用時，改用瀏覽器的複製指令。
+          fallbackCopy(text);
+        }
+        status.textContent = '已複製';
+      } catch {
+        status.textContent = '複製失敗，請選取下方提示詞手動複製。';
+      }
+    });
+  });
+})();
+</script>
+<dialog class="sp-dialog doc-dialog" id="spec-plan-dialog" data-anchor="spec-plan" aria-labelledby="spec-plan-title"><div class="sp-head"><h2 id="spec-plan-title">Specs/combo-scaling-counter-hit/plan.md</h2><button type="button" class="sp-close">關閉</button></div><div class="sp-body"><h2>需求：連段傷害遞減、破招獎勵與頭上扣血數字</h2>
+<p>我想在格鬥對戰中實作連段傷害遞減與破招（<code>CounterHit</code>）傷害／硬直加成，讓企劃可在 Unreal Editor 直接調整這些戰鬥參數，並在命中扣血時於角色頭上顯示最多 5 個由新到舊往上排列的扣血數字，同時在 Output Log 與 Combat Debug 清楚觀察每次命中的倍率、加成與連段擊數。
+本功能不修改 <code>_DataTable/CommandTable.csv</code> 與 <code>_DataTable/DamageTable.csv</code> 原有欄位數值，參數改由專案設定管理。</p>
+<h2>規格</h2>
+<ul>
+<li><strong>連段定義與計數</strong>：僅當命中實際造成受擊硬直並扣血時，才開始或延續連段（第 1 擊、第 2 擊……）；玩家與 CPU 套用完全相同的規則。</li>
+<li><strong>連段結束與重設</strong>：受擊方一旦恢復可行動（回到待機或一般防禦）、防禦成功，或進入擊倒／勝利終態，該段連段立即結束並歸零；下次命中重新從第 1 擊起算。</li>
+<li><strong>無效計數情況</strong>：攻擊揮空、被對手防禦成功，或防禦後在防禦硬直中再次防禦成功，皆不增加連段擊數。</li>
+<li><strong>連段傷害遞減</strong>：第 1 擊套用 <code>1.0</code>（100%）倍率；第 2 擊起每多 1 擊線性遞減 <code>0.2</code>（<code>1.0 → 0.8 → 0.6 → 0.4 → 0.2</code>），遞減倍率下限為 <code>0.2</code>（20%）。</li>
+<li><strong>小數與最低傷害</strong>：套用倍率後採四捨五入為整數；當招式原始傷害大於 <code>0</code> 時，實際扣血至少為 <code>1</code>；若招式原始傷害為 <code>0</code>，實際扣血維持 <code>0</code>。</li>
+<li><strong>破招（<code>CounterHit</code>）判定與分類差異</strong>：僅當對手在發動（<code>Startup</code>）或判定（<code>Active</code>）階段被打中且分類為 <code>CounterHit</code> 時套用破招獎勵；<code>Interrupt</code>（剛防禦或挨打後反打）與 <code>Punish</code>（對手在 <code>Link</code>／<code>Recovery</code> 被打中）維持原本的傷害與受擊硬直，不套用加成。</li>
+<li><strong>破招獎勵幅度</strong>：<code>CounterHit</code> 命中時，傷害倍率為 <code>1.2</code>（+20%），受擊硬直固定增加 <code>+6</code> 設計幀（每秒 60 幀）；藉此讓原本一般命中不成立真連段的 <code>Y →（收招後）X</code>（+2 → +8）與 <code>X →（收招後）X</code>（+6 → +12）在破招開頭時皆可接成真連段。</li>
+<li><strong>破招與連段併用順序</strong>：破招傷害加成僅套用在實際觸發 <code>CounterHit</code> 的那一擊（連段第 1 擊）；第 2 擊起對手已處於受擊硬直中，不再觸發破招，僅套用連段遞減倍率。單次命中計算式為 <code>實際扣血 = round(原始傷害 × 連段倍率 × 破招倍率)</code>。</li>
+<li><strong>參數外調</strong>：連段每擊遞減步階、連段倍率下限、破招傷害倍率與破招額外硬直幀數皆不可寫死，集中置於 Unreal Editor 的「Project Settings &gt; Game」獨立設定頁；企劃修改並儲存後，不需重新建置 C++，於下一次命中即可生效。</li>
+<li><strong>參數異常邊界</strong>：若設定頁輸入異常數值（例如負數或小於下限），應有安全夾限或防呆範圍（遞減步階 <code>≥ 0</code>、倍率下限介於 <code>0.01～1.0</code>、破招傷害倍率 <code>≥ 1.0</code>、破招額外硬直 <code>≥ 0</code> 幀），避免出現負傷害、補血或異常硬直。</li>
+<li><strong>可觀察（Output Log 與 Combat Debug）</strong>：每次實際命中扣血時，Output Log 均記錄連段第幾擊、原始傷害、連段倍率、破招倍率與實際扣血；開啟 Combat Debug 時，除了既有受擊方頭頂分類標籤（<code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code>），雙方資訊面板亦同步顯示目前連段擊數與最近一次命中的傷害明細。</li>
+<li><strong>頭上扣血數字顯示</strong>：玩家與 CPU 對稱，在一般遊戲／PIE 中（不需開啟 Combat Debug）只要實際扣血量 <code>&gt; 0</code>，即於受擊角色頭上顯示該次實際扣血整數；破招命中以醒目顏色（如黃橘色）區分，一般命中為白色，防禦成功或扣血 <code>0</code> 不顯示。</li>
+<li><strong>頭上扣血數字排列與淡出</strong>：受擊角色頭上最多同時保留 <strong>5 個</strong>扣血數字，<strong>由新到舊往上排列</strong>（最新一擊在最下方靠近頭頂基準位置，每次新增扣血時將既有數字依序往上推一格）。第 1～5 個數字持續保留（連段結束後亦不立即清除），直到第 <strong>6</strong> 次扣血發生時，最舊的第 6 個數字才開始淡出（約 <code>0.3</code> 秒後消失）；被擊倒或重開 PIE 時隨對局結束清除。</li>
+<li><strong>範圍外項目</strong>：不修改 <code>_DataTable/CommandTable.csv</code> 與 <code>_DataTable/DamageTable.csv</code> 原有欄位數值、不新增美術／動畫資產、不區分上下段或不可防禦技、不實作回合 Reset 或連段保護彈開。</li>
+</ul>
+<h2>驗收目標</h2>
+<ul>
+<li><strong>正常連段遞減（PIE + Combat Debug + Output Log）</strong>：在 <code>stage1</code> 以 <code>X → XX → XXX</code>（原始傷害 <code>10 / 20 / 10</code>）打出三擊真連段，確認第 1 擊扣 <code>10</code>（1.0）、第 2 擊扣 <code>16</code>（0.8）、第 3 擊扣 <code>6</code>（0.6），合計 <code>32</code>；Output Log 與 Combat Debug 面板皆正確列出擊數、原始傷害、倍率與實際扣血，角色頭上由下往上依序顯示 <code>6</code>、<code>16</code>、<code>10</code>。</li>
+<li><strong>連段結束與重設</strong>：連段結束讓 CPU 恢復可行動後再打中一擊，或攻擊揮空、被 CPU 防禦成功後再打中一擊，確認連段擊數重新從第 1 擊計算（100% 傷害），被防禦或揮空不會推進擊數。</li>
+<li><strong>最低扣血下限</strong>：連續打出第 5 擊以上（或將遞減參數調高後實測），確認原始傷害 <code>&gt; 0</code> 時每次實際扣血不低於 <code>1</code>。</li>
+<li><strong>破招獎勵與真連段示範</strong>：使用相同招式比較一般命中與 <code>CounterHit</code>（例如測試情境 A 或讓 CPU 出招途中被打中），確認 <code>CounterHit</code> 扣血為 <code>round(原始傷害 × 1.2)</code> 且硬直增加 <code>+6</code> 幀；展示 <code>Y →（收招後）X</code>（或 <code>X →（收招後）X</code>）在一般命中時不是真連段，但在 <code>CounterHit</code> 開頭時可接成真連段；同時驗證 <code>Interrupt</code>（情境 B）與 <code>Punish</code>（情境 C）維持原本傷害與硬直。</li>
+<li><strong>頭上扣血數字上限與淡出</strong>：對同一角色連續造成 6 次以上扣血，確認頭上同時最多顯示 5 個由新到舊往上排的數字，第 6 次扣血時最舊的數字平滑淡出，且不影響既有 Combat Debug 標籤與文字閱讀。</li>
+<li><strong>參數外調即時生效</strong>：在 Unreal Editor 的 Project Settings &gt; Game 修改遞減倍率、下限或破招加成數值，不重新建置 C++ 直接於 PIE 進行下一次命中，確認新數值立即套用。</li>
+<li><strong>異常設定與既有功能回歸</strong>：將設定參數設為邊界值（如步階 0、下限極小值或較大步階）時不發生負扣血或崩潰；既有連招（<code>X → XX → XXX</code>、<code>X → XX → 6X</code>）、越頂、出界、防禦與幀優勢情境 <code>A～G</code> 均維持正常運作。</li>
+</ul>
+<h2>現在開始</h2>
+<p>下一關進入 <strong>spec 關</strong>，我將先查證以下程式與設定實作現況：
+1. 查證現有戰鬥命中結算與硬直流程（<code>FightingCharacter.h/.cpp</code> 中的 <code>TryApplyHit</code>、<code>RecordExchangeHit</code>、<code>ClassifyHit</code>、<code>EvaluateHitOutcome</code>、<code>BeginStun</code>、<code>SetCombatState</code>）與生命值扣血入口（<code>FightingHealthComponent.h/.cpp</code>）。
+2. 查證現有 Project Settings 寫法（<code>DataTable/TndaDataTableSettings.h/.cpp</code>）與 <code>DefaultGame.ini</code> 結構，確認戰鬥參數設定頁的註冊方式與預設值夾限寫法。
+3. 查證現有 Combat Debug 與畫面繪製入口（<code>FightingPlayerController.h/.cpp</code>、<code>FightingFrameBar</code> 或 HUD／Canvas 繪製流程、受擊方頭頂標籤座標投影方式），確認頭上扣血數字在非 Debug 模式下的繪製位置、字體與世界轉螢幕座標方案。</p>
+<p>查證完成後，我會向您確認實作面的未決細節（例如：參數設定類別歸屬、連段計數存放位置與重設勾點、頭上扣血數字採 HUD 投影繪製或元件呈現、Output Log 欄位格式與工單拆分），經您確認後再整理 <code>Specs/combo-scaling-counter-hit/spec.md</code>。</p></div></dialog><dialog class="sp-dialog doc-dialog" id="spec-spec-dialog" data-anchor="spec-spec" aria-labelledby="spec-spec-title"><div class="sp-head"><h2 id="spec-spec-title">Specs/combo-scaling-counter-hit/spec.md</h2><button type="button" class="sp-close">關閉</button></div><div class="sp-body"><h2>SPEC｜連段傷害遞減、破招獎勵與頭上扣血數字</h2>
+<p>依據：plan.md</p>
+<h3>1. 目標與範圍</h3>
+<ul>
+<li><strong>目前問題</strong>：</li>
+<li><code>AFightingCharacter::TryApplyHit</code> 目前直接以 <code>DamageTable</code> 的 <code>Damage.Damage</code> 扣血並以 <code>Damage.Hitstun</code> 進入硬直，尚未實作連段傷害遞減與連段擊數追蹤。</li>
+<li><code>RecordExchangeHit</code> 已記錄 <code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code> 分類並在 Combat Debug 顯示標籤，但尚未對 <code>CounterHit</code> 套用傷害或受擊硬直加成。</li>
+<li>戰鬥規則參數目前沒有外調設定頁；命中扣血僅在 Output Log 與面板 HP 顯示，角色頭上沒有獨立的扣血數字堆疊與淡出視覺回饋。</li>
+<li><strong>完成後的遊戲行為</strong>：</li>
+<li>玩家與 CPU 對稱套用連段遞減：進入或延續 <code>Hitstun</code> 的命中從第 1 擊 <code>1.0</code> 起算，第 2 擊起每擊線性減 <code>0.2</code>，下限 <code>0.2</code>，四捨五入且原始傷害 <code>&gt; 0</code> 時至少扣 <code>1</code>；受擊方離開 <code>Hitstun</code>（回到 <code>Neutral</code>／<code>Defending</code>、進入 <code>Blockstun</code> 或終態）即歸零重設。</li>
+<li><code>CounterHit</code> 命中額外獲得 <code>×1.2</code> 傷害與 <code>+6</code> 設計幀受擊硬直（<code>Interrupt</code> 與 <code>Punish</code> 維持原狀），使 <code>Y →（收招後）X</code> 與 <code>X →（收招後）X</code> 在破招開頭時可接成真連段。</li>
+<li>企劃可在 Project Settings &gt; Game &gt; Tnda Combat Rules 調整上述 4 項參數，儲存後下次命中立即生效，不需重編 C++。</li>
+<li>每次實際扣血（<code>&gt; 0</code>）在一般 PIE／遊戲中於受擊角色頭上顯示扣血數字（破招為黃橘色、一般為白色），最多保留 5 個由新到舊往上排列，第 6 個出現時最舊的數字以 0.3 秒淡出；Output Log 與 Combat Debug 面板亦同步顯示連段擊數與傷害計算明細。</li>
+<li><strong>包含範圍</strong>：</li>
+<li><code>UFightingCombatSettings</code>（<code>UDeveloperSettings</code> 外調設定）、<code>AFightingCharacter</code> 連段／破招純規則與命中結算整合、Output Log 擴充、Combat Debug 面板欄位、<code>AFightingPlayerCharacter</code> 頭上扣血數字 <code>Canvas</code> 繪製、Automation 單元測試與 <code>Fighting/Docs/</code> 文件同步。</li>
+<li><strong>不包含範圍</strong>：</li>
+<li>不修改 <code>_DataTable/CommandTable.csv</code> 與 <code>_DataTable/DamageTable.csv</code> 原有欄位數值。</li>
+<li>不新增／修改 <code>.uasset</code>、Blueprint、Widget 或動畫資產；不在 Shipping 建置繪製 <code>UDebugDrawService</code> 頭上數字。</li>
+<li>不區分上下段、不可防禦技、摔技、Guard Meter、連段保護彈開或回合 Reset。</li>
+</ul>
+<h3>2. 現況與已確認規則</h3>
+<h4>程式與資產查證依據</h4>
+<ul>
+<li><code>TndaDataTableSettings.h</code>：以 <code>UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="..."))</code> 繼承 <code>UDeveloperSettings</code> 註冊於 Project Settings &gt; Game（<code>DefaultGame.ini</code>）。</li>
+<li><code>FightingCharacter.h</code> 與 <code>FightingCharacter.cpp</code>：</li>
+<li><code>TryApplyHit</code>（L1439-1513）於 <code>EvaluateHitRule</code> 通過後查表取得 <code>FTndaDamage</code>，呼叫 <code>RecordExchangeHit(Target, bDefenseHit)</code>（L789-812）寫入 <code>Target-&gt;LastReceivedHitClassification</code>，再依 <code>EvaluateHitOutcome</code> 決定 <code>Guard</code>／<code>Hitstun</code>／<code>DamageOnly</code>／<code>KnockedOut</code>；<code>HandleWorldPostActorTick</code> 在雙方 <code>TryApplyHit</code> 後才呼叫 <code>ApplyPendingStun()</code>（L2366-2384）執行 <code>BeginStun</code> 或 <code>BeginKnockedOut</code>。</li>
+<li><code>SetCombatState</code>（L476-492）為集中式狀態唯一寫入入口；硬直中再被命中時 <code>SetCombatState(ECombatState::Hitstun, ...)</code> 因同狀態早退，到期或被擊倒時才會轉移至其他狀態。</li>
+<li><code>FightingPlayerCharacter.cpp</code>：</li>
+<li><code>BuildCombatDebugRows</code>（L842-906）建立 1P／CPU 的 Debug 面板資料。</li>
+<li><code>DrawCombatDebugCanvas</code>（L908-1043）透過 <code>UDebugDrawService::Register(TEXT("Game"), ...)</code> 在非 Shipping 建置繪製 <code>Canvas</code>，並以 <code>Canvas-&gt;Project(Location)</code>（L1114）取得頭頂邏輯螢幕座標（<code>HalfHeight + 30.0f</code>）。</li>
+<li><code>Combat.md</code> 幀表：每秒 60 設計幀；<code>X</code>（ID 1）長 30 幀、發生 8 幀（<code>DamageBegin = 7</code>）、Hitstun 29 幀（一般命中 <code>+6</code> 幀）；<code>Y</code>（ID 3）長 40 幀、發生 11 幀（<code>DamageBegin = 10</code>）、Hitstun 32 幀（一般命中 <code>+2</code> 幀）。</li>
+</ul>
+<h4>已確認規則表</h4>
+<table>
+<thead>
+<tr>
+<th>條件</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命中被防禦（<code>Guard</code>）或揮空</td>
+<td>不扣血、不計入連段擊數、不顯示頭上扣血數字；若受擊方原在硬直外防禦成功，連段擊數維持 <code>0</code>。</td>
+</tr>
+<tr>
+<td>受擊方處於非 <code>Hitstun</code> 狀態被打中且 <code>Hitstun &gt; 0</code></td>
+<td>視為連段第 <code>1</code> 擊，連段倍率 <code>1.0</code>；若同擊造成 <code>KnockedOut</code>，先結算本擊傷害後於 <code>BeginKnockedOut</code> 歸零連段。</td>
+</tr>
+<tr>
+<td>受擊方處於 <code>Hitstun</code> 狀態再次被打中且 <code>Hitstun &gt; 0</code></td>
+<td>連段擊數 <code>+1</code>（第 <code>N</code> 擊），連段倍率 <code>max(MinScale, 1.0 - (N - 1) * ScaleStep)</code>。</td>
+</tr>
+<tr>
+<td>命中分類為 <code>CounterHit</code>（對手於 <code>Startup</code>／<code>Active</code> 且非剛從我方攻擊恢復）</td>
+<td>傷害乘以 <code>CounterHitDamageMultiplier</code>（預設 <code>1.2</code>），受擊硬直增加 <code>CounterHitBonusHitstunFrames</code>（預設 <code>+6</code> 幀）。</td>
+</tr>
+<tr>
+<td>命中分類為 <code>Interrupt</code> 或 <code>Punish</code> 或 <code>None</code></td>
+<td>破招傷害倍率 <code>1.0</code>，額外硬直 <code>0</code> 幀。</td>
+</tr>
+<tr>
+<td><code>RawDamage &gt; 0</code> 套用倍率後四捨五入 <code>&lt; 1</code></td>
+<td>實際扣血夾限為 <code>1</code>；<code>RawDamage == 0</code> 時實際扣血維持 <code>0</code>。</td>
+</tr>
+<tr>
+<td>受擊方 <code>CombatState</code> 從 <code>Hitstun</code> 轉移至任何非 <code>Hitstun</code> 狀態</td>
+<td>連段擊數歸零為 <code>0</code>（含到期回 <code>Neutral</code>／<code>Defending</code>、進入 <code>KnockedOut</code>／<code>Victory</code>）。</td>
+</tr>
+<tr>
+<td>實際扣血 <code>Deducted &gt; 0</code></td>
+<td>在受擊方頭上新增扣血數字（破招黃橘色、一般白色），最新在最下靠近頭頂、舊數字依序上移一格，最多保留 5 個未淡出數字；第 6 個開始以 <code>0.3</code> 秒線性淡出後移除。</td>
+</tr>
+</tbody>
+</table>
+<h3>3. 實作設計</h3>
+<h4>A. 戰鬥參數外調（<code>UFightingCombatSettings</code>）</h4>
+<ol>
+<li><strong>資料與介面</strong>：</li>
+<li>新增 <code>FightingCombatSettings.h</code>（預計新增）與 <code>FightingCombatSettings.cpp</code>（預計新增）：<ul>
+<li><code>class TNDAFIGHTER_API UFightingCombatSettings : public UDeveloperSettings</code>（預計新增），<code>UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="Tnda Combat Rules"))</code>。</li>
+<li><code>struct FFightingCombatRuleParams</code>（預計新增）：純 C++ 值型別，欄位與單位為：</li>
+<li><code>float ComboScaleStep = 0.2f</code>（無單位比例，每擊遞減步階，<code>&gt;= 0.0f</code>）</li>
+<li><code>float ComboMinScale = 0.2f</code>（無單位比例，最低倍率，<code>0.01f ~ 1.0f</code>）</li>
+<li><code>float CounterHitDamageMultiplier = 1.2f</code>（無單位比例，破招傷害倍率，<code>&gt;= 1.0f</code>）</li>
+<li><code>int32 CounterHitBonusHitstunFrames = 6</code>（設計幀，每秒 60 幀，<code>&gt;= 0</code>）</li>
+<li><code>UFightingCombatSettings</code> 公開 <code>UPROPERTY(Config, EditAnywhere, Category = "Combo Scaling", meta = (ClampMin = "0.0", ClampMax = "1.0")) float ComboScaleStep</code> 等 4 個屬性，並提供 <code>FFightingCombatRuleParams GetRuleParams() const</code>（預計新增）回傳安全夾限後的副本。</li>
+</ul>
+</li>
+<li><strong>Init</strong>：無需手動 Init；<code>UTndaFightingCombatSettings</code> 建構子設定 <code>CategoryName = TEXT("Game")</code>，引擎自動於 Editor Project Settings &gt; Game 顯示並讀寫 <code>Config/DefaultGame.ini</code>。</li>
+<li><strong>Tick</strong>：不適用（事件驅動，僅在每次命中結算讀取 <code>GetDefault&lt;UFightingCombatSettings&gt;()-&gt;GetRuleParams()</code>，不需 Tick 輪詢）。</li>
+<li><strong>End</strong>：不適用（設定 CDO 由引擎管理生命週期）。</li>
+<li><strong>接入與手動確認</strong>：</li>
+<li>檔案：<code>Source/TndaFighter/Fighting/FightingCombatSettings.h/.cpp</code>（預計新增），遵守 CRLF 與第一行版權宣告。</li>
+<li>確認重點：打開 Project Settings &gt; Game &gt; Tnda Combat Rules，確認 4 個參數名稱、預設值與 <code>ClampMin</code>/<code>ClampMax</code> 正確，修改後不重編 C++ 即可在 PIE 生效。</li>
+</ol>
+<h4>B. 連段遞減、破招獎勵與結算（<code>AFightingCharacter</code>）</h4>
+<ol>
+<li><strong>資料與介面</strong>：</li>
+<li>於 <code>FightingCharacter.h</code> 新增：<ul>
+<li><code>struct FFightingHitDamageBreakdown</code>（預計新增，<code>USTRUCT(BlueprintType)</code>）：<code>int32 ComboHitCount = 0</code>、<code>int32 RawDamage = 0</code>、<code>float ComboScale = 1.0f</code>、<code>float CounterHitMultiplier = 1.0f</code>、<code>int32 FinalDamage = 0</code>、<code>int32 BonusHitstunFrames = 0</code>、<code>bool bCounterHit = false</code>。</li>
+<li><code>struct FFightingDamagePopupEntry</code>（預計新增）：<code>int32 Damage = 0</code>、<code>bool bCounterHit = false</code>、<code>double CreatedTime = 0.0</code>、<code>double FadeOutStartTime = -1.0</code>。</li>
+<li>純規則 <code>static</code> 函式（預計新增）：</li>
+<li><code>static float ComputeComboDamageScale(int32 ComboHitIndex, float ScaleStep, float MinScale);</code></li>
+<li><code>static FFightingHitDamageBreakdown ComputeHitDamageAndStun(int32 RawDamage, int32 BaseHitstunFrames, int32 ComboHitIndex, bool bCounterHit, const FFightingCombatRuleParams&amp; Params, int32&amp; OutFinalHitstunFrames);</code></li>
+<li>受擊方 <code>Transient</code> 狀態與唯讀查詢（預計新增）：</li>
+<li><code>int32 ComboHitCount = 0</code>（僅受擊方維護）</li>
+<li><code>FFightingHitDamageBreakdown LastReceivedHitDamage</code>（供 Combat Debug 面板讀取）</li>
+<li><code>TArray&lt;FFightingDamagePopupEntry&gt; DamagePopups</code>（索引 <code>0</code> 為最新，保留最多 5 個未淡出 + 淡出中條目）</li>
+<li><code>int32 GetComboHitCount() const</code>、<code>const FFightingHitDamageBreakdown&amp; GetLastReceivedHitDamage() const</code>、<code>const TArray&lt;FFightingDamagePopupEntry&gt;&amp; GetDamagePopups() const</code>、<code>void PushDamagePopup(int32 Damage, bool bCounterHit, double Now)</code>、<code>void PruneExpiredDamagePopups(double Now)</code>。</li>
+</ul>
+</li>
+<li><strong>Init</strong>：</li>
+<li><code>AFightingCharacter</code> 建構子／<code>BeginPlay</code> 初始化 <code>ComboHitCount = 0</code>、<code>LastReceivedHitDamage = {}</code>、<code>DamagePopups.Reset()</code>。</li>
+<li><code>TryApplyHit</code>（L1477-1513）先計算 <code>bIsCounterHit = (Target-&gt;LastReceivedHitClassification == EFightingHitClassification::CounterHit &amp;&amp; Target-&gt;LastReceivedHitClassificationTime == Now)</code>（或由 <code>RecordExchangeHit</code> 直接回傳當次分類 <code>EFightingHitClassification</code>，推薦讓 <code>RecordExchangeHit</code> 回傳當次分類最精確無歧義）。</li>
+<li>若為非防禦命中，依受擊方當下是否處於 <code>ECombatState::Hitstun</code> 決定本擊連段數：<code>const int32 NextComboHit = (Target-&gt;GetCombatState() == ECombatState::Hitstun &amp;&amp; Damage.Hitstun &gt; 0) ? (Target-&gt;ComboHitCount + 1) : (Damage.Hitstun &gt; 0 ? 1 : 0);</code>。</li>
+<li><strong>Tick</strong>：</li>
+<li>計算公式（算例：<code>ComboScaleStep = 0.2</code>, <code>ComboMinScale = 0.2</code>, <code>CounterHitDamageMultiplier = 1.2</code>, <code>CounterHitBonusHitstunFrames = 6</code>）：<ul>
+<li><code>ComboScale = (ComboHitIndex &lt;= 1) ? 1.0f : FMath::Max(MinScale, 1.0f - (ComboHitIndex - 1) * ScaleStep)</code></li>
+<li>第 1 擊：<code>1.0</code>；第 2 擊：<code>0.8</code>；第 3 擊：<code>0.6</code>；第 5 擊：<code>0.2</code>；第 6 擊：<code>0.2</code>。</li>
+<li><code>CounterMult = bCounterHit ? Params.CounterHitDamageMultiplier : 1.0f</code></li>
+<li><code>FinalDamage = (RawDamage &lt;= 0) ? 0 : FMath::Max(1, FMath::RoundToInt(static_cast&lt;float&gt;(RawDamage) * ComboScale * CounterMult))</code></li>
+<li>算例 1（X→XX→XXX，<code>10 / 20 / 10</code>）：第 1 擊 <code>round(10×1.0×1.0)=10</code>、第 2 擊 <code>round(20×0.8×1.0)=16</code>、第 3 擊 <code>round(10×0.6×1.0)=6</code>。</li>
+<li>算例 2（X 破招開頭 <code>10</code>）：<code>round(10×1.0×1.2)=12</code>；<code>Hitstun = 29 + 6 = 35</code> 幀（收招 30 幀後剩 <code>+12</code> 幀，可真連第 2 段 X）。</li>
+<li><code>OutFinalHitstunFrames = (BaseHitstunFrames &gt; 0 &amp;&amp; bCounterHit) ? (BaseHitstunFrames + Params.CounterHitBonusHitstunFrames) : BaseHitstunFrames</code></li>
+</ul>
+</li>
+<li>若 <code>Outcome == EHitOutcome::Hitstun</code>，寫入 <code>Target-&gt;ComboHitCount = NextComboHit</code>；寫入 <code>Target-&gt;LastReceivedHitDamage = Breakdown</code>。</li>
+<li>若 <code>Deducted &gt; 0</code>，呼叫 <code>Target-&gt;PushDamagePopup(Deducted, bIsCounterHit, Now)</code>。</li>
+<li>Output Log <code>Hit:</code> 尾端附加：<code>combo_hit=%d raw_damage=%d combo_scale=%.2f counter_mult=%.2f final_damage=%d bonus_hitstun=%d</code>。</li>
+<li><strong>End</strong>：</li>
+<li><code>SetCombatState</code>（L476-492）：當 <code>CombatState == ECombatState::Hitstun &amp;&amp; NewState != ECombatState::Hitstun</code> 時，執行 <code>ComboHitCount = 0;</code>。</li>
+<li><code>BeginKnockedOut</code>（進入終態）與 <code>EndPlay</code>：清除 <code>ComboHitCount = 0</code> 與 <code>DamagePopups.Reset()</code>。</li>
+<li><strong>接入與手動確認</strong>：</li>
+<li>檔案：<code>Source/TndaFighter/Fighting/FightingCharacter.h/.cpp</code>。</li>
+<li>確認重點：<code>RecordExchangeHit</code> 回傳當次分類供 <code>TryApplyHit</code> 使用，確保不受上一秒殘留時間影響；同幀雙倒先扣血再於 <code>ApplyPendingStun</code> 進 <code>BeginKnockedOut</code> 歸零。</li>
+</ol>
+<h4>C. Combat Debug 面板與頭上扣血數字（<code>AFightingPlayerCharacter</code>）</h4>
+<ol>
+<li><strong>資料與介面</strong>：</li>
+<li>於 <code>FightingPlayerCharacter.cpp</code> 修改 <code>BuildCombatDebugRows</code>（L842-906）與 <code>DrawCombatDebugCanvas</code>（L908-1043），並新增私有輔助函式 <code>DrawOverheadDamageNumbers(UCanvas* Canvas, const APlayerController* PlayerController) const</code>（預計新增）。</li>
+<li><code>BuildCombatDebugRows</code> 在每名角色的區塊加入：<ul>
+<li><code>Combo</code>：<code>FString::Printf(TEXT("%d"), Fighter-&gt;GetComboHitCount())</code></li>
+<li><code>LastDmg</code>：顯示 <code>FinalDamage</code>、原始傷害、連段倍率與破招倍率（無命中時顯示 <code>none</code>）。</li>
+</ul>
+</li>
+<li><strong>Init</strong>：沿用 <code>AFightingPlayerCharacter::BeginPlay</code> 已註冊的 <code>UDebugDrawService::Register(TEXT("Game"), ...)</code>；頭上數字不另註冊新委派。</li>
+<li><strong>Tick</strong>：</li>
+<li><code>DrawCombatDebugCanvas</code> 內於 <code>if (!bShowCombatDebug ...)</code> 檢查<strong>之前</strong>，先執行 <code>DrawOverheadDamageNumbers(Canvas, PlayerController)</code>（仍檢查 <code>IsValid(Canvas)</code>、<code>GetWorld()-&gt;IsGameWorld()</code> 與 <code>PlayerController-&gt;GetWorld() == GetWorld()</code>）。</li>
+<li>雙角色頭上座標：以 <code>HalfHeight + 14.0f</code> 為最新數字基準 Y（貼近角色膠囊頂端上方），每多一筆舊數字向上位移 <code>LineHeight + 2.0f</code>；第 6 筆以上（索引 <code>&gt;= 5</code>）計算 <code>Alpha = 1.0f - FMath::Clamp((Now - Entry.FadeOutStartTime) / 0.3, 0.0, 1.0)</code>，於 <code>Alpha &lt;= 0</code> 時忽略繪製（並在下一次 Push 或定期清理時移除）。</li>
+<li>顏色：<code>bCounterHit</code> 為黃橘色 <code>FLinearColor(1.0f, 0.65f, 0.1f, Alpha)</code>，一般為白色 <code>FLinearColor(1.0f, 1.0f, 1.0f, Alpha)</code>，皆啟用黑色陰影。</li>
+<li><strong>End</strong>：<code>EndPlay</code> 既有 <code>UDebugDrawService::Unregister</code> 與角色 <code>DamagePopups.Reset()</code> 一併清理。</li>
+<li><strong>接入與手動確認</strong>：</li>
+<li>檔案：<code>Source/TndaFighter/Fighting/FightingPlayerCharacter.h/.cpp</code>。</li>
+<li>確認重點：關閉 Combat Debug 時頭上扣血數字仍正常顯示；開啟 Combat Debug 時與 <code>CounterHit</code> 標籤錯開不重疊，且 1P／CPU 面板可看到 <code>Combo</code> 與 <code>LastDmg</code>。</li>
+</ol>
+<h3>4. 手動驗證清單</h3>
+<table>
+<thead>
+<tr>
+<th>編號</th>
+<th>確認目標</th>
+<th>準備條件</th>
+<th>操作步驟</th>
+<th>預期畫面或 Log</th>
+<th>還原步驟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V01</td>
+<td>建置、Automation、連段遞減／重設與破招獎勵</td>
+<td>關閉 Editor 並建置 <code>TndaFighterEditor Win64 Development</code>；進入 <code>stage1</code> PIE（可切換 <code>tnda.Debug.CPUDefense off</code> 與 <code>tnda.Debug.FrameScenario A/B/C</code>）</td>
+<td>1. 執行 <code>Automation RunTests TndaFighter</code>，進 <code>stage1</code> 靠近 CPU 連按三次 <code>U</code>（<code>X → XX → XXX</code>），恢復或防禦後再按 <code>U</code> 並打滿 5 擊以上<br>2. 執行 <code>tnda.Debug.FrameScenario A/B/C</code> 並實測一般 <code>Y → X</code> 與破招 <code>Y → X</code></td>
+<td>Automation 全數通過；三擊依序扣 <code>10 / 16 / 6</code>、重設後回到 <code>10</code>、第 5 擊以上 <code>&gt;= 1</code>；<code>A</code>（破招）為 <code>12</code>（+20%）且 <code>+6</code> 幀、可使 <code>Y → X</code> 成立真連段，而 <code>B</code>/<code>C</code> 維持 <code>10</code> 與 <code>+0</code> 幀</td>
+<td>執行 <code>tnda.Debug.FrameScenario off</code> 與 <code>tnda.Debug.CPUDefense auto</code></td>
+</tr>
+<tr>
+<td>V02</td>
+<td>頭上 5 個扣血數字、第 6 個淡出與 Project Settings 外調</td>
+<td>進入 <code>stage1</code> PIE（關閉 Combat Debug），設定 <code>tnda.Debug.CPUDefense off</code>；或開啟 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code></td>
+<td>1. 對 CPU 連續命中造成 6 次以上扣血，觀察頭上數字與 <code>Combo</code>／<code>LastDmg</code> 面板<br>2. 於 <code>Tnda Combat Rules</code> 修改 <code>ComboScaleStep=0.5</code>、<code>CounterHitDamageMultiplier=1.5</code> 後不重編 C++ 直接回 PIE 打兩擊</td>
+<td>頭上最多保留 5 個由新到舊往上排的扣血數字（破招黃橘、一般白色），第 6 次扣血時最舊數字於約 0.3 秒內淡出；改完設定不需重編即可於下次命中套用 <code>0.50</code>／<code>1.50</code> 倍率</td>
+<td>將設定改回預設 <code>0.2</code>／<code>1.2</code> 並恢復 <code>tnda.Debug.CPUDefense auto</code></td>
+</tr>
+</tbody>
+</table>
+<h3>5. 分階段工單</h3>
+<table>
+<thead>
+<tr>
+<th>編號</th>
+<th>範圍</th>
+<th>相依工單</th>
+<th>修改檔案／資產</th>
+<th>可展示成果</th>
+<th>手動驗證項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01</td>
+<td>外調設定 <code>UFightingCombatSettings</code>、純規則計算、<code>AFightingCharacter</code> 連段／破招結算與重設、Output Log、Automation 單元測試</td>
+<td>無</td>
+<td><code>FightingCombatSettings.h/.cpp</code>（預計新增）、<code>FightingCharacter.h/.cpp</code>、<code>FightingAutomationTests.cpp</code>（或對應測試檔）</td>
+<td>Automation 測試通過；PIE 命中依連段遞減與 <code>CounterHit</code> 加成扣血並輸出詳細 Output Log</td>
+<td>V01、V02</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>Combat Debug 面板 <code>Combo</code>／<code>LastDmg</code> 欄位與頭上最多 5 個扣血數字繪製＋第 6 個 0.3 秒淡出</td>
+<td>T01</td>
+<td><code>FightingCharacter.h/.cpp</code>、<code>FightingPlayerCharacter.h/.cpp</code></td>
+<td>一般 PIE 角色頭上顯示由新到舊往上排的扣血數字且第 6 個淡出；Combat Debug 顯示 <code>Combo</code> 與計算明細</td>
+<td>V02</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>完整 PIE 驗收與 <code>Fighting/Docs/</code> 文件同步</td>
+<td>T01、T02</td>
+<td><code>Source/TndaFighter/Fighting/Docs/Combat.md</code>、<code>Character.md</code>、<code>Player.md</code></td>
+<td>所有 V01～V02 驗收通過且文件與程式一致</td>
+<td>V01、V02</td>
+</tr>
+</tbody>
+</table>
+<h3>6. 未決事項</h3>
+<p>無</p></div></dialog><style>
+.dev-log-nav { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.dev-log-nav select { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid #9db4ca; border-radius: 6px; background: #fff; }
+.dev-log-note { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid #326daa; background: #edf3f8; color: #17456c; font-weight: 700; }
+</style><dialog class="sp-dialog doc-dialog" id="dev-log-dialog" data-anchor="dev-log" aria-labelledby="dev-log-title"><div class="sp-head"><h2 id="dev-log-title">Week 12 Quiz 完整開發歷程</h2><label class="dev-log-nav">跳到<select id="dev-log-jump"><option value="dev-log-1">Turn 1｜共用開場 1：AI 讀專案文件，回報引擎版本</option><option value="dev-log-2">Turn 2｜共用開場 2：確認 unreal-mcp 連線，AI 回報不可用</option><option value="dev-log-3">Turn 3｜貼上共用提示詞，約定 plan、spec、施工的合作流程</option><option value="dev-log-4">Turn 4｜交出題目，AI 讀題與專案，進入 plan 關提出 7 項規則確認</option><option value="dev-log-5">Turn 5｜追加需求：頭上顯示扣血數字，AI 追問細節</option><option value="dev-log-6">Turn 6｜確認規則，AI 建立 plan.md</option><option value="dev-log-7">Turn 7｜確認 plan，AI 查原始碼，進入 spec 關提出 5 項實作細節</option><option value="dev-log-8">Turn 8｜確認實作細節，AI 撰寫 spec.md</option><option value="dev-log-9">Turn 9｜要求簡化 spec 的手動驗證清單</option><option value="dev-log-10">Turn 10｜更正要求：手動驗證清單不超過兩項</option><option value="dev-log-11">Turn 11｜確認 spec，AI 提交 plan 與 spec（0687186）</option><option value="dev-log-12">Turn 12｜確認提交，AI 核對施工基準並列出 T01 範圍</option><option value="dev-log-13">Turn 13｜確認 T01 範圍，AI 實作 T01，交付建置與測試步驟</option><option value="dev-log-14">Turn 14｜回報自動化測試結果，AI 整理 T01 驗證紀錄與 T02 範圍</option><option value="dev-log-15">Turn 15｜確認，AI 提交 T01（7ef4d3b）並實作 T02</option><option value="dev-log-16">Turn 16｜回報 PIE 觀察：扣血數字離頭太遠，AI 調整位置</option><option value="dev-log-17">Turn 17｜確認 T02，AI 提交 T02（6795fbe）</option><option value="dev-log-18">Turn 18｜確認，AI 實作 T03：同步文件與 spec</option><option value="dev-log-19">Turn 19｜確認 T03，AI 提交 T03（baaf4be）</option><option value="dev-log-20">Turn 20｜請 AI 整理 ASSESSMENT.md</option><option value="dev-log-21">Turn 21｜請 AI 匯出本次完整對話歷程</option></select></label><button type="button" class="sp-close">關閉</button></div><div class="sp-body"><ul>
+<li>對話 ID：c277e34-7298-4340-a7eb-fb1b18e660e9</li>
+<li>專案：TndaFighter（分支 dev/week-12-quiz）</li>
+</ul>
+<hr />
+<h2 id="dev-log-1">Turn 1｜使用者輸入</h2><p class="dev-log-note">這一回合：共用開場 1：AI 讀專案文件，回報引擎版本</p>
+<pre><code class="language-text"># 專案與工作範圍
+以目前資料夾的 TndaFighter.uproject 為根目錄；主要模組是 TndaFighter。
+這是 Unreal Engine C++ 格鬥遊戲；引擎版本讀 EngineAssociation。
+# 先讀文件，再對照程式
+先讀 Source/AGENTS.md 與 Source/TndaFighter/Fighting/AGENTS.md。
+接著讀 Source/TndaFighter/ 下 Fighting/README.md、DataTable/README.md，
+再依功能讀 Fighting/Docs 與相關原始碼。
+文件缺失或與程式不一致時，先查原始碼與設定；資產查詢等下一頁確認 unreal-mcp 後進行。
+# 操作與資料入口
+關卡：/Game/Fighting/stage1。U 是 X，I 是 Y；6 朝向對手、4 遠離對手。
+CSV：_DataTable/CommandTable.csv、_DataTable/DamageTable.csv。
+對應 /Game/DataTable/DT_Command、/Game/DataTable/DT_Damage；改 CSV 後 Reimport。
+動畫：/Game/Fighting/Anims/AM_Attack_01～03；右 Ctrl＋F12 切換 Combat Debug。
+# 本輪回覆格式
+成功只回一行：「專案導讀完成，可以提供需求。引擎版本：&lt;EngineAssociation 的值&gt;」
+受阻只回兩行：「阻礙：…」「下一步：…」。先完成查證，不改檔，不附摘要或重述規則。
+</code></pre>
+<h3>AI 回覆</h3>
+<p>專案導讀完成，可以提供需求。引擎版本：5.8</p>
+<hr />
+<h2 id="dev-log-2">Turn 2｜使用者輸入</h2><p class="dev-log-note">這一回合：共用開場 2：確認 unreal-mcp 連線，AI 回報不可用</p>
+<pre><code class="language-text"># 開工前確認 unreal-mcp
+使用 unreal-mcp：http://127.0.0.1:8000/mcp。
+1. 完成 MCP 連線、取得工具並執行 Editor 唯讀查詢；只有 HTTP 回應不算通過。
+2. 透過 unreal-mcp 取得 Editor 開啟的 .uproject 完整路徑，
+   與工作資料夾的 TndaFighter.uproject 比對；只核對檔名不夠。
+3. 連線失敗、專案不符或無法確認時停止實作，排除後重新驗證。
+# 資產操作規則
+.uasset 的查詢、建立、修改、Reimport 與儲存，一律透過 unreal-mcp。
+修改前查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具；
+CSV 改完後，DataTable 的 Reimport 與儲存仍透過 unreal-mcp。
+缺少所需能力時先回報並討論，不改用其他方式操作資產。
+本輪不修改功能；連線與專案確認後，接著貼共用提示詞。
+# 本輪回覆格式：固定三行
+unreal-mcp：可用／不可用／未確認
+Editor 專案：完整 .uproject 路徑；與工作資料夾一致／不一致／無法確認
+開工條件：已就緒／受阻；受阻時附原因與下一步
+受阻原因與下一步寫在第三行；不附前言、結語、清單或過程。未查證就寫「未確認」。
+</code></pre>
+<h3>AI 回覆</h3>
+<p>unreal-mcp：不可用
+Editor 專案：未確認；無法確認
+開工條件：受阻；目前對話環境未掛載任何 unreal-mcp 工具，無法連線取得工具與查詢 Editor 專案路徑；下一步請確認 MCP 設定已掛載 http://127.0.0.1:8000/mcp 並開啟對應 Unreal Editor 後重啟或重連再驗證。</p>
+<hr />
+<h2 id="dev-log-3">Turn 3｜使用者輸入</h2><p class="dev-log-note">這一回合：貼上共用提示詞，約定 plan、spec、施工的合作流程</p>
+<pre><code class="language-text"># 共用提示詞
+以下規則適用於後續每個功能。
+# 合作流程
+每個功能依序過四關，每關經我確認才進下一關：
+1. plan：我提出設計需求，你查證後問遊戲面的未決細節，整理 plan.md。
+2. spec：依 plan.md 問實作面的未決細節，整理 spec.md。
+3. 提交：依「存檔與提交」存檔並 commit。
+4. 施工：先確認基準，再逐張工單實作與驗證。
+# 分工
+你負責查證、提問、整理 plan 與 spec，並修改程式與資產；資產依共用開場 2 走 unreal-mcp，受阻就停下排除。
+我負責決定、確認，以及建置、PIE、重啟 Editor 與遊戲操作。
+需要我操作時，給我能照做的步驟，等我回報；沒回報的項目一律記為「未確認」。
+全程保留既有改動；沒有 Git 時，以備份代替 commit。
+換新對話時我重貼共用開場與這段規則；你先讀已提交的 plan.md、spec.md，再接續目前工單。
+# 提問方式
+先讀相關文件與程式，用 unreal-mcp 查相關資產；能自行查證的事實先查。
+只問未決問題，每題附建議；一輪只問現在能回答的題目，我回答後再問衍生問題。
+plan 關問玩家看得到的行為、規則、數值、範圍與驗收；
+資料與介面、接入位置、時間計算與工單拆分留到 spec 關。
+# plan.md 格式
+依序只用四個一級標題：「# 需求：功能名稱」「# 規格」「# 驗收目標」「# 現在開始」。
+- 需求：一句「我想…」寫玩家看到的效果；需要時再一句指出要改的檔案或資料表。
+- 規格：條列行為、規則、數值與邊界，一條一件事；寫出範圍外項目，不寫類別或函式名。
+- 驗收目標：條列能在 PIE、Combat Debug 或 Output Log 判斷的結果，
+  涵蓋正常操作、中斷、錯誤資料與受影響的舊功能。
+- 現在開始：交代下一關要查什麼、提出什麼方案讓我確認，確認後整理 spec.md，等我確認才實作。
+  新對話只貼這份 plan.md 也能接續。
+# spec.md 格式
+標題為「# SPEC｜功能名稱」，第二行寫「依據：plan.md」，以下六節依序展開。
+## 1. 目標與範圍
+寫目前問題、完成後的遊戲行為、本次包含與不包含的工作。
+## 2. 現況與已確認規則
+列程式與資產查證依據；規則用「條件 → 行為」表格。
+數值寫單位、方向基準與起算點，區分既有值與本次決定；未決事項不能當成已確認。
+## 3. 實作設計
+每套功能各開小節，完整展開以下五步：
+1. 資料與介面：型別、初始值、單位、擁有者、公開／私有方法與輸入輸出。
+   涉及表格時列 CSV、Row、執行期副本、Reader、驗證與舊資料相容方式。
+2. Init：觸發條件、資料準備、清除舊狀態、無效輸入與重複啟動的處理。
+3. Tick：更新時機、時間來源、狀態推進與停止條件；公式附符號、單位與小算例。
+4. End：正常結束、中斷、停用與生命週期清理；哪些歸零、哪些保留、如何重啟。
+5. 接入與手動確認：呼叫者、插入位置、先後順序、保留的既有行為與建置／資產更新順序。
+每一步列檔案／資產、修改位置、內容、原因，以及學生應檢查的重點。
+新名稱標示「預計新增」；不適用寫原因，事件驅動寫實際入口；必要時附偽碼。
+## 4. 手動驗證清單
+每項依序寫：編號、確認目標、準備條件、操作步驟、預期畫面或 Log、結束後如何還原。
+步驟寫清楚開哪個檔案或畫面、改動要看哪裡、遊戲內按什麼、觀察什麼。
+涵蓋建置與啟動、異動內容檢查、正常功能、中斷與受影響的舊功能；先提供最小可操作案例。
+## 5. 分階段工單
+表格欄位：編號、範圍、相依工單、修改檔案／資產、可展示成果、手動驗證項目編號。
+## 6. 未決事項
+列問題與建議；存檔版必須寫「無」，還有未決事項就不存檔。
+# 存檔與提交
+plan.md 與 spec.md 存在 Specs/&lt;功能代號&gt;/；功能代號用英文短名，整理 plan 時一併提出讓我確認。
+commit 只納入這兩個檔案，訊息如「docs: &lt;功能代號&gt; plan 與 spec」；回報 commit hash 後才開始施工。
+需求或規格要變更時，先改 plan.md 或 spec.md 給我確認並提交，再改程式。
+# 施工前先確認基準
+確認引擎、編譯工具與 TndaFighterEditor Win64 Development 建置方式。
+先讀啟動腳本，給我建置與進入 stage1 的步驟，等我回報基準結果。
+基準失敗先說明原因與下一步，不把既有問題當成本次修改造成。
+# 每張工單施工
+讀 spec.md 與目前工單，簡述本批範圍，等我確認後只實作這張工單。
+unreal-mcp 重連後先核對 .uproject 完整路徑。完成後閱讀 diff，交付兩段：
+1. 異動導覽：檔案／資產、修改位置、改前與改後的差異、原因；指出我應檢查的內容。
+2. 手動驗證：依 spec.md 列出本批項目，包含準備、逐步操作、預期畫面或 Log、還原步驟。
+# 收到我的結果後
+逐項記錄通過／失敗／未確認。
+失敗時先問實際現象與錯誤，查原因並提出修正；修正後再給我重測步驟。
+我還原 Debug，你還原測試資產；我確認後才 commit 本張工單，再做下一張。
+# 本輪回覆格式
+成功只回一句：「共用提示詞已就緒，請提供功能需求。」
+受阻只回兩行：「阻礙：…」「下一步：…」。不加摘要、解釋或提問；等待功能需求，不動工。
+</code></pre>
+<h3>AI 回覆</h3>
+<p>共用提示詞已就緒，請提供功能需求。</p>
+<hr />
+<h2 id="dev-log-4">Turn 4｜使用者輸入</h2><p class="dev-log-note">這一回合：交出題目，AI 讀題與專案，進入 plan 關提出 7 項規則確認</p>
+<pre><code class="language-text">@[TNDA-week-12-quiz.html]
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已閱讀 <code>TNDA-week-12-quiz.html</code> 與專案現有戰鬥／資料表文件（<code>Combat.md</code>、<code>Character.md</code>、<code>CommandTable.csv</code>、<code>DamageTable.csv</code>）。</p>
+<p>進入 <strong>plan 關</strong>，請確認以下 7 項遊戲規則與驗收設計（皆附建議方案）：</p>
+<ol>
+<li><strong>功能代號（<code>Specs/&lt;功能代號&gt;/</code>）</strong></li>
+<li>
+<p><strong>建議</strong>：<code>combo-scaling-counter-hit</code></p>
+</li>
+<li>
+<p><strong>連段傷害遞減規則（倍率、下限、小數與 0 傷害處理）</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：</p>
+<ul>
+<li>第 1 擊維持 <code>100%</code>（<code>1.0</code>）；第 2 擊起每多 1 擊線性遞減 <code>0.2</code>（1.0 → 0.8 → 0.6 → 0.4 → 0.2），下限倍率為 <code>0.2</code>（20%）。</li>
+<li>小數採<strong>四捨五入</strong>（Round）為整數。</li>
+<li>原始傷害 <code>&gt; 0</code> 時，實際扣血<strong>至少扣 1</strong>；若招式原始傷害為 <code>0</code>，則仍扣 <code>0</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong>連段計數與重設邊界</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：</p>
+<ul>
+<li>僅「造成受擊硬直（進入 <code>Hitstun</code>）的實際扣血命中」計入連段並推進擊數（第 1 擊、第 2 擊…）。</li>
+<li>受擊方只要恢復可行動（回到待機／一般防禦）、防禦成功（進入 <code>Blockstun</code>）或進入終態（<code>KnockedOut</code>／<code>Victory</code>），連段立刻結束並重設為 0；揮空或被防禦皆不增加擊數。</li>
+</ul>
+</li>
+<li>
+<p><strong>破招（<code>CounterHit</code>）加成幅度與真連段示範組合</strong></p>
+</li>
+<li>依現有幀表核對：<code>X</code>（ID 1）一般命中後為 <code>+6</code> 幀、收招後再出 <code>X</code>（發生 8 幀，第 7 幀起判定）差 1 幀不成真連段；<code>Y</code>（ID 3）一般命中後為 <code>+2</code> 幀、收招後再出 <code>X</code> 差 5 幀不成真連段。</li>
+<li>
+<p><strong>建議</strong>：</p>
+<ul>
+<li><strong>破招傷害倍率</strong>：<code>1.2</code>（+20%，與連段倍率同樣採四捨五入且至少扣 1）。</li>
+<li><strong>破招硬直加成</strong>：受擊硬直（<code>Hitstun</code>）固定 <strong><code>+6</code> 設計幀</strong>（例如 <code>X</code> 破招變 <code>+12</code> 幀、<code>Y</code> 破招變 <code>+8</code> 幀），使 <strong><code>Y →（收招後再出）X</code></strong> 與 <strong><code>X →（收招後再出）X</code></strong> 在一般命中時不是真連段，但在破招開頭時皆可接成真連段。</li>
+<li><code>Interrupt</code> 與 <code>Punish</code> 維持原本的傷害與硬直，不套用破招加成。</li>
+</ul>
+</li>
+<li>
+<p><strong>破招開頭連段的計算順序</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：破招加成只套用在實際觸發 <code>CounterHit</code> 的那一擊（第 1 擊）；第 2 擊起對手已處於受擊硬直中，不再觸發破招，只套用連段遞減倍率。計算順序為：<code>實際扣血 = round(原始傷害 × 連段倍率 × 破招倍率)</code>。</p>
+</li>
+<li>
+<p><strong>參數外調位置與生效方式</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：集中放在 Unreal Editor 的 <strong>Project Settings &gt; Game</strong>（新增獨立戰鬥規則設定頁，不改動 <code>DamageTable.csv</code> 與 <code>CommandTable.csv</code> 原有欄位數值）。企劃修改後直接生效（不需重編 C++），<strong>下次命中即可套用新數值</strong>（不需重開 PIE）。</p>
+</li>
+<li>
+<p><strong>可觀察呈現（Output Log 與 Combat Debug）</strong></p>
+</li>
+<li><strong>建議</strong>：兩者同時支援——<ul>
+<li><strong>Output Log</strong>：每次命中扣血印出連段第幾擊、原始傷害、連段倍率、破招倍率與實際扣血。</li>
+<li><strong>Combat Debug</strong>：保留既有 <code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code> 標籤，並在角色面板顯示目前連段擊數與最近一次命中的傷害計算摘要（含原始傷害、套用倍率／加成與實際扣血）。</li>
+</ul>
+</li>
+</ol>
+<p>請確認以上各項是否採用建議，或告知需要調整的數值與規則；確認後我將整理 <code>plan.md</code> 給您過目。</p>
+<hr />
+<h2 id="dev-log-5">Turn 5｜使用者輸入</h2><p class="dev-log-note">這一回合：追加需求：頭上顯示扣血數字，AI 追問細節</p>
+<pre><code class="language-text">我希望扣血時 角色頭上 顯示 扣血數字  會一直保留到下一次扣血發生時 上一次扣血 就淡出
+規格是 同時可以放 5個數字 從玩家頭上 由新到舊往上排 第6個數字會淡出
+</code></pre>
+<h3>AI 回覆</h3>
+<p>收到，已將「角色頭上顯示扣血數字」納入本次需求範圍。為了確保 <code>plan.md</code> 規格精準，請確認以下幾點（皆附建議）：</p>
+<ol>
+<li><strong>5 個數字的保留與淡出規則</strong></li>
+<li>您同時提到「下一次扣血時上一次淡出」與「同時放 5 個數字、第 6 個淡出」。</li>
+<li>
+<p><strong>建議</strong>：最多同時保留 <strong>5 個</strong>扣血數字在畫面上；第 1～5 個會一直保留不自動消失，直到第 <strong>6</strong> 次扣血發生時，最舊的那 1 個才開始淡出（淡出時間建議 <strong>0.3 秒</strong>），這樣連段每一擊的遞減數字都能同時留在頭上對照。</p>
+</li>
+<li>
+<p><strong>「由新到舊往上排」的空間順序與清除時機</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：</p>
+<ul>
+<li><strong>排列順序</strong>：<strong>最新</strong>的一擊顯示在最靠近頭頂的位置，每當新扣血發生時，既有的舊數字依序<strong>往上推一格</strong>（由下往上依序為：最新 → … → 最舊）。</li>
+<li><strong>連段結束時</strong>：數字<strong>繼續保留</strong>在頭上（直到後續被第 6 個數字擠掉淡出），不因硬直結束而立刻清空，方便觀察整段連段結果；被擊倒或重開 PIE 時再隨關卡結束清除。</li>
+</ul>
+</li>
+<li>
+<p><strong>顯示對象、內容與顯示時機</strong></p>
+</li>
+<li>
+<p><strong>建議</strong>：</p>
+<ul>
+<li><strong>對象</strong>：玩家與 CPU 對稱，任何一方<strong>實際扣血（<code>&gt; 0</code>）</strong>時都在該受擊角色頭上顯示（防禦成功或扣血為 0 不顯示）。</li>
+<li><strong>內容</strong>：顯示實際扣血整數（例如 <code>10</code>、<code>16</code>），破招命中時改用醒目顏色（如黃橘色，一般命中白色）區分。</li>
+<li><strong>時機</strong>：<strong>一般遊戲／PIE 中預設顯示</strong>（不需開啟 Combat Debug 即可看到）。</li>
+</ul>
+</li>
+<li>
+<p><strong>前輪 7 項核心規則確認</strong></p>
+</li>
+<li>請一併確認上一輪的建議是否採用：<ul>
+<li>功能代號：<code>combo-scaling-counter-hit</code></li>
+<li>連段遞減：第 1 擊 <code>1.0</code>，第 2 擊起每擊減 <code>0.2</code>，下限 <code>0.2</code>，四捨五入且原始傷害 <code>&gt; 0</code> 時至少扣 <code>1</code>。</li>
+<li>連段重設：受擊方離開受擊硬直（回到可行動、防禦成功或被擊倒）即歸零；揮空與被防禦不計擊數。</li>
+<li>破招（<code>CounterHit</code>）加成：傷害 <strong><code>×1.2</code></strong>、受擊硬直 <strong><code>+6</code> 設計幀</strong>（<code>Interrupt</code>／<code>Punish</code> 維持原狀），使 <code>Y → X</code> 與 <code>X → X</code> 破招時可接成真連段。</li>
+<li>破招連段順序：破招倍率只套在觸發破招的那一擊，計算式 <code>round(原始傷害 × 連段倍率 × 破招倍率)</code>。</li>
+<li>參數外調：放在 <strong>Project Settings &gt; Game</strong>，改完不需重編 C++、下次命中即生效，且不修改 <code>DamageTable.csv</code>／<code>CommandTable.csv</code> 原有欄位數值。</li>
+<li>可觀察：Output Log 與 Combat Debug 皆顯示連段擊數、原始傷害、倍率／加成與實際扣血。</li>
+</ul>
+</li>
+</ol>
+<p>確認後我將立即為您整理 <code>plan.md</code>。</p>
+<hr />
+<h2 id="dev-log-6">Turn 6｜使用者輸入</h2><p class="dev-log-note">這一回合：確認規則，AI 建立 plan.md</p>
+<pre><code class="language-text">以上確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已整理並建立 <code>plan.md</code>，內容包含四個一級標題：</p>
+<ul>
+<li><code># 需求：連段傷害遞減、破招獎勵與頭上扣血數字</code></li>
+<li><code># 規格</code>（涵蓋連段計數與重設、線性遞減與最低扣血、<code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code> 差異與 <code>+20%</code> 傷害／<code>+6</code> 幀硬直、Project Settings 外調、Output Log／Combat Debug 觀察、頭上最多 5 個由新到舊往上排的扣血數字與第 6 個淡出規則，以及範圍外項目）</li>
+<li><code># 驗收目標</code></li>
+<li><code># 現在開始</code></li>
+</ul>
+<p>請檢視 <code>plan.md</code>，確認無誤後我將進入 <strong>spec 關</strong> 查證相關 C++ 原始碼與設定架構，並向您確認實作面的未決細節。</p>
+<hr />
+<h2 id="dev-log-7">Turn 7｜使用者輸入</h2><p class="dev-log-note">這一回合：確認 plan，AI 查原始碼，進入 spec 關提出 5 項實作細節</p>
+<pre><code class="language-text">確認無誤
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已查證相關 C++ 原始碼（<code>TndaDataTableSettings.h</code>、<code>FightingCharacter.cpp</code>、<code>FightingPlayerCharacter.cpp</code>、<code>FightingGameMode.h</code>）。</p>
+<p>進入 <strong>spec 關</strong>，請確認以下 5 項實作面的未決細節（皆附建議）：</p>
+<ol>
+<li><strong>參數外調類別與位置</strong></li>
+<li>
+<p>建議比照 <code>TndaDataTableSettings.h</code>，在 <code>Source/TndaFighter/Fighting/</code> 新增繼承 <code>UDeveloperSettings</code> 的設定類別（<code>Config=Game, DefaultConfig</code>，顯示名稱 <code>Tnda Combat Rules</code>，位於 <strong>Project Settings &gt; Game</strong>），包含 4 個可調欄位：<code>ComboScaleStep</code>（預設 <code>0.2</code>）、<code>ComboMinScale</code>（預設 <code>0.2</code>）、<code>CounterHitDamageMultiplier</code>（預設 <code>1.2</code>）、<code>CounterHitBonusHitstunFrames</code>（預設 <code>6</code>），並於 <code>TryApplyHit</code> 每次命中直接讀取 CDO 最新值（修改後不需重開 PIE 即生效）。</p>
+</li>
+<li>
+<p><strong>連段狀態存放、純規則拆分與重設勾點</strong></p>
+</li>
+<li>建議在 <code>AFightingCharacter</code> 新增不依賴 World 的 <code>static</code> 純規則函式（計算連段倍率、破招傷害／硬直與最低扣血），供 Automation 單元測試驗證。</li>
+<li>
+<p>受擊方 <code>AFightingCharacter</code> 保存 <code>ComboHitCount</code> 與最近一次命中明細：</p>
+<ul>
+<li><code>TryApplyHit</code> 結算非防禦命中時，依分類是否為 <code>CounterHit</code> 計算加成，並於 <code>Hitstun &gt; 0</code> 且實際扣血（或進入擊倒的該擊）推進連段擊數；</li>
+<li><code>SetCombatState</code> 只要從 <code>ECombatState::Hitstun</code> 轉移到其他狀態（回到 <code>Neutral</code>／<code>Defending</code>，或進入 <code>KnockedOut</code>／<code>Victory</code>）即歸零 <code>ComboHitCount</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong>頭上扣血數字的繪製方案</strong></p>
+</li>
+<li>建議沿用 <code>AFightingPlayerCharacter</code> 現有的 <code>UDebugDrawService</code> <code>Canvas</code> 繪製管線（已有 DPI 縮放與 <code>Canvas-&gt;Project</code> 頭頂投影），將頭上扣血數字繪製放在 <code>bShowCombatDebug</code> 檢查<strong>之前</strong>，不需改動 <code>GameMode</code> 或任何 Blueprint 資產（<code>BP_FightingGameMode</code>），一般 PIE 即可見，且與既有 <code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code> 標籤高度錯開不重疊。</li>
+<li>
+<p>若您需要連 <strong>Shipping 打包版</strong>也顯示頭上扣血數字，則需改走 <code>AHUD::DrawHUD</code>（屆時需確認 <code>BP_FightingGameMode</code> 未覆寫 <code>HUDClass</code>）；一般課堂與 Development 驗收走現有 <code>Canvas</code> 管線即可。</p>
+</li>
+<li>
+<p><strong>Output Log 與 Combat Debug 面板欄位格式</strong></p>
+</li>
+<li>建議在 <code>TryApplyHit</code> 既有 <code>Hit:</code> Log 尾端附加 <code>combo_hit=%d raw_damage=%d combo_scale=%.2f counter_mult=%.2f final_damage=%d bonus_hitstun=%d</code>（保留既有欄位不破壞腳本）。</li>
+<li>
+<p>Combat Debug 面板在雙方區塊加入 <code>Combo</code> 與 <code>LastDmg</code>（例如 <code>16 (Raw 20 x0.80)</code> 或 <code>12 (Raw 10 x1.00 CH x1.20)</code>）。</p>
+</li>
+<li>
+<p><strong>分階段工單拆分（共 3 張）</strong></p>
+</li>
+<li><strong>工單 1</strong>：<code>UFightingCombatSettings</code> 外調設定 + 純規則函式 + <code>AFightingCharacter</code> 連段計數／重設與 <code>TryApplyHit</code> 破招／遞減整合 + Output Log + Automation 單元測試。</li>
+<li><strong>工單 2</strong>：Combat Debug 面板欄位 + 頭上扣血數字（最多 5 個由新到舊往上排、第 6 個 0.3 秒淡出）。</li>
+<li><strong>工單 3</strong>：PIE 整合驗收（三擊遞減、重設、最低扣血、破招 <code>Y → X</code>／<code>X → X</code> 真連段、參數即時調整、6 擊頭上數字）+ 更新 <code>Combat.md</code>／<code>Character.md</code>／<code>Player.md</code>。</li>
+</ol>
+<p>請確認以上 5 項是否採用建議；確認後我將立即撰寫完整的 <code>Specs/combo-scaling-counter-hit/spec.md</code> 給您審閱。</p>
+<hr />
+<h3>AI 回覆</h3>
+<p>已查證相關 C++ 原始碼（<code>TndaDataTableSettings.h</code>、<code>FightingCharacter.h</code>、<code>FightingCharacter.cpp</code>、<code>FightingPlayerCharacter.cpp</code>、<code>FightingGameMode.h</code>）。</p>
+<p>進入 <strong>spec 關</strong>，請確認以下 5 項實作面的未決細節（皆附建議）：</p>
+<ol>
+<li><strong>參數外調類別與位置</strong></li>
+<li>
+<p>建議比照 <code>TndaDataTableSettings.h</code>，在 <code>Source/TndaFighter/Fighting/</code> 新增繼承 <code>UDeveloperSettings</code> 的設定類別（<code>Config=Game, DefaultConfig</code>，顯示名稱 <code>Tnda Combat Rules</code>，位於 <strong>Project Settings &gt; Game</strong>），包含 4 個可調欄位：<code>ComboScaleStep</code>（預設 <code>0.2</code>）、<code>ComboMinScale</code>（預設 <code>0.2</code>）、<code>CounterHitDamageMultiplier</code>（預設 <code>1.2</code>）、<code>CounterHitBonusHitstunFrames</code>（預設 <code>6</code>），並於 <code>TryApplyHit</code> 每次命中直接讀取 CDO 最新值（修改後不需重開 PIE 即生效）。</p>
+</li>
+<li>
+<p><strong>連段狀態存放、純規則拆分與重設勾點</strong></p>
+</li>
+<li>建議在 <code>AFightingCharacter</code> 新增不依賴 World 的 <code>static</code> 純規則函式（計算連段倍率、破招傷害／硬直與最低扣血），供 Automation 單元測試驗證。</li>
+<li>
+<p>受擊方 <code>AFightingCharacter</code> 保存 <code>ComboHitCount</code> 與最近一次命中明細：</p>
+<ul>
+<li><code>TryApplyHit</code> 結算非防禦命中時，依分類是否為 <code>CounterHit</code> 計算加成，並於 <code>Hitstun &gt; 0</code> 且實際扣血（或進入擊倒的該擊）推進連段擊數；</li>
+<li><code>SetCombatState</code> 只要從 <code>ECombatState::Hitstun</code> 轉移到其他狀態（回到 <code>Neutral</code>／<code>Defending</code>，或進入 <code>KnockedOut</code>／<code>Victory</code>）即歸零 <code>ComboHitCount</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong>頭上扣血數字的繪製方案</strong></p>
+</li>
+<li>
+<p>建議沿用 <code>AFightingPlayerCharacter</code> 現有的 <code>UDebugDrawService</code> <code>Canvas</code> 繪製管線（已有 DPI 縮放與 <code>Canvas-&gt;Project</code> 頭頂投影），將頭上扣血數字繪製放在 <code>bShowCombatDebug</code> 檢查<strong>之前</strong>，不需改動 <code>GameMode</code> 或任何 Blueprint 資產（<code>BP_FightingGameMode</code>），一般 PIE 即可見，且與既有 <code>CounterHit</code>／<code>Interrupt</code>／<code>Punish</code> 標籤高度錯開不重疊（Shipping 打包版不繪製；若需 Shipping 也顯示則須改走 <code>AHUD::DrawHUD</code> 並確認 <code>BP_FightingGameMode</code> 的 <code>HUDClass</code>）。</p>
+</li>
+<li>
+<p><strong>Output Log 與 Combat Debug 面板欄位格式</strong></p>
+</li>
+<li>建議在 <code>TryApplyHit</code> 既有 <code>Hit:</code> Log 尾端附加 <code>combo_hit=%d raw_damage=%d combo_scale=%.2f counter_mult=%.2f final_damage=%d bonus_hitstun=%d</code>（保留既有欄位不破壞腳本）。</li>
+<li>
+<p>Combat Debug 面板在雙方區塊加入 <code>Combo</code> 與 <code>LastDmg</code>（例如 <code>16 (Raw 20 x0.80)</code> 或 <code>12 (Raw 10 x1.00 CH x1.20)</code>）。</p>
+</li>
+<li>
+<p><strong>分階段工單拆分（共 3 張）</strong></p>
+</li>
+<li><strong>工單 1</strong>：<code>UFightingCombatSettings</code> 外調設定 + 純規則函式 + <code>AFightingCharacter</code> 連段計數／重設與 <code>TryApplyHit</code> 破招／遞減整合 + Output Log + Automation 單元測試。</li>
+<li><strong>工單 2</strong>：Combat Debug 面板欄位 + 頭上扣血數字（最多 5 個由新到舊往上排、第 6 個 0.3 秒淡出）。</li>
+<li><strong>工單 3</strong>：PIE 整合驗收（三擊遞減、重設、最低扣血、破招 <code>Y → X</code>／<code>X → X</code> 真連段、參數即時調整、6 擊頭上數字）+ 更新 <code>Combat.md</code>／<code>Character.md</code>／<code>Player.md</code>。</li>
+</ol>
+<p>請確認以上 5 項是否採用建議；確認後我將立即撰寫完整的 <code>Specs/combo-scaling-counter-hit/spec.md</code> 給您審閱。</p>
+<hr />
+<h2 id="dev-log-8">Turn 8｜使用者輸入</h2><p class="dev-log-note">這一回合：確認實作細節，AI 撰寫 spec.md</p>
+<pre><code class="language-text">確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已依 <code>plan.md</code> 與已確認的實作細節撰寫 <code>spec.md</code>，包含以下六節：</p>
+<ol>
+<li><strong>目標與範圍</strong>：問題現況、完成後遊戲行為、包含與不包含範圍。</li>
+<li><strong>現況與已確認規則</strong>：程式與幀表查證依據，以及「條件 → 行為」規則表。</li>
+<li><strong>實作設計</strong>：分三部分（<code>UFightingCombatSettings</code> 外調設定、<code>AFightingCharacter</code> 連段遞減／破招計算與結算、<code>AFightingPlayerCharacter</code> Combat Debug 欄位與頭上最多 5 個扣血數字繪製＋0.3 秒淡出）完整展開資料與介面、Init、Tick、End、接入與手動確認。</li>
+<li><strong>手動驗證清單</strong>：<code>V01</code>～<code>V07</code>（涵蓋建置與 Automation、3 擊連段遞減、重設與最低扣血、破招與截擊／確反區分、<code>Y → X</code> 破招真連段、頭上 5 個數字與第 6 個淡出、Project Settings 外調即時生效）。</li>
+<li><strong>分階段工單</strong>：<code>T01</code>～<code>T03</code>。</li>
+<li><strong>未決事項</strong>：無。</li>
+</ol>
+<p>請檢視 <code>spec.md</code>，確認無誤後我將進入 <strong>提交關</strong>，僅將 <code>plan.md</code> 與 <code>spec.md</code> 納入 commit 並回報 commit hash。</p>
+<hr />
+<h2 id="dev-log-9">Turn 9｜使用者輸入</h2><p class="dev-log-note">這一回合：要求簡化 spec 的手動驗證清單</p>
+<pre><code class="language-text">手動驗證清單的步驟我希望簡化到2動就好
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已將 <code>spec.md</code> 的 <code>## 4. 手動驗證清單</code> 每項操作步驟精簡為 2 動以內。</p>
+<p>請確認是否無誤；確認後我將把 <code>Specs/combo-scaling-counter-hit/plan.md</code> 與 <code>Specs/combo-scaling-counter-hit/spec.md</code> 納入 commit 并回報 commit hash。</p>
+<hr />
+<h2 id="dev-log-10">Turn 10｜使用者輸入</h2><p class="dev-log-note">這一回合：更正要求：手動驗證清單不超過兩項</p>
+<pre><code class="language-text">我是說我希望手動驗證清單編號不要超過兩個
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已將 <code>spec.md</code> 的 <code>## 4. 手動驗證清單</code> 整併為 <code>V01</code>、<code>V02</code> 兩個項目，並同步更新 <code>## 5. 分階段工單</code> 的驗證項目參照。</p>
+<p>請確認是否無誤；確認後我將把 <code>Specs/combo-scaling-counter-hit/plan.md</code> 與 <code>Specs/combo-scaling-counter-hit/spec.md</code> 納入 commit 並回報 commit hash。</p>
+<hr />
+<h2 id="dev-log-11">Turn 11｜使用者輸入</h2><p class="dev-log-note">這一回合：確認 spec，AI 提交 plan 與 spec（0687186）</p>
+<pre><code class="language-text">確認無誤
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已將 <code>plan.md</code> 與 <code>spec.md</code> 提交至目前分支 <code>dev/week-12-quiz</code>：
+- <strong>Commit</strong>：<code>0687186</code>（<code>068718625fb4f8c7609fc67b4d16fae1dd7d2764</code>）
+- <strong>訊息</strong>：<code>docs: combo-scaling-counter-hit plan 與 spec</code>
+- <strong>檔案</strong>：<code>plan.md</code>、<code>spec.md</code></p>
+<hr />
+<h3>施工前基準確認</h3>
+<ul>
+<li><strong>引擎版本</strong>：<code>5.8</code>（<code>TndaFighter.uproject</code>）</li>
+<li><strong>建置與啟動腳本</strong>：<code>BuildAndLaunchGame.ps1</code>（自動偵測 UE 5.8 並建置 <code>TndaFighterEditor Win64 Development</code>）</li>
+<li><strong>預設關卡</strong>：<code>/Game/Fighting/stage1</code>（已設於 <code>Config/DefaultEngine.ini</code>）</li>
+</ul>
+<p>請先執行基準建置與進入 <code>stage1</code>：
+1. 若 Unreal Editor 開啟中請先關閉。
+2. 於專案根目錄 PowerShell 執行：
+   <code>powershell
+   .\Plugins\VibeUE\BuildAndLaunchGame.ps1 -Mode Development -Map /Game/Fighting/stage1</code>
+3. 確認編譯成功並進入 <code>stage1</code> 後，啟動 PIE 確認角色出生、出招與既有 <code>Automation RunTests TndaFighter</code> 基準正常。</p>
+<p>請回報基準結果；確認通過後我將說明 <strong>工單 T01</strong> 範圍並開始施工。</p>
+<hr />
+<h2 id="dev-log-12">Turn 12｜使用者輸入</h2><p class="dev-log-note">這一回合：確認提交，AI 核對施工基準並列出 T01 範圍</p>
+<pre><code class="language-text">確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p>基準已確認，準備進入 <strong>工單 T01</strong> 施工。本批範圍如下：</p>
+<ol>
+<li><strong>外調設定</strong>：新增 <code>Source/TndaFighter/Fighting/FightingCombatSettings.h/.cpp</code>（<code>UFightingCombatSettings</code> 繼承 <code>UDeveloperSettings</code>），於 Project Settings &gt; Game &gt; Tnda Combat Rules 開放調整 <code>ComboScaleStep</code>（預設 <code>0.2</code>）、<code>ComboMinScale</code>（預設 <code>0.2</code>）、<code>CounterHitDamageMultiplier</code>（預設 <code>1.2</code>）與 <code>CounterHitBonusHitstunFrames</code>（預設 <code>6</code>）。</li>
+<li><strong>純規則與命中結算</strong>：在 <code>AFightingCharacter</code> 新增連段倍率與破招計算純規則函式、<code>ComboHitCount</code>／<code>LastReceivedHitDamage</code> 狀態，於 <code>TryApplyHit</code> 套用遞減與 <code>CounterHit</code> 加成（<code>Interrupt</code>／<code>Punish</code> 不加成）、於 <code>SetCombatState</code> 離開 <code>Hitstun</code>（含進入終態）時歸零，並在 <code>Hit:</code> Output Log 輸出完整欄位。</li>
+<li><strong>Automation 單元測試</strong>：新增純規則單元測試，驗證連段遞減、最低扣血 <code>1</code>、0 傷害維持 <code>0</code>、<code>CounterHit</code> 傷害／硬直加成與非破招無加成。</li>
+</ol>
+<p>請確認後我將開始實作 <strong>工單 T01</strong>。</p>
+<hr />
+<h2 id="dev-log-13">Turn 13｜使用者輸入</h2><p class="dev-log-note">這一回合：確認 T01 範圍，AI 實作 T01，交付建置與測試步驟</p>
+<pre><code class="language-text">確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T01</strong> 已完成實作（並已確認所有新增／修改原始碼皆為 CRLF 與正確版權標頭）。</p>
+<hr />
+<h3>1. 異動導覽</h3>
+<ol>
+<li><strong><code>FightingCombatSettings.h</code>／<code>FightingCombatSettings.cpp</code>（新增）</strong></li>
+<li><strong>修改位置</strong>：全檔新增 <code>FFightingCombatRuleParams</code> 與 <code>UFightingCombatSettings</code>（繼承 <code>UDeveloperSettings</code>，註冊於 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code>）。</li>
+<li><strong>差異與原因</strong>：提供 <code>ComboScaleStep</code>（預設 <code>0.2</code>）、<code>ComboMinScale</code>（預設 <code>0.2</code>）、<code>CounterHitDamageMultiplier</code>（預設 <code>1.2</code>）與 <code>CounterHitBonusHitstunFrames</code>（預設 <code>6</code>）的外調與 <code>GetRuleParams()</code> 安全夾限，讓企劃不需重編 C++ 即可調整參數。</li>
+<li>
+<p><strong>應檢查內容</strong>：確認 <code>DefaultConfig</code>、<code>ClampMin</code>/<code>ClampMax</code> 與 <code>GetRuleParams()</code> 夾限邏輯。</p>
+</li>
+<li>
+<p><strong><code>FightingCharacter.h</code>／<code>FightingCharacter.cpp</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：<ul>
+<li><code>FightingCharacter.h</code>：新增 <code>FFightingHitDamageBreakdown</code>、<code>ComputeComboDamageScale</code>、<code>ComputeHitDamageAndStun</code>、<code>GetComboHitCount()</code>、<code>GetLastReceivedHitDamage()</code> 與 <code>ComboHitCount</code>／<code>LastReceivedHitDamage</code>；將 <code>RecordExchangeHit</code> 回傳型別改為 <code>EFightingHitClassification</code>。</li>
+<li><code>FightingCharacter.cpp</code>：<code>SetCombatState</code>（離開 <code>Hitstun</code> 時歸零 <code>ComboHitCount</code>）、<code>EndPlay</code>（歸零 <code>ComboHitCount</code>）、<code>RecordExchangeHit</code>（回傳當次分類）、<code>ComputeComboDamageScale</code>／<code>ComputeHitDamageAndStun</code> 實作，以及 <code>TryApplyHit</code>（讀取 <code>UFightingCombatSettings</code> 計算連段倍率與僅 <code>CounterHit</code> 的傷害／硬直加成、更新 <code>ComboHitCount</code> 與 <code>LastReceivedHitDamage</code>、在 <code>Hit:</code> Log 尾端附加 <code>combo_hit</code>／<code>raw_damage</code>／<code>combo_scale</code>／<code>counter_mult</code>／<code>final_damage</code>／<code>bonus_hitstun</code>）。</li>
+</ul>
+</li>
+<li><strong>差異與原因</strong>：改前 <code>TryApplyHit</code> 直接以 <code>Damage.Damage</code> 扣血並以 <code>Damage.Hitstun</code> 進硬直；改後依受擊方是否已在 <code>Hitstun</code> 推進連段擊數、線性遞減並套用 <code>CounterHit</code> 加成（<code>Interrupt</code>／<code>Punish</code> 維持原狀），離開 <code>Hitstun</code> 即歸零。</li>
+<li>
+<p><strong>應檢查內容</strong>：<code>TryApplyHit</code> 中 <code>NextComboHit</code> 的遞增條件、<code>SetCombatState</code> 離開 <code>Hitstun</code> 的歸零點，以及 <code>ComputeHitDamageAndStun</code> 四捨五入與最低扣血 <code>1</code>（0 傷害維持 <code>0</code>）。</p>
+</li>
+<li>
+<p><strong><code>FightingHitRuleTests.cpp</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：新增 <code>TndaFighter.Fighting.Combat.ComboScalingAndCounterHit</code>。</li>
+<li><strong>差異與原因</strong>：驗證連段遞減倍率（1.0→0.8→0.6→0.2）、<code>X→XX→XXX</code>（10/16/6）、最低扣血 1、0 傷害維持 0，以及 <code>CounterHit</code> 的 <code>X</code>（12/35 幀）與 <code>Y</code>（24/38 幀）加成。</li>
+<li><strong>應檢查內容</strong>：測試案例覆蓋是否符合 <code>plan.md</code> 數值。</li>
+</ol>
+<hr />
+<h3>2. 手動驗證（本批對應 <code>V01</code> 與 <code>V02</code> 參數外調）</h3>
+<ul>
+<li><strong>V01（建置、Automation、連段遞減／重設與破招獎勵）</strong></li>
+<li><strong>準備</strong>：關閉 Editor，執行 <code>.\Plugins\VibeUE\BuildAndLaunchGame.ps1 -Mode Development -Map /Game/Fighting/stage1</code> 建置並啟動；進入 <code>stage1</code> PIE（可切換 <code>tnda.Debug.CPUDefense off</code> 與 <code>tnda.Debug.FrameScenario A/B/C</code>）。</li>
+<li><strong>操作</strong>：<ol>
+<li>在 Editor 執行 <code>Automation RunTests TndaFighter</code>；進 <code>stage1</code> 靠近 CPU 連按三次 <code>U</code>（<code>X → XX → XXX</code>），等 CPU 恢復或防禦後再按 <code>U</code>，並連擊 5 擊以上。</li>
+<li>執行 <code>tnda.Debug.FrameScenario A/B/C</code>，並於 PIE 實測一般 <code>Y → X</code> 與破招 <code>Y → X</code>。</li>
+</ol>
+</li>
+<li><strong>預期畫面或 Log</strong>：<ul>
+<li><code>Automation RunTests TndaFighter</code> 全數通過（含 <code>TndaFighter.Fighting.Combat.ComboScalingAndCounterHit</code>）。</li>
+<li>Output Log 三擊依序印出 <code>combo_hit=1 ... final_damage=10</code>、<code>combo_hit=2 ... final_damage=16</code>、<code>combo_hit=3 ... final_damage=6</code>；恢復／防禦後下一擊回到 <code>combo_hit=1</code>；第 5 擊以上 <code>final_damage &gt;= 1</code>。</li>
+<li><code>FrameScenario A</code>（<code>CounterHit</code>）為 <code>final_damage=12 bonus_hitstun=6</code>，<code>B</code>/<code>C</code>（<code>Interrupt</code>/<code>Punish</code>）維持 <code>final_damage=10 bonus_hitstun=0</code>；<code>Y</code> 破招扣 <code>24</code>、硬直 <code>+6</code> 幀，收招後按 <code>U</code> 可接成真連段。</li>
+</ul>
+</li>
+<li>
+<p><strong>還原</strong>：執行 <code>tnda.Debug.FrameScenario off</code> 與 <code>tnda.Debug.CPUDefense auto</code>。</p>
+</li>
+<li>
+<p><strong>V02（Project Settings 外調即時生效部分）</strong></p>
+</li>
+<li><strong>準備</strong>：開啟 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code>，進入 <code>stage1</code> PIE 並設定 <code>tnda.Debug.CPUDefense off</code>。</li>
+<li><strong>操作</strong>：將 <code>ComboScaleStep</code> 改為 <code>0.5</code>、<code>CounterHitDamageMultiplier</code> 改為 <code>1.5</code>，不重編 C++ 直接回 PIE 連續打兩擊。</li>
+<li><strong>預期畫面或 Log</strong>：第 2 擊倍率立即套用 <code>0.50</code>、破招立即套用 <code>1.50</code>。</li>
+<li><strong>還原</strong>：將設定改回預設 <code>0.2</code>／<code>1.2</code> 並執行 <code>tnda.Debug.CPUDefense auto</code>。</li>
+</ul>
+<p>請回報 <strong>工單 T01</strong> 驗證結果；確認通過後我將 commit 工單 T01 並說明 <strong>工單 T02</strong> 範圍。</p>
+<hr />
+<h2 id="dev-log-14">Turn 14｜使用者輸入</h2><p class="dev-log-note">這一回合：回報自動化測試結果，AI 整理 T01 驗證紀錄與 T02 範圍</p>
+<pre><code class="language-text">Test 'TndaFighter.Fighting.Combat.BackwardGuardRule' completed with result 'Success'
+Test 'TndaFighter.Fighting.Combat.CombatStateRule' completed with result 'Success'
+Test 'TndaFighter.Fighting.Combat.ComboScalingAndCounterHit' completed with result 'Success'
+Test 'TndaFighter.Fighting.Combat.ContinuousHitGeometry' completed with result 'Success'
+Test 'TndaFighter.Fighting.Combat.FrameAdvantageRule' completed with result 'Success'
+Test 'TndaFighter.Fighting.Combat.HitRule' completed with result 'Success'
+
+Cmd: tnda.Debug.FrameScenario A
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Defending reason=DefenseIntent
+Cmd: tnda.Debug.ShowCombatDebug on
+LogTndaFighter: Display: tnda.Debug.ShowCombatDebug on: Combat Debug Draw is now on for BP_FightingPlayerCharacter_C_0.
+LogTndaFighter: Display: FrameScenario start: scenario=A saved=new saved_ai=on saved_defense=auto saved_fixed_frame_rate=off
+LogTndaFighter: Display: Debug hotkey Pause: Time x1.0
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: Guard: attacker=BP_FightingPlayerCharacter_C_0 command=1 damage_id=1 target=BP_FightingCpuCharacter_C_0 hurtbox=pelvis montage_time=0.116567 compensated=0 source=1 blockstun=26
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Defending to=ECombatState::Blockstun reason=Guard
+LogTndaFighter: Stun: actor=BP_FightingCpuCharacter_C_0 state=ECombatState::Blockstun frames=26 seconds=0.433
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Neutral reason=AttackFinished
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingPlayerCharacter_C_0 defender=BP_FightingCpuCharacter_C_0 attacker_frames=+3 defender_frames=-3 on=Block last_command=1
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Blockstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: HitClassification: attacker=BP_FightingPlayerCharacter_C_0 target=BP_FightingCpuCharacter_C_0 class=CounterHit target_command=1 target_phase=Startup
+LogTndaFighter: Hit: attacker=BP_FightingPlayerCharacter_C_0 command=1 damage_id=1 damage=12 deducted=12 target=BP_FightingCpuCharacter_C_0 hurtbox=pelvis remaining=88 montage_time=0.119505 compensated=1 hitstun=35 outcome=1 combo_hit=1 raw_damage=10 combo_scale=1.00 counter_mult=1.20 final_damage=12 bonus_hitstun=6
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Hitstun reason=Hit
+LogTndaFighter: Stun: actor=BP_FightingCpuCharacter_C_0 state=ECombatState::Hitstun frames=35 seconds=0.583
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Neutral reason=AttackFinished
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingPlayerCharacter_C_0 defender=BP_FightingCpuCharacter_C_0 attacker_frames=+13 defender_frames=-13 on=Hit last_command=1
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Hitstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: Display: FrameScenario done: scenario=A player_advantage=+13
+Cmd: tnda.Debug.FrameScenario B
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Defending reason=DefenseIntent
+Cmd: tnda.Debug.ShowCombatDebug on
+LogTndaFighter: Display: tnda.Debug.ShowCombatDebug on: Combat Debug Draw is now on for BP_FightingPlayerCharacter_C_0.
+LogTndaFighter: Display: FrameScenario start: scenario=B saved=reused saved_ai=on saved_defense=auto saved_fixed_frame_rate=off
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: Guard: attacker=BP_FightingPlayerCharacter_C_0 command=3 damage_id=3 target=BP_FightingCpuCharacter_C_0 hurtbox=pelvis montage_time=0.166567 compensated=0 source=1 blockstun=28
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Defending to=ECombatState::Blockstun reason=Guard
+LogTndaFighter: Stun: actor=BP_FightingCpuCharacter_C_0 state=ECombatState::Blockstun frames=28 seconds=0.467
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Blockstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingPlayerCharacter_C_0 defender=BP_FightingCpuCharacter_C_0 attacker_frames=-2 defender_frames=+2 on=Block last_command=3
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Neutral reason=AttackFinished
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: HitClassification: attacker=BP_FightingCpuCharacter_C_0 target=BP_FightingPlayerCharacter_C_0 class=Interrupt target_command=1 target_phase=Startup
+LogTndaFighter: Hit: attacker=BP_FightingCpuCharacter_C_0 command=1 damage_id=1 damage=10 deducted=10 target=BP_FightingPlayerCharacter_C_0 hurtbox=pelvis remaining=90 montage_time=0.128996 compensated=1 hitstun=29 outcome=1 combo_hit=1 raw_damage=10 combo_scale=1.00 counter_mult=1.00 final_damage=10 bonus_hitstun=0
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Hitstun reason=Hit
+LogTndaFighter: Stun: actor=BP_FightingPlayerCharacter_C_0 state=ECombatState::Hitstun frames=29 seconds=0.483
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Neutral reason=AttackFinished
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingCpuCharacter_C_0 defender=BP_FightingPlayerCharacter_C_0 attacker_frames=+7 defender_frames=-7 on=Hit last_command=1
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Hitstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: Display: FrameScenario done: scenario=B player_advantage=-7
+Cmd: tnda.Debug.FrameScenario C
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Defending reason=DefenseIntent
+Cmd: tnda.Debug.ShowCombatDebug on
+LogTndaFighter: Display: tnda.Debug.ShowCombatDebug on: Combat Debug Draw is now on for BP_FightingPlayerCharacter_C_0.
+LogTndaFighter: Display: FrameScenario start: scenario=C saved=reused saved_ai=on saved_defense=auto saved_fixed_frame_rate=off
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: Guard: attacker=BP_FightingPlayerCharacter_C_0 command=2 damage_id=2 target=BP_FightingCpuCharacter_C_0 hurtbox=pelvis montage_time=0.233233 compensated=0 source=1 blockstun=46
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Defending to=ECombatState::Blockstun reason=Guard
+LogTndaFighter: Stun: actor=BP_FightingCpuCharacter_C_0 state=ECombatState::Blockstun frames=46 seconds=0.767
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Blockstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingPlayerCharacter_C_0 defender=BP_FightingCpuCharacter_C_0 attacker_frames=-10 defender_frames=+10 on=Block last_command=2
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Neutral to=ECombatState::Attacking reason=AttackStarted
+LogTndaFighter: HitClassification: attacker=BP_FightingCpuCharacter_C_0 target=BP_FightingPlayerCharacter_C_0 class=Punish target_command=2 target_phase=Recovery
+LogTndaFighter: Hit: attacker=BP_FightingCpuCharacter_C_0 command=1 damage_id=1 damage=10 deducted=10 target=BP_FightingPlayerCharacter_C_0 hurtbox=pelvis remaining=90 montage_time=0.116567 compensated=0 hitstun=29 outcome=1 combo_hit=1 raw_damage=10 combo_scale=1.00 counter_mult=1.00 final_damage=10 bonus_hitstun=0
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Hitstun reason=Hit
+LogTndaFighter: Stun: actor=BP_FightingPlayerCharacter_C_0 state=ECombatState::Hitstun frames=29 seconds=0.483
+LogTndaFighter: Hit: attacker=BP_FightingCpuCharacter_C_0 command=4 damage_id=3 damage=16 deducted=16 target=BP_FightingPlayerCharacter_C_0 hurtbox=pelvis remaining=74 montage_time=0.167888 compensated=1 hitstun=32 outcome=1 combo_hit=2 raw_damage=20 combo_scale=0.80 counter_mult=1.00 final_damage=16 bonus_hitstun=0
+LogTndaFighter: Stun: actor=BP_FightingPlayerCharacter_C_0 state=ECombatState::Hitstun frames=32 seconds=0.533
+LogTndaFighter: Hit: attacker=BP_FightingCpuCharacter_C_0 command=5 damage_id=1 damage=6 deducted=6 target=BP_FightingPlayerCharacter_C_0 hurtbox=pelvis remaining=68 montage_time=0.116567 compensated=0 hitstun=29 outcome=1 combo_hit=3 raw_damage=10 combo_scale=0.60 counter_mult=1.00 final_damage=6 bonus_hitstun=0
+LogTndaFighter: Stun: actor=BP_FightingPlayerCharacter_C_0 state=ECombatState::Hitstun frames=29 seconds=0.483
+LogTndaFighter: Combat state: actor=BP_FightingCpuCharacter_C_0 from=ECombatState::Attacking to=ECombatState::Neutral reason=AttackFinished
+LogTndaFighter: FrameAdvantage: attacker=BP_FightingCpuCharacter_C_0 defender=BP_FightingPlayerCharacter_C_0 attacker_frames=+6 defender_frames=-6 on=Hit last_command=5
+LogTndaFighter: Combat state: actor=BP_FightingPlayerCharacter_C_0 from=ECombatState::Hitstun to=ECombatState::Neutral reason=StunExpired
+LogTndaFighter: Display: FrameScenario done: scenario=C player_advantage=-6
+LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+LogWorld: BeginTearingDown for /Game/Fighting/UEDPIE_0_stage1
+LogTndaFighter: DataTables Deinitialize GI=GameInstance_2 Tables=2
+LogWorld: UWorld::CleanupWorld for stage1, bSessionEnded=true, bCleanupResources=true
+LogTndaFighter: Display: FrameScenario world-cleanup: restored ai=on defense=auto fixed_frame_rate=off
+LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+LogWorldPartition: UWorldPartition::Uninitialize : World = /Game/Fighting/UEDPIE_0_stage1.stage1
+LogPlayLevel: Display: Shutting down PIE online subsystems
+LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+LogAudioMixer: Deinitializing Audio Bus Subsystem for audio device with ID 4
+LogAudioMixer: Display: FAudioMixerWasapi::StopAudioStream() InstanceID=4, StreamState=4
+LogUObjectHash: Compacting FUObjectHashTables data took   0.48ms
+LogPlayLevel: Display: Destroying online subsystem :Context_5
+LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 343.553070
+LogEOSSDK: LogEOS: SDK Config Product Update Request Completed - No Change
+LogEOSSDK: LogEOS: ScheduleNextSDKConfigDataUpdate - Time: 343.853119, Update Interval: 328.356567
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T01 驗證紀錄</strong>：
+- <strong>通過</strong>：
+  - <code>TndaFighter.Fighting.Combat.BackwardGuardRule</code>、<code>CombatStateRule</code>、<code>ComboScalingAndCounterHit</code>、<code>ContinuousHitGeometry</code>、<code>FrameAdvantageRule</code>、<code>HitRule</code> 全數 <code>Success</code>。
+  - <code>FrameScenario A</code>（<code>CounterHit</code>）：<code>combo_hit=1 raw_damage=10 combo_scale=1.00 counter_mult=1.20 final_damage=12 bonus_hitstun=6</code>（硬直 35 幀）。
+  - <code>FrameScenario B</code>（<code>Interrupt</code>）：<code>combo_hit=1 raw_damage=10 combo_scale=1.00 counter_mult=1.00 final_damage=10 bonus_hitstun=0</code>。
+  - <code>FrameScenario C</code>（<code>Punish</code> + 3 擊連段）：依序 <code>final_damage=10</code>（1.00）、<code>16</code>（0.80）、<code>6</code>（0.60），<code>remaining=90 → 74 → 68</code>，硬直結束後正常回 <code>Neutral</code>。
+- <strong>未確認</strong>（留待 T02/T03 一併確認）：手動重設後下一擊、5 擊以上最低扣血 1、破招 <code>Y → X</code> 真連段，以及 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code> 即時調參。</p>
+<p>接下來我將先 commit <strong>工單 T01</strong>，並同步說明 <strong>工單 T02</strong> 範圍：</p>
+<h3>工單 T02 範圍</h3>
+<ol>
+<li><strong><code>AFightingCharacter</code> 頭上扣血數字紀錄</strong>：新增 <code>FFightingDamagePopupEntry</code> 與 <code>DamagePopups</code>（索引 <code>0</code> 為最新），在 <code>TryApplyHit</code> 實際扣血 <code>Deducted &gt; 0</code> 時寫入（帶 <code>bCounterHit</code> 標記）；保留最多 5 個未淡出數字，第 6 個出現時標記最舊者開始 0.3 秒淡出並在到期後清理；<code>BeginKnockedOut</code>／<code>EndPlay</code> 清空。</li>
+<li><strong><code>AFightingPlayerCharacter</code> 繪製與 Combat Debug 面板</strong>：</li>
+<li><code>DrawCombatDebugCanvas</code> 在 <code>if (!bShowCombatDebug)</code> 檢查前呼叫 <code>DrawOverheadDamageNumbers</code>，於一般 PIE／遊戲中為 1P 與 CPU 各自繪製頭上扣血數字（由新到舊往上排、破招黃橘色、一般白色、第 6 個 0.3 秒淡出，高度與分類標籤錯開）。</li>
+<li><code>BuildCombatDebugRows</code> 在雙方區塊新增 <code>Combo</code> 與 <code>LastDmg</code> 欄位。</li>
+</ol>
+<p>請確認後我將 commit 工單 T01 並開始實作 <strong>工單 T02</strong>。</p>
+<hr />
+<h2 id="dev-log-15">Turn 15｜使用者輸入</h2><p class="dev-log-note">這一回合：確認，AI 提交 T01（7ef4d3b）並實作 T02</p>
+<pre><code class="language-text">確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T02</strong> 已完成實作（並已確認所有修改檔案皆為 CRLF）。</p>
+<hr />
+<h3>1. 異動導覽</h3>
+<ol>
+<li><strong><code>FightingCharacter.h</code>／<code>FightingCharacter.cpp</code></strong></li>
+<li><strong>修改位置</strong>：<ul>
+<li><code>FightingCharacter.h</code>：新增 <code>FFightingDamagePopupEntry</code>、<code>MaxVisibleDamagePopups = 5</code>、<code>DamagePopupFadeDurationSeconds = 0.3</code>、<code>GetDamagePopups()</code>、<code>DamagePopups</code> 與 <code>PushDamagePopup()</code>。</li>
+<li><code>FightingCharacter.cpp</code>：<code>PushDamagePopup</code> 實作（先移除已淡出完畢條目，新條目插在索引 <code>0</code>，索引 <code>&gt;= 5</code> 的舊條目記錄 <code>FadeOutStartTime = Now</code>）；<code>TryApplyHit</code> 於 <code>Deducted &gt; 0</code> 呼叫 <code>Target-&gt;PushDamagePopup(Deducted, bCounterHit, Now)</code>；<code>BeginKnockedOut</code> 與 <code>EndPlay</code> 呼叫 <code>DamagePopups.Reset()</code>。</li>
+</ul>
+</li>
+<li><strong>差異與原因</strong>：讓受擊方頭上可同時保存 5 個未淡出的扣血數字，第 6 個進入時最舊者自動在 0.3 秒內淡出。</li>
+<li>
+<p><strong>應檢查內容</strong>：<code>PushDamagePopup</code> 插入順序（索引 <code>0</code> 最新）與第 6 個開始計時淡出的邊界條件。</p>
+</li>
+<li>
+<p><strong><code>FightingPlayerCharacter.h</code>／<code>FightingPlayerCharacter.cpp</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：<ul>
+<li><code>BuildCombatDebugRows</code>：在雙方區塊新增 <code>Combo</code> 與 <code>LastDmg</code> 欄位。</li>
+<li><code>DrawCombatDebugCanvas</code>：將 <code>DrawOverheadDamageNumbers(Canvas, PlayerController)</code> 放在 <code>if (!bShowCombatDebug)</code> 檢查之前，使一般 PIE 不開 Combat Debug 也能看到扣血數字。</li>
+<li><code>DrawOverheadDamageNumbers</code>：將 1P 與對手頭頂座標（<code>HalfHeight + 58.0f</code>，高於既有 <code>HalfHeight + 30.0f</code> 的分類標籤）投影到螢幕後，由索引 <code>0</code>（最下、最新）往上排列繪製；<code>CounterHit</code> 為黃橘色、一般為白色，索引 <code>&gt;= 5</code> 依 <code>0.3</code> 秒線性淡出。</li>
+</ul>
+</li>
+<li><strong>差異與原因</strong>：不更動 <code>GameMode</code>／Blueprint 資產即可在一般 PIE 顯示頭上扣血數字，並在 Combat Debug 面板同步顯示連段擊數與傷害明細。</li>
+<li><strong>應檢查內容</strong>：關閉 Combat Debug 時頭上數字仍顯示、開啟 Combat Debug 時與 <code>CounterHit</code> 標籤不重疊，以及 DPI 縮放下的對齊位置。</li>
+</ol>
+<hr />
+<h3>2. 手動驗證（對應 <code>V02</code> 與 <code>V01</code> 剩餘項目）</h3>
+<ul>
+<li><strong>準備</strong>：關閉 Editor，執行 <code>.\Plugins\VibeUE\BuildAndLaunchGame.ps1 -Mode Development -Map /Game/Fighting/stage1</code> 建置並進入 <code>stage1</code> PIE。</li>
+<li><strong>操作</strong>：</li>
+<li>（關閉 Combat Debug 下）輸入 <code>tnda.Debug.CPUDefense off</code>，靠近 CPU 連續造成 <strong>6 次以上</strong>扣血；接著開 <code>tnda.Debug.ShowCombatDebug on</code> 觀察面板 <code>Combo</code>／<code>LastDmg</code> 與破招顏色。</li>
+<li>開啟 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code>，將 <code>ComboScaleStep</code> 改為 <code>0.5</code>、<code>CounterHitDamageMultiplier</code> 改為 <code>1.5</code>，不重編 C++ 直接回 PIE 連續打兩擊（並實測一般 <code>Y → X</code> 與破招 <code>Y → X</code>）。</li>
+<li><strong>預期畫面或 Log</strong>：</li>
+<li>關閉 Combat Debug 時角色頭上仍清楚顯示扣血數字；最新數字在最下方，舊數字依序往上推，最多保留 5 個，第 6 次扣血時最舊數字於約 0.3 秒內淡出。</li>
+<li>開啟 Combat Debug 時雙方區塊顯示 <code>Combo</code> 與 <code>LastDmg</code>，且頭上數字與 <code>CounterHit</code> 標籤不重疊；破招數字呈黃橘色。</li>
+<li>Project Settings 修改後不需重編 C++，下次命中立即套用 <code>0.50</code>／<code>1.50</code> 倍率。</li>
+<li><strong>還原</strong>：將 <code>Tnda Combat Rules</code> 改回預設 <code>0.2</code>／<code>1.2</code>，執行 <code>tnda.Debug.CPUDefense auto</code> 與 <code>tnda.Debug.ShowCombatDebug off</code>。</li>
+</ul>
+<p>請回報 <strong>工單 T02</strong> 驗證結果；確認通過後我將 commit 工單 T02 並說明 <strong>工單 T03</strong> 範圍。</p>
+<hr />
+<h2 id="dev-log-16">Turn 16｜使用者輸入</h2><p class="dev-log-note">這一回合：回報 PIE 觀察：扣血數字離頭太遠，AI 調整位置</p>
+<pre><code class="language-text">目前數字離頭太遠了
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已調整 <code>FightingPlayerCharacter.cpp</code> 的 <code>DrawOverheadDamageNumbers</code> 基準高度：
+- 將世界座標偏移由 <code>HalfHeight + 58.0f</code> 降為 <strong><code>HalfHeight + 14.0f</code></strong>（約降低 44 cm，緊貼角色膠囊頂端／頭頂上方），並將行距間隙從 <code>4.0f</code> 微調為 <code>2.0f</code>。</p>
+<p>請重新建置並進 PIE 重測頭上扣血數字高度與 <strong>工單 T02</strong> 驗證項目，再回報結果。</p>
+<hr />
+<h2 id="dev-log-17">Turn 17｜使用者輸入</h2><p class="dev-log-note">這一回合：確認 T02，AI 提交 T02（6795fbe）</p>
+<pre><code class="language-text">確認無誤
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T02</strong> 已驗證通過並提交：
+- <strong>Commit</strong>：<code>6795fbe</code>（<code>feat(fighting): T02 頭上扣血數字堆疊淡出與CombatDebug面板欄位</code>）</p>
+<p>接下來準備進入最後一張 <strong>工單 T03</strong>，本批範圍如下：
+1. 依 <code>Source/TndaFighter/Fighting/AGENTS.md</code> 文件對應表，同步更新 <code>Combat.md</code>、<code>Character.md</code> 與 <code>Player.md</code>。
+2. 同步更新 <code>spec.md</code> 的頭上基準高度紀錄（<code>HalfHeight + 14.0f</code>）。
+3. 核對 <code>DamageTable.csv</code>／<code>CommandTable.csv</code> 與 Week 12 基準一致、無多餘未提交測試設定。</p>
+<p>請確認後我將開始實作 <strong>工單 T03</strong>。</p>
+<hr />
+<h2 id="dev-log-18">Turn 18｜使用者輸入</h2><p class="dev-log-note">這一回合：確認，AI 實作 T03：同步文件與 spec</p>
+<pre><code class="language-text">確認
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T03</strong> 已完成文件同步與基準核對。</p>
+<hr />
+<h3>1. 異動導覽</h3>
+<ol>
+<li><strong><code>Combat.md</code></strong></li>
+<li><strong>修改位置</strong>：原始碼清單與新增 <code>### 連段遞減與破招獎勵（Week 12）</code> 小節。</li>
+<li>
+<p><strong>差異與原因</strong>：補齊 <code>UFightingCombatSettings</code>（<code>Project Settings &gt; Game &gt; Tnda Combat Rules</code>）、連段倍率公式與歸零時機、<code>CounterHit</code> <code>+20%</code>／<code>+6</code> 幀規則（<code>Interrupt</code>／<code>Punish</code> 維持原狀）、<code>Hit:</code> Log 新增欄位與 <code>ComboScalingAndCounterHit</code> Automation 測試說明。</p>
+</li>
+<li>
+<p><strong><code>Character.md</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：戰鬥狀態段落。</li>
+<li>
+<p><strong>差異與原因</strong>：補充 <code>ComboHitCount</code>、<code>LastReceivedHitDamage</code> 與 <code>DamagePopups</code>（最多 5 個、第 6 個 0.3 秒淡出）的生命週期與歸零時機。</p>
+</li>
+<li>
+<p><strong><code>Player.md</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：<code>## Combat Debug Draw</code> 段落。</li>
+<li>
+<p><strong>差異與原因</strong>：補充面板 <code>Combo</code>／<code>LastDmg</code> 欄位，以及不依賴 <code>bShowCombatDebug</code> 的 <code>DrawOverheadDamageNumbers</code>（<code>HalfHeight + 14.0f</code> 基準、由新到舊往上排 5 個、第 6 個 0.3 秒淡出）。</p>
+</li>
+<li>
+<p><strong><code>spec.md</code></strong></p>
+</li>
+<li><strong>修改位置</strong>：<code>3.C.3 Tick</code> 頭上基準座標說明。</li>
+<li>
+<p><strong>差異與原因</strong>：將基準高度紀錄從 <code>HalfHeight + 58.0f</code>／<code>4.0f</code> 同步為最終實作的 <code>HalfHeight + 14.0f</code>／<code>2.0f</code>。</p>
+</li>
+<li>
+<p><strong>CSV 檢查</strong>：已確認 <code>_DataTable/CommandTable.csv</code> 與 <code>_DataTable/DamageTable.csv</code> 無任何修改。</p>
+</li>
+</ol>
+<hr />
+<h3>2. 手動驗證（最終確認 <code>V01</code>～<code>V02</code>）</h3>
+<p>請確認以下項目是否皆已完成或需要補測：
+1. <strong>V01</strong>：Automation 全數通過、<code>X → XX → XXX</code> 扣 <code>10 / 16 / 6</code>、重設後回到 <code>10</code>、5 擊以上 <code>&gt;= 1</code>、<code>FrameScenario A/B/C</code> 與破招 <code>Y → X</code> 真連段。
+2. <strong>V02</strong>：頭上最多 5 個由新到舊往上排的扣血數字（高度適中）、第 6 個於 0.3 秒淡出，以及 <code>Project Settings &gt; Game &gt; Tnda Combat Rules</code> 修改後不需重編 C++ 即時生效（確認完畢後請將設定改回預設 <code>0.2 / 0.2 / 1.2 / 6</code> 與關閉 Debug）。</p>
+<p>確認無誤後我將 commit <strong>工單 T03</strong>；如需要我也可協助整理專案根目錄的 <code>ASSESSMENT.md</code>。</p>
+<hr />
+<h2 id="dev-log-19">Turn 19｜使用者輸入</h2><p class="dev-log-note">這一回合：確認 T03，AI 提交 T03（baaf4be）</p>
+<pre><code class="language-text">確認無誤
+</code></pre>
+<h3>AI 回覆</h3>
+<p><strong>工單 T03</strong> 已提交完成，工作目錄已保持乾淨：</p>
+<ul>
+<li><strong>Commit 歷程</strong>（分支 <code>dev/week-12-quiz</code>）：</li>
+<li><code>0687186</code>：<code>docs: combo-scaling-counter-hit plan 與 spec</code></li>
+<li><code>7ef4d3b</code>：<code>feat(fighting): T01 連段遞減、CounterHit加成與外調設定</code></li>
+<li><code>6795fbe</code>：<code>feat(fighting): T02 頭上扣血數字堆疊淡出與CombatDebug面板欄位</code></li>
+<li><code>baaf4be</code>：<code>docs(fighting): T03 同步 Combat、Character、Player 文件與 spec 高度紀錄</code></li>
+</ul>
+<p>所有工單（<code>T01</code>～<code>T03</code>）已全數完成；若需要協助整理專案根目錄的 <code>ASSESSMENT.md</code> 繳交文件，請隨時告訴我。</p>
+<hr />
+<h2 id="dev-log-20">Turn 20｜使用者輸入</h2><p class="dev-log-note">這一回合：請 AI 整理 ASSESSMENT.md</p>
+<pre><code class="language-text">協助整理專案根目錄的 ASSESSMENT.md 繳交文件
+</code></pre>
+<h3>AI 回覆</h3>
+<p>已依 <code>TNDA-week-12-quiz.html</code> 格式建立專案根目錄的 <code>ASSESSMENT.md</code>。</p>
+<p>請在 <code>## 基本資料</code> 補上您的 <code>作者：</code>（姓名／學號）並確認內容無誤；如需要我協助 commit <code>ASSESSMENT.md</code>，請再告訴我。</p>
+<hr />
+<h2 id="dev-log-21">Turn 21｜使用者輸入</h2><p class="dev-log-note">這一回合：請 AI 匯出本次完整對話歷程</p>
+<pre><code class="language-text">把這一輪實作的完整對話歷程全部匯出到 week-12-quiz-完整開發歷程.md
+</code></pre></div></dialog><script>
+(() => {
+  const dialog = document.getElementById('dev-log-dialog');
+  const jump = document.getElementById('dev-log-jump');
+  jump.addEventListener('change', () => document.getElementById(jump.value).scrollIntoView({block: 'start'}));
+  // 捲動閱讀時，下拉選單跟著顯示目前所在的回合。
+  const headings = [...dialog.querySelectorAll('.sp-body h2[id^="dev-log-"]')];
+  dialog.addEventListener('scroll', () => {
+    const top = dialog.querySelector('.sp-head').getBoundingClientRect().bottom + 8;
+    const current = headings.filter(h => h.getBoundingClientRect().top <= top).at(-1) || headings[0];
+    if (jump.value !== current.id) jump.value = current.id;
+  });
+})();
+</script><script>
+document.querySelectorAll('dialog.doc-dialog').forEach(dialog => {
+  let opener = null;
+  document.querySelectorAll(`a[href="#${dialog.dataset.anchor}"]`).forEach(a => {
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.addEventListener('click', e => { e.preventDefault(); opener = a; dialog.showModal(); dialog.scrollTop = 0; });
+  });
+  dialog.querySelector('.sp-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { if (opener) opener.focus(); });
+});
+</script><!-- shared-prompt:start --><style>
+.sp-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line,#c9d3dd);border-radius:10px;background:var(--paper,#fff);color:inherit;font-size:17px;line-height:1.7}
+.sp-dialog::backdrop{background:rgba(15,30,45,.55)}
+.sp-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--paper,#fff);border-bottom:1px solid var(--line,#c9d3dd)}
+.sp-head h2{margin:0;font-size:22px;color:var(--navy,#17456c)}
+.sp-close{font:inherit;font-size:16px;padding:6px 14px;cursor:pointer;border:1px solid var(--line,#9db4ca);border-radius:6px;background:transparent}
+.sp-body{padding:8px 24px 24px}
+.sp-toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px;padding:0;list-style:none}
+.sp-toc a{font-size:16px}
+.sp-body h2{font-size:21px;margin:28px 0 8px;scroll-margin-top:72px;color:var(--navy,#17456c)}
+.sp-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;padding:12px 14px;border-radius:6px;background:#f4f7fa;border:1px solid #d8e1ea}
+.sp-body code{font-size:16px}
+.sp-copy-bar{display:flex;justify-content:flex-end;margin:10px 0 4px}
+.sp-copy{font:inherit;font-size:16px;padding:.35rem .8rem;cursor:pointer}
+a.sp-open{cursor:pointer}
+@media print{.sp-dialog{display:none}}
+</style><dialog class="sp-dialog" id="shared-prompt-dialog" aria-labelledby="shared-prompt-title"><div class="sp-head"><h2 id="shared-prompt-title">共用 AI 提示詞</h2><button type="button" class="sp-close">關閉</button></div><div class="sp-body"><ul class="sp-toc"><li><a href="#shared-prompt-1">共用開場 1：先讀專案與操作入口</a></li><li><a href="#shared-prompt-2">共用開場 2：確認工具，再逐輪合作</a></li><li><a href="#shared-prompt-3">共用提示詞</a></li><li><a href="#shared-prompt-4">寫進自己的 AGENTS.md</a></li></ul><p>學生和 AI 合作實作一項功能前，依序貼上下面三段：兩段共用開場確認專案與 unreal-mcp，一段共用提示詞交代合作流程與 plan.md、spec.md 格式。之後每項功能只交設計需求，AI 依共用提示詞確認細節後整理 plan.md，再整理 spec.md；兩份都確認並提交後才施工。</p>
+<p>每段貼完，確認 AI 只回該段指定的回覆。</p>
+<h2 id="shared-prompt-1">共用開場 1：先讀專案與操作入口</h2>
+<pre><code class="language-markdown"># 專案與工作範圍
+以目前資料夾的 TndaFighter.uproject 為根目錄；主要模組是 TndaFighter。
+這是 Unreal Engine C++ 格鬥遊戲；引擎版本讀 EngineAssociation。
+# 先讀文件，再對照程式
+先讀 Source/AGENTS.md 與 Source/TndaFighter/Fighting/AGENTS.md。
+接著讀 Source/TndaFighter/ 下 Fighting/README.md、DataTable/README.md，
+再依功能讀 Fighting/Docs 與相關原始碼。
+文件缺失或與程式不一致時，先查原始碼與設定；資產查詢等下一頁確認 unreal-mcp 後進行。
+# 操作與資料入口
+關卡：/Game/Fighting/stage1。U 是 X，I 是 Y；6 朝向對手、4 遠離對手。
+CSV：_DataTable/CommandTable.csv、_DataTable/DamageTable.csv。
+對應 /Game/DataTable/DT_Command、/Game/DataTable/DT_Damage；改 CSV 後 Reimport。
+動畫：/Game/Fighting/Anims/AM_Attack_01～03；右 Ctrl＋F12 切換 Combat Debug。
+# 本輪回覆格式
+成功只回一行：「專案導讀完成，可以提供需求。引擎版本：&lt;EngineAssociation 的值&gt;」
+受阻只回兩行：「阻礙：…」「下一步：…」。先完成查證，不改檔，不附摘要或重述規則。
+</code></pre>
+<h2 id="shared-prompt-2">共用開場 2：確認工具，再逐輪合作</h2>
+<pre><code class="language-markdown"># 開工前確認 unreal-mcp
+使用 unreal-mcp：http://127.0.0.1:8000/mcp。
+1. 完成 MCP 連線、取得工具並執行 Editor 唯讀查詢；只有 HTTP 回應不算通過。
+2. 透過 unreal-mcp 取得 Editor 開啟的 .uproject 完整路徑，
+   與工作資料夾的 TndaFighter.uproject 比對；只核對檔名不夠。
+3. 連線失敗、專案不符或無法確認時停止實作，排除後重新驗證。
+# 資產操作規則
+.uasset 的查詢、建立、修改、Reimport 與儲存，一律透過 unreal-mcp。
+修改前查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具；
+CSV 改完後，DataTable 的 Reimport 與儲存仍透過 unreal-mcp。
+缺少所需能力時先回報並討論，不改用其他方式操作資產。
+本輪不修改功能；連線與專案確認後，接著貼共用提示詞。
+# 本輪回覆格式：固定三行
+unreal-mcp：可用／不可用／未確認
+Editor 專案：完整 .uproject 路徑；與工作資料夾一致／不一致／無法確認
+開工條件：已就緒／受阻；受阻時附原因與下一步
+受阻原因與下一步寫在第三行；不附前言、結語、清單或過程。未查證就寫「未確認」。
+</code></pre>
+<h2 id="shared-prompt-3">共用提示詞</h2>
+<pre><code class="language-markdown"># 共用提示詞
+以下規則適用於後續每個功能。
+# 合作流程
+每個功能依序過四關，每關經我確認才進下一關：
+1. plan：我提出設計需求，你查證後問遊戲面的未決細節，整理 plan.md。
+2. spec：依 plan.md 問實作面的未決細節，整理 spec.md。
+3. 提交：依「存檔與提交」存檔並 commit。
+4. 施工：先確認基準，再逐張工單實作與驗證。
+# 分工
+你負責查證、提問、整理 plan 與 spec，並修改程式與資產；資產依共用開場 2 走 unreal-mcp，受阻就停下排除。
+我負責決定、確認，以及建置、PIE、重啟 Editor 與遊戲操作。
+需要我操作時，給我能照做的步驟，等我回報；沒回報的項目一律記為「未確認」。
+全程保留既有改動；沒有 Git 時，以備份代替 commit。
+換新對話時我重貼共用開場與這段規則；你先讀已提交的 plan.md、spec.md，再接續目前工單。
+# 提問方式
+先讀相關文件與程式，用 unreal-mcp 查相關資產；能自行查證的事實先查。
+只問未決問題，每題附建議；一輪只問現在能回答的題目，我回答後再問衍生問題。
+plan 關問玩家看得到的行為、規則、數值、範圍與驗收；
+資料與介面、接入位置、時間計算與工單拆分留到 spec 關。
+# plan.md 格式
+依序只用四個一級標題：「# 需求：功能名稱」「# 規格」「# 驗收目標」「# 現在開始」。
+- 需求：一句「我想…」寫玩家看到的效果；需要時再一句指出要改的檔案或資料表。
+- 規格：條列行為、規則、數值與邊界，一條一件事；寫出範圍外項目，不寫類別或函式名。
+- 驗收目標：條列能在 PIE、Combat Debug 或 Output Log 判斷的結果，
+  涵蓋正常操作、中斷、錯誤資料與受影響的舊功能。
+- 現在開始：交代下一關要查什麼、提出什麼方案讓我確認，確認後整理 spec.md，等我確認才實作。
+  新對話只貼這份 plan.md 也能接續。
+# spec.md 格式
+標題為「# SPEC｜功能名稱」，第二行寫「依據：plan.md」，以下六節依序展開。
+## 1. 目標與範圍
+寫目前問題、完成後的遊戲行為、本次包含與不包含的工作。
+## 2. 現況與已確認規則
+列程式與資產查證依據；規則用「條件 → 行為」表格。
+數值寫單位、方向基準與起算點，區分既有值與本次決定；未決事項不能當成已確認。
+## 3. 實作設計
+每套功能各開小節，完整展開以下五步：
+1. 資料與介面：型別、初始值、單位、擁有者、公開／私有方法與輸入輸出。
+   涉及表格時列 CSV、Row、執行期副本、Reader、驗證與舊資料相容方式。
+2. Init：觸發條件、資料準備、清除舊狀態、無效輸入與重複啟動的處理。
+3. Tick：更新時機、時間來源、狀態推進與停止條件；公式附符號、單位與小算例。
+4. End：正常結束、中斷、停用與生命週期清理；哪些歸零、哪些保留、如何重啟。
+5. 接入與手動確認：呼叫者、插入位置、先後順序、保留的既有行為與建置／資產更新順序。
+每一步列檔案／資產、修改位置、內容、原因，以及學生應檢查的重點。
+新名稱標示「預計新增」；不適用寫原因，事件驅動寫實際入口；必要時附偽碼。
+## 4. 手動驗證清單
+每項依序寫：編號、確認目標、準備條件、操作步驟、預期畫面或 Log、結束後如何還原。
+步驟寫清楚開哪個檔案或畫面、改動要看哪裡、遊戲內按什麼、觀察什麼。
+涵蓋建置與啟動、異動內容檢查、正常功能、中斷與受影響的舊功能；先提供最小可操作案例。
+## 5. 分階段工單
+表格欄位：編號、範圍、相依工單、修改檔案／資產、可展示成果、手動驗證項目編號。
+## 6. 未決事項
+列問題與建議；存檔版必須寫「無」，還有未決事項就不存檔。
+# 存檔與提交
+plan.md 與 spec.md 存在 Specs/&lt;功能代號&gt;/；功能代號用英文短名，整理 plan 時一併提出讓我確認。
+commit 只納入這兩個檔案，訊息如「docs: &lt;功能代號&gt; plan 與 spec」；回報 commit hash 後才開始施工。
+需求或規格要變更時，先改 plan.md 或 spec.md 給我確認並提交，再改程式。
+# 施工前先確認基準
+確認引擎、編譯工具與 TndaFighterEditor Win64 Development 建置方式。
+先讀啟動腳本，給我建置與進入 stage1 的步驟，等我回報基準結果。
+基準失敗先說明原因與下一步，不把既有問題當成本次修改造成。
+# 每張工單施工
+讀 spec.md 與目前工單，簡述本批範圍，等我確認後只實作這張工單。
+unreal-mcp 重連後先核對 .uproject 完整路徑。完成後閱讀 diff，交付兩段：
+1. 異動導覽：檔案／資產、修改位置、改前與改後的差異、原因；指出我應檢查的內容。
+2. 手動驗證：依 spec.md 列出本批項目，包含準備、逐步操作、預期畫面或 Log、還原步驟。
+# 收到我的結果後
+逐項記錄通過／失敗／未確認。
+失敗時先問實際現象與錯誤，查原因並提出修正；修正後再給我重測步驟。
+我還原 Debug，你還原測試資產；我確認後才 commit 本張工單，再做下一張。
+# 本輪回覆格式
+成功只回一句：「共用提示詞已就緒，請提供功能需求。」
+受阻只回兩行：「阻礙：…」「下一步：…」。不加摘要、解釋或提問；等待功能需求，不動工。
+</code></pre>
+<h2 id="shared-prompt-4">寫進自己的 AGENTS.md</h2>
+<p>每次開新對話都重貼三段很花時間。Codex 這類 AI 代理開工時，會自動讀取專案裡的 <code>AGENTS.md</code>；把長期不變的規則寫進去，之後就不必每次重貼。教材專案沒有附根目錄的 <code>AGENTS.md</code>，這份由你自己寫、自己維護。</p>
+<ol>
+<li><strong>建立檔案</strong>：在 <code>TndaFighter.uproject</code> 同一層建立 <code>AGENTS.md</code>。<code>Source/AGENTS.md</code> 與 <code>Source/TndaFighter/Fighting/AGENTS.md</code> 是教材附的程式規則，保留原樣。</li>
+<li><strong>搬進每次都適用的規則</strong>：<ul>
+<li>共用開場 1 的專案範圍、要先讀的文件、操作與資料入口。</li>
+<li>共用開場 2 的 unreal-mcp 位址、開工前確認與資產操作規則。</li>
+<li>共用提示詞的合作流程、plan.md 與 spec.md 格式、存檔提交、施工與驗證分工。</li>
+</ul>
+</li>
+<li><strong>不要搬的句子</strong>：各段的「本輪回覆格式」，以及「本段先記住規則，不修改檔案」「本輪不修改功能」這類只管當下那一輪的句子。寫進 <code>AGENTS.md</code> 後每一輪都會生效，AI 會一直只回固定句子，或一直不動工。</li>
+<li><strong>改成你自己的版本</strong>：用自己的話整理，刪掉用不到的規則，補上實作中學到的事，例如常犯的錯、建置步驟。保持精簡；AI 每次都會讀這份檔案，越長越容易稀釋重點。</li>
+<li><strong>確認 AI 讀到了</strong>：開一個新對話，先問「請列出你從 AGENTS.md 讀到的規則」。之後每次新對話，先請 AI 確認 unreal-mcp 連線與 Editor 開啟的專案路徑，再交功能需求。</li>
+<li><strong>納入版控</strong>：用 Git 提交 <code>AGENTS.md</code>；規則有變就更新它。換用 Claude Code 時，它讀的是 <code>CLAUDE.md</code>，可在其中寫一行 <code>@AGENTS.md</code> 引用同一份規則。</li>
+</ol>
+<p>下面是一個可以照著填的骨架，括號裡的內容換成你整理後的規則：</p>
+<pre><code class="language-text"># TndaFighter 專案協作規則
+
+## 專案與文件
+（共用開場 1：根目錄與模組、先讀哪些文件、操作與資料入口）
+
+## Unreal Editor 與資產
+（共用開場 2：unreal-mcp 位址、開工前確認、資產操作規則）
+
+## 合作流程
+（共用提示詞：合作流程、分工、提問方式、存檔與提交、施工前先確認基準）
+
+## plan.md 與 spec.md 格式
+（共用提示詞：plan.md 的四個一級標題、spec.md 的六個小節）
+
+## 實作與驗證分工
+（共用提示詞：每張工單施工、收到我的結果後）
+
+## 我的補充
+（踩過的坑、常用指令、自己的偏好）
+</code></pre>
+</div></dialog><script>
+(()=>{
+ const dialog=document.getElementById('shared-prompt-dialog');if(!dialog)return;
+ let opener=null;
+ document.querySelectorAll('a[href="#shared-prompt"]').forEach(a=>{a.classList.add('sp-open');a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',e=>{e.preventDefault();opener=a;dialog.showModal();dialog.querySelector('.sp-body').scrollTop=0;dialog.scrollTop=0})});
+ dialog.querySelector('.sp-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>{if(opener)opener.focus()});
+ dialog.querySelectorAll('.sp-toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();dialog.querySelector(a.getAttribute('href')).scrollIntoView({block:'start'})}));
+ dialog.querySelectorAll('.sp-body pre > code').forEach(code=>{
+  const bar=document.createElement('div');bar.className='sp-copy-bar';
+  const button=document.createElement('button');button.type='button';button.className='sp-copy';button.textContent='複製這段';bar.append(button);code.parentElement.before(bar);
+  button.addEventListener('click',async()=>{
+   const text=code.textContent;let copied=false;
+   try{await navigator.clipboard.writeText(text);copied=true}catch{}
+   if(!copied){const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px';dialog.append(area);area.select();try{copied=document.execCommand('copy')}catch{}area.remove();button.focus()}
+   button.textContent=copied?'已複製':'複製失敗，請選取文字複製';
+  });
+ });
+})();
+</script><!-- shared-prompt:end --></body>
+</html>

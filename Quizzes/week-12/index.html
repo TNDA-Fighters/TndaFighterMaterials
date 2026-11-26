@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12 實作題：連段傷害遞減與破招獎勵</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f3f5f7; color: #202b36;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-size: 17px; line-height: 1.8;
+    }
+    main {
+      max-width: 960px; margin: 40px auto; padding: 40px 48px;
+      background: #fff; border: 1px solid #e1e6eb; border-radius: 12px;
+    }
+    h1, h2, h3 { line-height: 1.4; color: #172d46; }
+    h1 { margin-top: 0; font-size: 2rem; }
+    h2 { margin-top: 2rem; padding-bottom: .35rem; border-bottom: 1px solid #e1e6eb; font-size: 1.4rem; }
+    h3 { margin-top: 1.5rem; font-size: 1.15rem; }
+    p { margin: .8rem 0; }
+    ul, ol { padding-left: 1.7rem; }
+    li { margin: .6rem 0; }
+    table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+    th, td { padding: .65rem .9rem; border: 1px solid #dbe2e8; text-align: left; }
+    th { background: #edf3f8; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    code { font-family: Consolas, "Cascadia Code", monospace; font-size: .9em; overflow-wrap: anywhere; }
+    :not(pre) > code { padding: .15em .35em; background: #eef2f6; border-radius: 4px; }
+    pre {
+      padding: 20px; background: #f6f8fa; border: 1px solid #dbe2e8;
+      border-radius: 8px; overflow-x: auto; line-height: 1.6;
+    }
+    pre code { overflow-wrap: normal; }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; }
+      h1 { font-size: 1.65rem; }
+      th, td { padding: .5rem; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      h1, h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre code { overflow-wrap: anywhere; }
+    }
+
+    body { overflow-wrap: anywhere; }
+    code { font-size: 16px; }
+    h4, h5 { font-size: 17px; line-height: 1.5; color: #172d46; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { overflow-wrap: anywhere; }
+    th, td { vertical-align: top; overflow-wrap: anywhere; }
+    /* 表格內的識別字（如 CounterHit）不拆字，欄寬依它撐開。 */
+    td code, th code { white-space: nowrap; overflow-wrap: normal; }
+    .prompt-example { margin: 20px 0; padding: 14px 18px; border: 1px solid #cbdced; border-radius: 8px; background: #f8fbff; }
+    .prompt-example summary { cursor: pointer; color: #17456c; font-weight: 700; font-size: 17px; }
+    .prompt-example summary:focus-visible { outline: 3px solid #326daa; outline-offset: 4px; }
+    nav { padding: 12px 16px; background: #edf3f8; border-radius: 8px; }
+    nav ul { margin: 0; }
+    .page-nav {
+      position: fixed; top: 24px; bottom: 24px; left: 20px; width: 280px;
+      overflow-y: auto; overscroll-behavior: contain; background: #fff;
+      border: 1px solid #dbe2e8; padding: 18px 12px; border-radius: 12px;
+    }
+    .page-nav strong { display: block; padding: 0 10px 10px; color: #172d46; }
+    .page-nav a {
+      display: block; padding: 7px 10px; margin: 2px 0; border-radius: 6px;
+      color: #294761; text-decoration: none; font-size: 16px; line-height: 1.5;
+    }
+    .page-nav a.sub { padding-left: 24px; }
+    .page-nav a.step { padding-left: 36px; border-left: 2px solid #dbe2e8; margin-left: 10px; }
+    .page-nav a:hover { background: #edf3f8; }
+    .page-nav a[aria-current="location"] { background: #dceafa; color: #123d6a; font-weight: 700; }
+    .page-nav a:focus-visible { outline: 3px solid #326daa; outline-offset: 1px; }
+    main { margin: 24px 24px 40px 324px; max-width: 1060px; }
+    main h1, main h2, main h3, main h4 { scroll-margin-top: 24px; }
+    @media (max-width: 1000px) {
+      .page-nav { position: static; width: auto; max-height: 260px; margin: 16px; }
+      main { margin: 16px; padding: 28px; }
+    }
+    @media print {
+      .page-nav { display: none; }
+      main { margin: 0; padding: 0; max-width: none; }
+    }
+</style>
+</head>
+<body><nav class="page-nav" aria-label="章節導覽"><strong>Week 12 · 章節導覽</strong><a class="section" href="#week-12" data-section="week-12">回到頁首</a>
+<a class="section" href="#_1" data-section="_1">實作要求</a>
+<a class="sub" href="#_2" data-section="_2">一、連段傷害遞減</a>
+<a class="sub" href="#_3" data-section="_3">二、破招獎勵</a>
+<a class="sub" href="#_4" data-section="_4">三、參數外調</a>
+<a class="sub" href="#_5" data-section="_5">四、可觀察</a>
+<a class="section" href="#_6" data-section="_6">課堂上展示驗收</a>
+<a class="sub" href="#_7" data-section="_7">展示後的口頭說明</a>
+<a class="section" href="#_8" data-section="_8">繳交內容</a></nav><main>
+<h1 id="week-12">Week 12 實作題：連段傷害遞減與破招獎勵</h1>
+<p>從老師提供的 TndaFighter <strong>week-12 示範專案</strong>開始，運用 AI 協助以 C++ 實作兩條戰鬥規則：連段打越多下，每一擊的傷害越低；在對手出招途中打中（破招），這一擊的傷害與受擊硬直都會加成。這次只給目標和驗收方式，怎麼設計、怎麼和 AI 合作由你決定。</p>
+<p>沿用既有角色、動畫、場地與招式，不需製作新 UI、美術或動畫。</p>
+<h2 id="_1">實作要求</h2>
+<h3 id="_2">一、連段傷害遞減</h3>
+<ul>
+<li><strong>連段</strong>是指受擊方從第一擊起持續處在受擊硬直中，又被打中的連續命中。受擊方恢復可行動、防禦成功或被擊倒時，這段連段就結束，下一次命中重新從第一擊算起。</li>
+<li>連段第一擊照原本的傷害；第二擊起，實際扣血依連段第幾擊遞減，每擊至少扣 1。倍率、下限與小數怎麼處理由你決定。</li>
+<li>玩家與 CPU 都套用同一套規則。</li>
+</ul>
+<h3 id="_3">二、破招獎勵</h3>
+<p>打中正在出招的對手時，專案會依對手所在的階段替這次命中分類；開啟 Combat Debug 時，受擊方頭頂會顯示分類標籤。</p>
+<table>
+<thead>
+<tr>
+<th>分類</th>
+<th>成立條件</th>
+<th>這次要的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>破招 <code>CounterHit</code></td>
+<td>對手在發動（<code>Startup</code>）或判定（<code>Active</code>）階段被你打中</td>
+<td>傷害與受擊硬直都比一般命中多，加成幅度由你決定</td>
+</tr>
+<tr>
+<td>截擊 <code>Interrupt</code></td>
+<td>同破招，但你是剛擋下或挨了對手的攻擊後反打</td>
+<td>維持原本的結果</td>
+</tr>
+<tr>
+<td>確反 <code>Punish</code></td>
+<td>對手在收招（<code>Link</code>／<code>Recovery</code>）階段被你打中</td>
+<td>維持原本的結果</td>
+</tr>
+</tbody>
+</table>
+<p>加成必須讓至少一組「一般命中時不是真連段」的出招順序，在破招命中時變成真連段。</p>
+<h3 id="_4">三、參數外調</h3>
+<ul>
+<li>連段遞減與破招獎勵用到的設計參數，例如遞減倍率、下限、破招的傷害與硬直加成，不可寫死在 C++ 裡。</li>
+<li>企劃要能在 Unreal Editor 中調整這些參數，改完不需重新建置 C++ 就生效。參數放在哪裡、用什麼方式調整由你決定。</li>
+</ul>
+<h3 id="_5">四、可觀察</h3>
+<p>每次命中扣血時，在 Output Log 或 Combat Debug 看得到：這是連段第幾擊、原始傷害、套用的倍率或加成、實際扣血。</p>
+<h2 id="_6">課堂上展示驗收</h2>
+<p>用 Combat Debug 或 Output Log 對照原始傷害、傷害倍率或加成、實際扣血與連段擊數。</p>
+<ol>
+<li><strong>連段遞減</strong>　打出至少三擊的真連段。比對原始傷害與實際扣血，確認第一擊全額、後續逐擊遞減，每擊至少扣 1。</li>
+<li><strong>重設</strong>　連段結束後再命中，確認回到第一擊。被擋或揮空時，擊數不增加。</li>
+<li><strong>破招獎勵</strong>　用同一招比較一般命中與破招的扣血和硬直，再示範同一組出招只有破招開頭能接成真連段。</li>
+</ol>
+<h3 id="_7">展示後的口頭說明</h3>
+<ol>
+<li><strong>說明你做了哪些設計決定。</strong> 說明你怎麼決定連段遞減、破招加成與參數外調，以及為什麼這樣選。</li>
+<li><strong>逐一解釋各個 commit 改了什麼。</strong> 打開 Git 紀錄，依序說明完成這個功能的每個 commit 做了哪些改動。</li>
+</ol>
+<h2 id="_8">繳交內容</h2>
+<ol>
+<li><strong>Git commit 歷程與可建置專案</strong>：從 week-12 專案開始，隨實作進度分次 commit，訊息要看得出這次改了什麼；不要全部做完後只留一筆「完成」或「update」。每筆 commit 的範圍，要切到展示時講得清楚。</li>
+<li><strong>專案根目錄 <code>ASSESSMENT.md</code></strong>：依下列格式說明設計與驗收結果，內容以自己的話簡短描述，未完成或未測試的項目要明寫。</li>
+</ol>
+<p>繳交前確認 <code>DamageTable.csv</code> 與 <code>CommandTable.csv</code> 原有欄位的數值和 week-12 一致，並關閉測試用的 Debug 設定。繳交管道與截止時間由教師公布。</p>
+<pre><code class="language-markdown"># Week 12 連段傷害遞減與破招獎勵：實作自評
+
+## 基本資料
+- 作者：
+
+## 設計決定
+- 連段遞減的倍率、下限與小數處理，以及為什麼這樣定。
+- 破招加成的傷害與硬直幅度，以及為什麼這樣定。
+- 破招開頭的連段，加成與遞減如何一起計算。
+- 參數放在哪裡，企劃要在哪個畫面調整，改完是否需要重開 PIE。
+
+## 實作過程
+- 你給 AI 的主要需求或提示詞（節錄即可），以及 AI 先提出了什麼規格。
+- 你如何確認 AI 的修改正確：在 PIE 做了哪些測試。
+- 遇到什麼問題、如何修正。
+
+## 驗收項目
+| 項目 | 結果（通過／未通過／未測試） | 操作條件與實際觀察 |
+| --- | --- | --- |
+| 1. 連段遞減 | | |
+| 2. 重設 | | |
+| 3. 破招獎勵 | | |
+| 4. 參數外調 | | |
+</code></pre>
+</main>
+<script>
+(() => {
+  const nav = document.querySelector('.page-nav');
+  const links = [...nav.querySelectorAll('a[data-section]')];
+  const sections = links.map(link => document.getElementById(link.dataset.section));
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    let current = 0;
+    sections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= 100) current = index;
+    });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = sections.length - 1;
+    }
+    links.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', () => {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('hashchange', update);
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>

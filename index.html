@@ -62,7 +62,29 @@ h2:target { border-bottom-color: var(--accent); }
 }
 .week-resources a:active { transform: translateY(0); box-shadow: none; }
 .week-resources a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.week-resources button.week-resource--map { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border: 1px solid #fcd34d; border-radius: 999px; color: #92400e; background: #fffbeb; font: inherit; cursor: pointer; box-shadow: 0 2px 4px rgb(15 23 42 / 4%); transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+@media (hover: hover) {
+  .week-resources button.week-resource--map:hover { background: #fef3c7; border-color: #f59e0b; box-shadow: 0 4px 10px rgb(146 64 14 / 12%); transform: translateY(-2px); }
+}
+.week-resources button.week-resource--map:active { transform: translateY(0); box-shadow: none; }
+.week-resources button.week-resource--map:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
 .week-resources__pending { color: var(--muted); background: #f8fafc; border-color: var(--line); border-style: dashed; font-weight: 400; }
+.code-map-dialog { width: min(96vw, 92rem); max-width: none; max-height: 92vh; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 1rem; background: #fff; color: var(--ink); box-shadow: 0 1.25rem 3.5rem rgb(15 23 42 / 24%); overflow: hidden; }
+.code-map-dialog[open] { display: flex; flex-direction: column; }
+.code-map-dialog::backdrop { background: rgb(15 23 42 / 55%); backdrop-filter: blur(2px); }
+.code-map-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.35rem; border-bottom: 1px solid var(--line); background: #f8fafc; }
+.code-map-dialog__title { margin: 0; font-size: 1.15rem; font-weight: 750; color: #0f172a; }
+.code-map-dialog__close { padding: 0.45rem 0.95rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #1e293b; font: 650 0.9rem/1.4 inherit; cursor: pointer; }
+.code-map-dialog__close:hover { background: #f1f5f9; border-color: #94a3b8; }
+.code-map-dialog__close:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.code-map-dialog__body { padding: 1rem 1.25rem 1.35rem; overflow: auto; background: #fff; }
+.code-map-svg { width: 100%; min-width: 980px; height: auto; display: block; margin: 0 auto; font-family: "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif; }
+.code-map-svg text.map-col { font-size: 18px !important; font-weight: 700; fill: #334155; }
+.code-map-svg text.map-title { font-size: 17px !important; font-weight: 600; fill: #1e293b; }
+.code-map-svg text.map-sub { font-size: 13.5px !important; fill: #4b5563; }
+.code-map-svg text.map-edge { font-size: 14px !important; font-weight: 700; fill: #1e56a0; }
+.code-map-svg text.map-legend { font-size: 15px !important; fill: #334155; }
+.code-map-svg text.map-note { font-size: 13.5px !important; fill: #64748b; }
 @media (prefers-reduced-motion: reduce) {
   .week-resources a { transition: none; }
   .week-resources a:hover { transform: none; }
@@ -155,6 +177,7 @@ hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
             <li><a href="#tutoring-week-08">Week 08 週間輔導</a></li>
             <li><a href="#tutoring-week-09">Week 09 週間輔導</a></li>
             <li><a href="#tutoring-week-10">Week 10 週間輔導</a></li>
+            <li><a href="#tutoring-week-11">Week 11 週間輔導</a></li>
           </ol>
         </details>
         <ol>
@@ -209,6 +232,7 @@ hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
           <option value="#tutoring-week-08">Week 08 週間輔導</option>
           <option value="#tutoring-week-09">Week 09 週間輔導</option>
           <option value="#tutoring-week-10">Week 10 週間輔導</option>
+          <option value="#tutoring-week-11">Week 11 週間輔導</option>
         </optgroup>
       </select>
     </aside>
@@ -359,7 +383,7 @@ hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Combat State Machine</code>、<code>Defense Intent</code>、<code>Hit Resolution</code>、<code>Gameplay Timer</code>、<code>自訂 Console 指令</code></p>
-<h2 class="week-heading" id="week-11" tabindex="-1"><span class="week-heading__title"><code>week-11</code>｜基本連段</span><span class="week-resources"><a href="Previews/TNDA-week-11.html" aria-label="week-11 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-11.html" aria-label="week-11 講義" target="_blank" rel="noopener noreferrer">講義</a> <a class="week-resource--video" href="https://www.youtube.com/watch?v=_4Np3dn0N-A&list=PLLtIlTyf47ds&index=11" aria-label="week-11 課程錄影" target="_blank" rel="noopener noreferrer">課程錄影</a> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-11" aria-label="week-11 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-11.html" aria-label="week-11 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a></span></h2>
+<h2 class="week-heading" id="week-11" tabindex="-1"><span class="week-heading__title"><code>week-11</code>｜基本連段</span><span class="week-resources"><a href="Previews/TNDA-week-11.html" aria-label="week-11 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-11.html" aria-label="week-11 講義" target="_blank" rel="noopener noreferrer">講義</a> <a class="week-resource--video" href="https://www.youtube.com/watch?v=_4Np3dn0N-A&list=PLLtIlTyf47ds&index=11" aria-label="week-11 課程錄影" target="_blank" rel="noopener noreferrer">課程錄影</a> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-11" aria-label="week-11 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-11.html" aria-label="week-11 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a> <button type="button" class="week-resource--map" data-dialog-target="week-11-map-dialog" aria-label="week-11 程式地圖">程式地圖</button></span></h2>
 <h3>專案展示內容</h3>
 <p>以 Command DataTable 定義三段基本連段。<code>AM_Attack_01</code>～<code>03</code> 是由對應 <code>MM_Attack_01</code>～<code>03</code> AnimSequence 建立的可播放 Montage；本週的第三段刻意再次使用 <code>AM_Attack_01</code>。</p>
 <pre><code class="language-text">X       → AM_Attack_01
@@ -376,7 +400,8 @@ XXX     → AM_Attack_01
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Combo Step／Chain State</code>、<code>Allowed Follow-up</code>、<code>Pending Command Consumption</code>、<code>資料驅動連段</code>、<code>玩家與 AI 共用連段入口</code></p>
-<h2 class="week-heading" id="week-12" tabindex="-1"><span class="week-heading__title"><code>week-12</code>｜相對方向分支連段</span><span class="week-resources"><a href="Previews/TNDA-week-12.html" aria-label="week-12 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-12" aria-label="week-12 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-12" tabindex="-1"><span class="week-heading__title"><code>week-12</code>｜相對方向分支連段</span><span class="week-resources"><a href="Previews/TNDA-week-12.html" aria-label="week-12 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-12.html" aria-label="week-12 講義" target="_blank" rel="noopener noreferrer">講義</a> <a class="week-resource--video" href="https://www.youtube.com/watch?v=pMAO811o2oQ&list=PLLtIlTyf47ds&index=12" aria-label="week-12 課程錄影" target="_blank" rel="noopener noreferrer">課程錄影</a> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-12" aria-label="week-12 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-12.html" aria-label="week-12 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a></span></h2>
+<aside class="week-quiz" aria-label="第十二週實作測驗"><div><strong>第十二週實作測驗</strong><p>連段傷害遞減與破招獎勵</p></div><a href="Quizzes/week-12/index.html" target="_blank" rel="noopener noreferrer">進入測驗 →</a></aside>
 <h3>專案展示內容</h3>
 <p>在基本連段加入 6X 分支，並沿用 <code>week-03</code> 的相對方向與 <code>week-08</code> 的 CommandBuffer。</p>
 <pre><code class="language-text">X       → AM_Attack_01
@@ -394,7 +419,7 @@ XX6X    → AM_Attack_03
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Command Pattern Matching</code>、<code>方向輸入快照</code>、<code>Context Snapshot</code>、<code>分支具體度／優先規則</code>、<code>資料驅動分支</code></p>
-<h2 class="week-heading" id="week-13" tabindex="-1"><span class="week-heading__title"><code>week-13</code>｜回合基本流程與自動再戰</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/uj-jim61003/TndaFighterProject/tree/week-13" aria-label="week-13 示範專案（尚未提供）" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" title="示範專案尚未提供">示範專案（尚未提供）</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-13" tabindex="-1"><span class="week-heading__title"><code>week-13</code>｜回合基本流程與自動再戰</span><span class="week-resources"><a href="Previews/TNDA-week-13.html" aria-label="week-13 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-13 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>建立 Preparing、Ready、Fight 與 RoundOver 等回合狀態。任一方生命值歸零時產生唯一的 <code>Round Result</code>，寫入 Log，等待 2 秒後完整重設並自動開始下一場。本週尚未加入正式 Round Timer 與結算 UI。</p>
 <pre><code class="language-text">READY → FIGHT → KO → Round Result Log → 等待 2 秒 → Reset → 下一場 READY
@@ -409,7 +434,7 @@ XX6X    → AM_Attack_03
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Round State Machine</code>、<code>READY／FIGHT Gating</code>、<code>KO 判定</code>、<code>Round Result</code>、<code>Round Reset</code></p>
-<h2 class="week-heading" id="week-14" tabindex="-1"><span class="week-heading__title"><code>week-14</code>｜倒數計時與特殊結算</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/uj-jim61003/TndaFighterProject/tree/week-14" aria-label="week-14 示範專案（尚未提供）" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" title="示範專案尚未提供">示範專案（尚未提供）</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-14" tabindex="-1"><span class="week-heading__title"><code>week-14</code>｜倒數計時與特殊結算</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-14 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>加入 Round Timer、Time Over 與 Draw。傷害與時間到期先進入 Pending Resolution，再由單一入口依固定優先順序結算，避免 KO 與 Time Over 在同一幀產生兩次結果。</p>
 <p>結算優先順序如下：</p>
@@ -436,7 +461,7 @@ tnda.Debug.RoundScenario cpu_timeover_win
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Round Timer</code>、<code>Time Over</code>、<code>Pending Resolution</code>、<code>Double KO／Draw</code>、<code>結算優先規則</code></p>
-<h2 class="week-heading" id="week-15" tabindex="-1"><span class="week-heading__title"><code>week-15</code>｜戰鬥 HUD 與結算 UI</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/uj-jim61003/TndaFighterProject/tree/week-15" aria-label="week-15 示範專案（尚未提供）" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" title="示範專案尚未提供">示範專案（尚未提供）</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-15" tabindex="-1"><span class="week-heading__title"><code>week-15</code>｜戰鬥 HUD 與結算 UI</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-15 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>建立事件驅動的 Battle HUD，顯示 1P／CPU 生命值、倒數時間、READY／FIGHT 與連段資訊。回合結束後顯示勝負或 Draw，並停用 <code>week-13</code>～<code>week-14</code> 的自動再戰。</p>
 <ul>
@@ -449,7 +474,7 @@ tnda.Debug.RoundScenario cpu_timeover_win
 </ul>
 <h3>核心導入技術</h3>
 <p><code>UMG</code>、<code>事件驅動 UI</code>、<code>Battle HUD</code>、<code>Result UI</code>、<code>Widget 按鈕事件</code></p>
-<h2 class="week-heading" id="week-16" tabindex="-1"><span class="week-heading__title"><code>week-16</code>｜戰鬥特效與音效</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/uj-jim61003/TndaFighterProject/tree/week-16" aria-label="week-16 示範專案（尚未提供）" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" title="示範專案尚未提供">示範專案（尚未提供）</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-16" tabindex="-1"><span class="week-heading__title"><code>week-16</code>｜戰鬥特效與音效</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-16 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>示範 Niagara System 與 Emitter 編輯，製作 Hit、Block 與 Combo 的視覺回饋及一次性音效。C++ 命中結算只送出戰鬥表現事件，由 Blueprint 依事件資料選擇 Niagara 與音效。</p>
 <ul>
@@ -462,7 +487,7 @@ tnda.Debug.RoundScenario cpu_timeover_win
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Niagara System／Emitter</code>、<code>User Parameter</code>、<code>One-shot Audio</code>、<code>C++／Blueprint 事件串接</code>、<code>戰鬥規則與表現分離</code></p>
-<h2 class="week-heading" id="week-17" tabindex="-1"><span class="week-heading__title"><code>week-17</code>｜主選單、非同步載入與完整遊戲流程</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/uj-jim61003/TndaFighterProject/tree/week-17" aria-label="week-17 示範專案（尚未提供）" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" title="示範專案尚未提供">示範專案（尚未提供）</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-17" tabindex="-1"><span class="week-heading__title"><code>week-17</code>｜主選單、非同步載入與完整遊戲流程</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-17 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>建立主選單與對戰準備畫面，使用 Soft Reference 非同步載入戰鬥場地、角色、動畫、Niagara 與音效，並正式接通 <code>week-15</code> 的 <code>&lt;回主選單&gt;</code>。</p>
 <pre><code class="language-text">主選單
@@ -614,7 +639,7 @@ tnda.Debug.RoundScenario cpu_timeover_win
           <p class="supplement-meta">日期：11/12（四）</p>
           <p class="tutoring-topic">主題：如何打造遊戲作品集──以 itch.io 說明</p>
         </div>
-        <div class="week-resources"><a class="week-resource--slides" href="https://docs.google.com/presentation/d/1fa3iB8viypQAk1GZFzmHEty_MryTWLzA-2XLqm86fJg/edit?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Week 10 週間輔導 Kalin 助教 講義">講義</a> <span class="week-resources__pending">課程錄影（尚未提供）</span></div>
+        <div class="week-resources"><a class="week-resource--slides" href="https://docs.google.com/presentation/d/1fa3iB8viypQAk1GZFzmHEty_MryTWLzA-2XLqm86fJg/edit?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Week 10 週間輔導 Kalin 助教 講義">講義</a> <a class="week-resource--video" href="https://www.youtube.com/watch?v=Ta6WXH5BN-0&list=PLT6Lb9xb4Crw&index=10" target="_blank" rel="noopener noreferrer" aria-label="Week 10 週間輔導 Kalin 助教 課程錄影">課程錄影</a></div>
       </div>
       <div class="tutoring-slot">
         <div>
@@ -625,11 +650,313 @@ tnda.Debug.RoundScenario cpu_timeover_win
       </div>
     </div>
   </article>
+  <article class="supplement-card" id="tutoring-week-11" tabindex="-1">
+    <h3>Week 11 週間輔導</h3>
+    <div class="tutoring-grid">
+      <div class="tutoring-slot">
+        <div>
+          <h4>小月助教</h4>
+          <p class="supplement-meta">日期：11/18（三）</p>
+        </div>
+        <div class="week-resources"><a class="week-resource--video" href="https://www.youtube.com/watch?v=6VZXzt3ol6M&list=PLT6Lb9xb4Crw&index=11" target="_blank" rel="noopener noreferrer" aria-label="Week 11 週間輔導 小月助教 課程錄影">課程錄影</a></div>
+      </div>
+      <div class="tutoring-slot">
+        <div>
+          <h4>Kalin 助教</h4>
+          <p class="supplement-meta">日期：11/19（四）</p>
+        </div>
+        <div class="week-resources"><a class="week-resource--video" href="https://www.youtube.com/watch?v=3rdnsX0hjAY&list=PLT6Lb9xb4Crw&index=12" target="_blank" rel="noopener noreferrer" aria-label="Week 11 週間輔導 Kalin 助教 課程錄影">課程錄影</a></div>
+      </div>
+      <div class="tutoring-slot">
+        <div>
+          <h4>James 助教</h4>
+          <p class="supplement-meta">日期：11/20（五）</p>
+        </div>
+        <div class="week-resources"><a class="week-resource--video" href="https://www.youtube.com/watch?v=rd8J35MSDtw&list=PLT6Lb9xb4Crw&index=13" target="_blank" rel="noopener noreferrer" aria-label="Week 11 週間輔導 James 助教 課程錄影">課程錄影</a></div>
+      </div>
+    </div>
+  </article>
 </section>
   </main>
   </div>
+  <dialog class="code-map-dialog" id="week-11-map-dialog" aria-labelledby="week-11-map-title">
+    <div class="code-map-dialog__header">
+      <h3 class="code-map-dialog__title" id="week-11-map-title">Week 11｜基本連段 — 程式地圖</h3>
+      <button type="button" class="code-map-dialog__close" data-dialog-close>關閉（Esc）</button>
+    </div>
+    <div class="code-map-dialog__body">
+      <svg class="code-map-svg" viewBox="0 0 1400 980" role="img" aria-label="Week 11 基本連段程式地圖">
+        <defs>
+          <marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+          </marker>
+        </defs>
+        <rect width="1400" height="980" fill="#ffffff"/>
+
+        <!-- 欄位標題 -->
+        <text class="map-col" x="175" y="34" text-anchor="middle">誰要出招</text>
+        <text class="map-col" x="520" y="34" text-anchor="middle">共用出招 (FightingCharacter.cpp)</text>
+        <text class="map-col" x="875" y="34" text-anchor="middle">選招 (TndaCommandReader)</text>
+        <text class="map-col" x="1225" y="34" text-anchor="middle">資料表</text>
+
+        <!-- 上下分隔虛線 -->
+        <line x1="35" y1="555" x2="1375" y2="555" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <text class="map-col" x="45" y="586" text-anchor="start">打中之後 (下半)</text>
+
+        <!-- 連線 (上半) -->
+        <g fill="none" stroke="#222222" stroke-width="1.9">
+          <!-- 玩家 Attack() -> SubmitCommand() -->
+          <path d="M 295 74 L 383 74" marker-end="url(#map-arrow)"/>
+          <!-- StateTree 攻擊 Task -> TryStartAIAttack() / TrySubmitAIFollowup() -->
+          <path d="M 55 196 L 28 196 L 28 291 L 53 291" marker-end="url(#map-arrow)"/>
+          <path d="M 28 291 L 28 371 L 53 371" marker-end="url(#map-arrow)"/>
+          <!-- TryStartAIAttack() -> SubmitCommand() -->
+          <path d="M 295 291 L 320 291 L 320 94 L 383 94" marker-end="url(#map-arrow)"/>
+          <!-- tnda.Debug.FrameScenario -> 併入 SubmitCommand() -->
+          <path d="M 295 486 L 320 486 L 320 291" stroke-dasharray="4 4"/>
+          <!-- TrySubmitAIFollowup() -> SubmitCommand() -->
+          <path d="M 295 371 L 342 371 L 342 110 L 383 110" marker-end="url(#map-arrow)"/>
+          <!-- SubmitCommand() -> StartAttack() (空檔) -->
+          <path d="M 405 117 L 405 135 L 364 135 L 364 371 L 383 371" marker-end="url(#map-arrow)"/>
+          <!-- SubmitCommand() -> CommandBuffer (出招中：預約) -->
+          <path d="M 520 117 L 520 163" marker-end="url(#map-arrow)"/>
+          <!-- CommandBuffer -> ConsumeCommandBuffer() -->
+          <path d="M 520 227 L 520 258" marker-end="url(#map-arrow)"/>
+          <!-- ConsumeCommandBuffer() -> StartAttack() -->
+          <path d="M 520 322 L 520 338" marker-end="url(#map-arrow)"/>
+          <!-- StartAttack() -> Montage 播放 -->
+          <path d="M 520 402 L 520 423" marker-end="url(#map-arrow)"/>
+          <!-- SubmitCommand() -> TrySelectCommand() (空檔) -->
+          <path d="M 655 74 L 728 74" marker-end="url(#map-arrow)"/>
+          <!-- SubmitCommand() -> TrySelectLinkedCommand() (出招中) -->
+          <path d="M 655 98 L 680 98 L 680 154 L 728 154" marker-end="url(#map-arrow)"/>
+          <!-- ConsumeCommandBuffer() -> GetCommandCandidates() -->
+          <path d="M 520 243 L 695 243 L 695 224 L 728 224" marker-end="url(#map-arrow)"/>
+          <!-- TrySelectCommand / TrySelectLinkedCommand / GetCommandCandidates -> SelectCommand() -->
+          <path d="M 1020 84 L 1042 84 L 1042 304 L 1022 304" marker-end="url(#map-arrow)"/>
+          <path d="M 1020 154 L 1042 154"/>
+          <path d="M 1020 224 L 1042 224"/>
+          <!-- Prepare() -> SelectCommand() & ValidateLinks() -->
+          <path d="M 875 360 L 875 335" marker-end="url(#map-arrow)"/>
+          <path d="M 875 418 L 875 443" marker-end="url(#map-arrow)"/>
+          <!-- CommandTable.csv -> DT_Command -->
+          <path d="M 1225 117 L 1225 153" marker-end="url(#map-arrow)"/>
+          <!-- DT_Command -> Prepare() -->
+          <path d="M 1085 186 L 1062 186 L 1062 389 L 1022 389" marker-end="url(#map-arrow)"/>
+          <!-- DamageTable.csv -> DT_Damage -->
+          <path d="M 1225 402 L 1225 433" marker-end="url(#map-arrow)"/>
+          <!-- DT_Command -> DT_Damage -->
+          <path d="M 1365 186 L 1384 186 L 1384 466 L 1367 466" marker-end="url(#map-arrow)"/>
+
+          <!-- 連線 (跨區與下半) -->
+          <!-- Montage 播放 -> HandleWorldPostActorTick() -->
+          <path d="M 520 487 L 520 598" stroke-dasharray="4 4" marker-end="url(#map-arrow)"/>
+          <!-- DT_Damage -> TryApplyHit() -->
+          <path d="M 1225 497 L 1225 540 L 875 540 L 875 598" stroke-dasharray="4 4" marker-end="url(#map-arrow)"/>
+          <!-- HandleWorldPostActorTick() -> TryApplyHit() -->
+          <path d="M 655 631 L 728 631" stroke-dasharray="4 4" marker-end="url(#map-arrow)"/>
+          <!-- HandleWorldPostActorTick() -> UpdateFrameAdvantage() -->
+          <path d="M 520 662 L 520 736 L 728 736" marker-end="url(#map-arrow)"/>
+          <!-- TryApplyHit() -> RecordExchangeHit() -->
+          <path d="M 1020 631 L 1083 631" marker-end="url(#map-arrow)"/>
+          <!-- RecordExchangeHit() -> ClassifyHit() -->
+          <path d="M 1225 662 L 1225 693" marker-end="url(#map-arrow)"/>
+          <!-- UpdateFrameAdvantage() -> ResolveFrameAdvantage() -->
+          <path d="M 1020 736 L 1054 736 L 1054 821 L 1083 821" marker-end="url(#map-arrow)"/>
+          <!-- UpdateFrameAdvantage() -> DrawFrameBars() -->
+          <path d="M 875 767 L 875 868 L 1225 868 L 1225 898" marker-end="url(#map-arrow)"/>
+          <!-- SampleFrameBar() -> FFightingFrameBarRecorder -->
+          <path d="M 655 931 L 728 931" marker-end="url(#map-arrow)"/>
+          <!-- FFightingFrameBarRecorder -> DrawFrameBars() -->
+          <path d="M 1020 931 L 1083 931" marker-end="url(#map-arrow)"/>
+        </g>
+
+        <!-- 連線文字標籤 -->
+        <g>
+          <rect x="346" y="315" width="36" height="22" fill="#ffffff"/>
+          <text class="map-edge" x="364" y="331" text-anchor="middle">空檔</text>
+          <text class="map-edge" x="532" y="145" text-anchor="start">出招中：預約</text>
+          <text class="map-edge" x="692" y="66" text-anchor="middle">空檔</text>
+          <text class="map-edge" x="702" y="146" text-anchor="middle">出招中</text>
+          <text class="map-edge" x="1235" y="140" text-anchor="start">Reimport</text>
+          <text class="map-edge" x="1235" y="422" text-anchor="start">Reimport</text>
+          <text class="map-edge" x="532" y="535" text-anchor="start">判定期間的接觸</text>
+          <rect x="970" y="527" width="160" height="22" fill="#ffffff"/>
+          <text class="map-edge" x="1050" y="543" text-anchor="middle">查硬直 TryGetDamage</text>
+          <rect x="576" y="724" width="86" height="22" fill="#ffffff"/>
+          <text class="map-edge" x="619" y="740" text-anchor="middle">命中結算後</text>
+          <rect x="972" y="856" width="156" height="22" fill="#ffffff"/>
+          <text class="map-edge" x="1050" y="872" text-anchor="middle">LastFrameAdvantage</text>
+          <text class="map-edge" x="1052" y="922" text-anchor="middle">格子</text>
+        </g>
+
+        <!-- 節點：第一欄 (誰要出招) -->
+        <g>
+          <rect x="55" y="55" width="240" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="175" y="81" text-anchor="middle">玩家 Attack()</text>
+          <text class="map-sub" x="175" y="103" text-anchor="middle">FightingPlayerCharacter.cpp</text>
+
+          <rect x="55" y="165" width="240" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="175" y="191" text-anchor="middle">StateTree 攻擊 Task</text>
+          <text class="map-sub" x="175" y="213" text-anchor="middle">FightingCpuStateTree.cpp</text>
+
+          <rect x="55" y="260" width="240" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="175" y="286" text-anchor="middle">TryStartAIAttack()</text>
+          <text class="map-sub" x="175" y="308" text-anchor="middle">CPU 起手</text>
+
+          <rect x="55" y="340" width="240" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="175" y="366" text-anchor="middle">TrySubmitAIFollowup()</text>
+          <text class="map-sub" x="175" y="388" text-anchor="middle">每幀檢查要不要接後續</text>
+
+          <rect x="55" y="455" width="240" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="175" y="481" text-anchor="middle">tnda.Debug.FrameScenario</text>
+          <text class="map-sub" x="175" y="503" text-anchor="middle">一鍵重現三種情境</text>
+        </g>
+
+        <!-- 節點：第二欄 (共用出招) -->
+        <g>
+          <rect x="385" y="55" width="270" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="520" y="81" text-anchor="middle">SubmitCommand()</text>
+          <text class="map-sub" x="520" y="103" text-anchor="middle">玩家與 CPU 共用的出招入口</text>
+
+          <rect x="385" y="165" width="270" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="520" y="191" text-anchor="middle">CommandBuffer</text>
+          <text class="map-sub" x="520" y="213" text-anchor="middle">存預約，0.5 秒內有效</text>
+
+          <rect x="385" y="260" width="270" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="520" y="286" text-anchor="middle">ConsumeCommandBuffer()</text>
+          <text class="map-sub" x="520" y="308" text-anchor="middle">到 Enable 再選一次並交接</text>
+
+          <rect x="385" y="340" width="270" height="62" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="520" y="366" text-anchor="middle">StartAttack()</text>
+          <text class="map-sub" x="520" y="388" text-anchor="middle">開始播放這一招</text>
+
+          <rect x="385" y="425" width="270" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="520" y="451" text-anchor="middle">Montage 播放</text>
+          <text class="map-sub" x="520" y="473" text-anchor="middle">AM_Attack_01~03</text>
+        </g>
+
+        <!-- 節點：第三欄 (選招) -->
+        <g>
+          <rect x="730" y="55" width="290" height="58" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="875" y="79" text-anchor="middle">TrySelectCommand()</text>
+          <text class="map-sub" x="875" y="101" text-anchor="middle">不帶 Link（起手）</text>
+
+          <rect x="730" y="125" width="290" height="58" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="875" y="149" text-anchor="middle">TrySelectLinkedCommand()</text>
+          <text class="map-sub" x="875" y="171" text-anchor="middle">帶目前招式的 Link（接招）</text>
+
+          <rect x="730" y="195" width="290" height="58" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-title" x="875" y="219" text-anchor="middle">GetCommandCandidates()</text>
+          <text class="map-sub" x="875" y="241" text-anchor="middle">列出候選，讀同一份整理好的表</text>
+
+          <rect x="730" y="275" width="290" height="58" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="299" text-anchor="middle">SelectCommand()</text>
+          <text class="map-sub" x="875" y="321" text-anchor="middle">依序看每列，取第一個符合</text>
+
+          <rect x="730" y="360" width="290" height="58" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="384" text-anchor="middle">Prepare()</text>
+          <text class="map-sub" x="875" y="406" text-anchor="middle">解析 Opener、排序</text>
+
+          <rect x="730" y="445" width="290" height="58" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="469" text-anchor="middle">ValidateLinks()</text>
+          <text class="map-sub" x="875" y="491" text-anchor="middle">TndaCommandValidation.cpp</text>
+        </g>
+
+        <!-- 節點：第四欄 (資料表) -->
+        <g>
+          <rect x="1085" y="55" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="81" text-anchor="middle">CommandTable.csv</text>
+          <text class="map-sub" x="1225" y="103" text-anchor="middle">招式表，本週多一欄 Opener</text>
+
+          <rect x="1085" y="155" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="181" text-anchor="middle">DT_Command</text>
+          <text class="map-sub" x="1225" y="203" text-anchor="middle">編輯器裡的招式資料表</text>
+
+          <rect x="1085" y="340" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="366" text-anchor="middle">DamageTable.csv</text>
+          <text class="map-sub" x="1225" y="388" text-anchor="middle">傷害與硬直，本週重調</text>
+
+          <rect x="1085" y="435" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="461" text-anchor="middle">DT_Damage</text>
+          <text class="map-sub" x="1225" y="483" text-anchor="middle">Hitstun、Blockstun</text>
+        </g>
+
+        <!-- 節點：下半區 -->
+        <g>
+          <rect x="385" y="600" width="270" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="520" y="626" text-anchor="middle">HandleWorldPostActorTick()</text>
+          <text class="map-sub" x="520" y="648" text-anchor="middle">每幀，雙方動作更新之後</text>
+
+          <rect x="730" y="600" width="290" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="626" text-anchor="middle">TryApplyHit()</text>
+          <text class="map-sub" x="875" y="648" text-anchor="middle">確認合法命中、問防禦</text>
+
+          <rect x="1085" y="600" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="626" text-anchor="middle">RecordExchangeHit()</text>
+          <text class="map-sub" x="1225" y="648" text-anchor="middle">記下這次攻防（新增）</text>
+
+          <rect x="730" y="705" width="290" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="731" text-anchor="middle">UpdateFrameAdvantage()</text>
+          <text class="map-sub" x="875" y="753" text-anchor="middle">雙方各檢查一次（新增）</text>
+
+          <rect x="1085" y="695" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="721" text-anchor="middle">ClassifyHit()</text>
+          <text class="map-sub" x="1225" y="743" text-anchor="middle">破招／截擊／確反 → 標籤、Log</text>
+
+          <rect x="1085" y="790" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="816" text-anchor="middle">ResolveFrameAdvantage()</text>
+          <text class="map-sub" x="1225" y="838" text-anchor="middle">先恢復的一方定正負號</text>
+
+          <rect x="385" y="900" width="270" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="520" y="926" text-anchor="middle">SampleFrameBar()</text>
+          <text class="map-sub" x="520" y="948" text-anchor="middle">每幀 World Tick 結束時</text>
+
+          <rect x="730" y="900" width="290" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="875" y="926" text-anchor="middle">FFightingFrameBarRecorder</text>
+          <text class="map-sub" x="875" y="948" text-anchor="middle">::Sample()   FightingFrameBar.cpp</text>
+
+          <rect x="1085" y="900" width="280" height="62" rx="6" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-title" x="1225" y="926" text-anchor="middle">DrawFrameBars()</text>
+          <text class="map-sub" x="1225" y="948" text-anchor="middle">Combat Debug 畫面上方</text>
+        </g>
+
+        <!-- 左下角圖例 -->
+        <g>
+          <rect x="45" y="645" width="34" height="22" rx="3" fill="#e8f1fb" stroke="#2b5c8f" stroke-width="2"/>
+          <text class="map-legend" x="89" y="662">本週新增或修改</text>
+
+          <rect x="45" y="683" width="34" height="22" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+          <text class="map-legend" x="89" y="700">教案沒列出改動</text>
+
+          <line x1="45" y1="734" x2="77" y2="734" stroke="#222222" stroke-width="2" marker-end="url(#map-arrow)"/>
+          <text class="map-legend" x="89" y="740">教案或投影片寫到</text>
+
+          <line x1="45" y1="770" x2="77" y2="770" stroke="#222222" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#map-arrow)"/>
+          <text class="map-legend" x="89" y="776">只在原始碼看到</text>
+
+          <text class="map-note" x="45" y="814">框內第二行是白話說明</text>
+          <text class="map-note" x="45" y="834">或所在檔案</text>
+        </g>
+      </svg>
+    </div>
+  </dialog>
   <script>
 (() => {
+  document.querySelectorAll("[data-dialog-target]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const dialog = document.getElementById(button.dataset.dialogTarget);
+      if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+    });
+  });
+  document.querySelectorAll(".code-map-dialog").forEach((dialog) => {
+    dialog.querySelectorAll("[data-dialog-close]").forEach((closeBtn) => {
+      closeBtn.addEventListener("click", () => dialog.close());
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
   document.querySelectorAll('.week-resource--project[aria-disabled="true"]').forEach((link) => {
     const blockNavigation = (event) => event.preventDefault();
     link.addEventListener("click", blockNavigation);
