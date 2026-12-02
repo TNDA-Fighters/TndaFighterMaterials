@@ -178,6 +178,7 @@ hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
             <li><a href="#tutoring-week-09">Week 09 週間輔導</a></li>
             <li><a href="#tutoring-week-10">Week 10 週間輔導</a></li>
             <li><a href="#tutoring-week-11">Week 11 週間輔導</a></li>
+            <li><a href="#tutoring-week-12">Week 12 週間輔導</a></li>
           </ol>
         </details>
         <ol>
@@ -233,6 +234,7 @@ hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
           <option value="#tutoring-week-09">Week 09 週間輔導</option>
           <option value="#tutoring-week-10">Week 10 週間輔導</option>
           <option value="#tutoring-week-11">Week 11 週間輔導</option>
+          <option value="#tutoring-week-12">Week 12 週間輔導</option>
         </optgroup>
       </select>
     </aside>
@@ -419,7 +421,7 @@ XX6X    → AM_Attack_03
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Command Pattern Matching</code>、<code>方向輸入快照</code>、<code>Context Snapshot</code>、<code>分支具體度／優先規則</code>、<code>資料驅動分支</code></p>
-<h2 class="week-heading" id="week-13" tabindex="-1"><span class="week-heading__title"><code>week-13</code>｜回合基本流程與自動再戰</span><span class="week-resources"><a href="Previews/TNDA-week-13.html" aria-label="week-13 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-13.html" aria-label="week-13 講義" target="_blank" rel="noopener noreferrer">講義</a> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-13 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-13.html" aria-label="week-13 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a></span></h2>
+<h2 class="week-heading" id="week-13" tabindex="-1"><span class="week-heading__title"><code>week-13</code>｜回合基本流程與自動再戰</span><span class="week-resources"><a href="Previews/TNDA-week-13.html" aria-label="week-13 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-13.html" aria-label="week-13 講義" target="_blank" rel="noopener noreferrer">講義</a> <a class="week-resource--video" href="https://www.youtube.com/watch?v=duCL16vmGTA&list=PLLtIlTyf47ds&index=13" aria-label="week-13 課程錄影" target="_blank" rel="noopener noreferrer">課程錄影</a> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-13 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-13.html" aria-label="week-13 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a></span></h2>
 <h3>專案展示內容</h3>
 <p>建立 Preparing、Ready、Fight 與 RoundOver 等回合狀態。任一方生命值歸零時產生唯一的 <code>Round Result</code>，寫入 Log，等待 2 秒後完整重設並自動開始下一場。本週尚未加入正式 Round Timer 與結算 UI。</p>
 <pre><code class="language-text">READY → FIGHT → KO → Round Result Log → 等待 2 秒 → Reset → 下一場 READY
@@ -673,6 +675,32 @@ tnda.Debug.RoundScenario cpu_timeover_win
           <p class="supplement-meta">日期：11/20（五）</p>
         </div>
         <div class="week-resources"><a class="week-resource--video" href="https://www.youtube.com/watch?v=rd8J35MSDtw&list=PLT6Lb9xb4Crw&index=13" target="_blank" rel="noopener noreferrer" aria-label="Week 11 週間輔導 James 助教 課程錄影">課程錄影</a></div>
+      </div>
+    </div>
+  </article>
+  <article class="supplement-card" id="tutoring-week-12" tabindex="-1">
+    <h3>Week 12 週間輔導</h3>
+    <div class="tutoring-grid">
+      <div class="tutoring-slot">
+        <div>
+          <h4>小月助教</h4>
+          <p class="supplement-meta">日期：11/25（三）</p>
+        </div>
+        <div class="week-resources"><a class="week-resource--video" href="https://www.youtube.com/watch?v=TPOB15U7QbY&list=PLT6Lb9xb4Crw&index=15" target="_blank" rel="noopener noreferrer" aria-label="Week 12 週間輔導 小月助教 課程錄影">課程錄影</a></div>
+      </div>
+      <div class="tutoring-slot">
+        <div>
+          <h4>Kalin 助教</h4>
+          <p class="supplement-meta">日期：11/26（四）</p>
+        </div>
+        <div class="week-resources"><span class="week-resources__pending">沒有錄影</span></div>
+      </div>
+      <div class="tutoring-slot">
+        <div>
+          <h4>James 助教</h4>
+          <p class="supplement-meta">日期：11/27（五）</p>
+        </div>
+        <div class="week-resources"><span class="week-resources__pending">沒有錄影</span></div>
       </div>
     </div>
   </article>
