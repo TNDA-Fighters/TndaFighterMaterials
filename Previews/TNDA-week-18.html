@@ -1,0 +1,977 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNDA Week 18 課前預習｜把遊戲封裝成可交付的版本</title><style>
+:root {
+  color-scheme: light;
+  --page: #f2f0e9;
+  --paper: #fffdf8;
+  --ink: #17252d;
+  --muted: #52616a;
+  --navy: #173f50;
+  --teal: #237b73;
+  --teal-soft: #e3f1ed;
+  --gold: #c28732;
+  --gold-soft: #fff3d8;
+  --coral: #b65443;
+  --line: #ccd8d5;
+  --shadow: 0 18px 45px rgba(23, 63, 80, 0.11);
+}
+
+html {
+  box-sizing: border-box;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(90deg, rgba(35, 123, 115, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--page);
+  color: var(--ink);
+  font: 16px/1.72 "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #086a70;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.09em;
+}
+
+a:hover, a:focus-visible { color: var(--coral); }
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: white;
+  transform: translateY(-180%);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  color: white;
+  border-bottom: 0.45rem solid var(--gold);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  right: -7rem;
+  bottom: -10rem;
+  border: 2.6rem solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding: 2.4rem 0 2.1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: #cae7df;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 54rem;
+  margin: 0;
+  color: white;
+  font-size: clamp(2rem, 6vw, 3.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.hero-note {
+  max-width: 48rem;
+  margin: 0.85rem 0 0;
+  color: #e5efed;
+  font-size: 1.05rem;
+}
+
+.page-layout {
+  width: min(100% - 2rem, 93.5rem);
+  margin: 1.6rem auto 3rem;
+  display: grid;
+  grid-template-columns: minmax(15rem, 18rem) minmax(0, 72rem);
+  align-items: start;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.quick-nav {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.quick-nav-title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+  color: var(--navy);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.quick-nav a {
+  display: block;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c6d7d2;
+  border-left: 0.25rem solid transparent;
+  border-radius: 0.55rem;
+  background: #f6faf8;
+  color: var(--navy);
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.quick-nav a:hover, .quick-nav a:focus-visible {
+  border-left-color: var(--gold);
+  background: var(--teal-soft);
+  color: var(--navy);
+}
+
+main {
+  width: 100%;
+  margin: 0;
+}
+
+.paper {
+  padding: clamp(1.15rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.document-part + .document-part {
+  margin-top: 3.2rem;
+  padding-top: 2.7rem;
+  border-top: 0.24rem solid var(--gold);
+}
+
+.part-title {
+  margin-top: 0;
+  padding: 0.85rem 1rem;
+  border-left: 0.42rem solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--navy);
+}
+
+h2, h3, h4, h5, h6 {
+  color: var(--navy);
+  line-height: 1.32;
+  scroll-margin-top: 1rem;
+}
+
+h2 {
+  margin: 2.4rem 0 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 0.2rem solid var(--teal);
+  font-size: clamp(1.55rem, 4vw, 2rem);
+}
+
+h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: clamp(1.32rem, 3.5vw, 1.65rem);
+}
+
+h4 {
+  margin: 1.55rem 0 0.6rem;
+  color: #28596a;
+  font-size: 1.16rem;
+}
+
+p { margin: 0.75rem 0; }
+
+ul, ol {
+  margin: 0.8rem 0 1rem;
+  padding-left: 1.5rem;
+}
+
+li { margin: 0.32rem 0; }
+
+li::marker { color: var(--teal); font-weight: 800; }
+
+blockquote {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 0.35rem solid var(--teal);
+  background: var(--teal-soft);
+}
+
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+code {
+  padding: 0.08em 0.32em;
+  border-radius: 0.28em;
+  background: #f7e8d8;
+  color: #6b371f;
+  font: 1em/1.55 Consolas, "Cascadia Code", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre {
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid #bfd1cc;
+  border-radius: 0.7rem;
+  background: #edf4f1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  color: #20363f;
+}
+
+table {
+  width: 100%;
+  margin: 1.15rem 0 1.45rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+}
+
+th, td {
+  padding: 0.72rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+th {
+  background: #dcece7;
+  color: var(--navy);
+}
+
+tbody tr:nth-child(even) { background: #f4f8f6; }
+
+input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.38rem 0 -1.35rem;
+  accent-color: var(--teal);
+  vertical-align: -0.15rem;
+}
+
+.diagram {
+  margin: 1.4rem 0;
+  padding: 1rem;
+  border: 1px solid #b8cec7;
+  border-radius: 0.85rem;
+  background: #f3faf7;
+}
+
+.diagram figcaption {
+  margin-bottom: 0.9rem;
+  color: var(--navy);
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.relation-list { display: grid; gap: 0.65rem; }
+
+.relation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.relation-node {
+  padding: 0.65rem 0.72rem;
+  border: 1px solid #86aea3;
+  border-radius: 0.55rem;
+  background: white;
+  color: #173f50;
+  font-weight: 700;
+  text-align: center;
+}
+
+.relation-edge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #8a4d22;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.diagram-source { margin-top: 1rem; }
+.diagram-source summary { cursor: pointer; color: #086a70; font-size: 16px; font-weight: 750; }
+
+.back-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-weight: 700;
+}
+
+footer {
+  width: min(100% - 2rem, 72rem);
+  margin: -1.5rem auto 2rem;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+img, svg, video, canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+
+
+@media (min-width: 901px) {
+  .hero-inner {
+    width: min(100% - 2rem, 93.5rem);
+    padding-left: 19.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .page-layout {
+    width: min(100% - 2rem, 72rem);
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+    margin-bottom: 1rem;
+    overflow: visible;
+  }
+
+  .quick-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  body { background: var(--paper); }
+  .hero-inner { width: min(100% - 1.25rem, 72rem); padding: 1.7rem 0 1.55rem; }
+  .hero h1 { font-size: 2rem; }
+  .page-layout { width: 100%; margin-top: 0; }
+  .sidebar { margin: 0; padding: 0.8rem 0.8rem 0; }
+  .quick-nav { grid-template-columns: 1fr; border-radius: 0.75rem; box-shadow: none; }
+  .paper { padding: 1rem 0.8rem 2rem; border: 0; border-radius: 0; box-shadow: none; }
+  .relation-row { grid-template-columns: 1fr; }
+  .relation-edge { flex-direction: column; gap: 0; }
+  .relation-edge span:last-child { transform: rotate(90deg); }
+  th, td { padding: 0.6rem 0.5rem; }
+  footer { width: calc(100% - 1rem); margin-top: 1rem; }
+}
+
+@media print {
+  body { background: white; }
+  .hero { border-bottom-width: 0.2rem; print-color-adjust: exact; }
+  .hero-inner { width: 100%; padding-left: 0; }
+  .sidebar, .skip-link, .back-link { display: none; }
+  .page-layout { display: block; width: 100%; margin: 0; }
+  main { width: 100%; margin: 0; }
+  .paper { border: 0; box-shadow: none; }
+  a { color: inherit; }
+}
+
+.quick-nav .nav-level-3 {
+  padding-left: 1rem;
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.paper h2,
+.paper h3,
+.paper h4 { scroll-margin-top: 1rem; }
+
+
+.flow-diagram foreignObject, .flow-diagram foreignObject * { overflow-wrap: normal; word-break: normal; }
+.hero h1 { max-width: 72rem; font-size: clamp(2rem, 5vw, 3rem); }
+.flow-diagram { margin: 1.5rem 0; overflow-x: auto; }
+.flow-diagram svg { display: block; width: 100%; height: auto; min-width: 760px; }
+.diagram-source { margin: 1rem 0 1.5rem; }
+
+
+.flow-diagram foreignObject, .flow-diagram foreignObject * { overflow-wrap:normal; word-break:normal; }
+
+#week09-2-flow-1{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-1 .error-icon{fill:#552222;}#week09-2-flow-1 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-1 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-1 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-1 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-1 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-1 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-1 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-1 .marker.cross{stroke:#333333;}#week09-2-flow-1 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-1 p{margin:0;}#week09-2-flow-1 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-1 .cluster-label text{fill:#333;}#week09-2-flow-1 .cluster-label span{color:#333;}#week09-2-flow-1 .cluster-label span p{background-color:transparent;}#week09-2-flow-1 .label text,#week09-2-flow-1 span{fill:#333;color:#333;}#week09-2-flow-1 .node rect,#week09-2-flow-1 .node circle,#week09-2-flow-1 .node ellipse,#week09-2-flow-1 .node polygon,#week09-2-flow-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-1 .rough-node .label text,#week09-2-flow-1 .node .label text,#week09-2-flow-1 .image-shape .label,#week09-2-flow-1 .icon-shape .label{text-anchor:middle;}#week09-2-flow-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-1 .rough-node .label,#week09-2-flow-1 .node .label,#week09-2-flow-1 .image-shape .label,#week09-2-flow-1 .icon-shape .label{text-align:center;}#week09-2-flow-1 .node.clickable{cursor:pointer;}#week09-2-flow-1 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-1 .arrowheadPath{fill:#333333;}#week09-2-flow-1 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-1 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-1 .cluster text{fill:#333;}#week09-2-flow-1 .cluster span{color:#333;}#week09-2-flow-1 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-1 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-1 rect.text{fill:none;stroke-width:0;}#week09-2-flow-1 .icon-shape,#week09-2-flow-1 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-1 .icon-shape p,#week09-2-flow-1 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-1 .icon-shape .label rect,#week09-2-flow-1 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-1 .node .neo-node{stroke:#9370DB;}#week09-2-flow-1 [data-look="neo"].node rect,#week09-2-flow-1 [data-look="neo"].cluster rect,#week09-2-flow-1 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-1 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-1 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-1 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-1 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-2{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-2 .error-icon{fill:#552222;}#week09-2-flow-2 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-2 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-2 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-2 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-2 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-2 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-2 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-2 .marker.cross{stroke:#333333;}#week09-2-flow-2 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-2 p{margin:0;}#week09-2-flow-2 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-2 .cluster-label text{fill:#333;}#week09-2-flow-2 .cluster-label span{color:#333;}#week09-2-flow-2 .cluster-label span p{background-color:transparent;}#week09-2-flow-2 .label text,#week09-2-flow-2 span{fill:#333;color:#333;}#week09-2-flow-2 .node rect,#week09-2-flow-2 .node circle,#week09-2-flow-2 .node ellipse,#week09-2-flow-2 .node polygon,#week09-2-flow-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-2 .rough-node .label text,#week09-2-flow-2 .node .label text,#week09-2-flow-2 .image-shape .label,#week09-2-flow-2 .icon-shape .label{text-anchor:middle;}#week09-2-flow-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-2 .rough-node .label,#week09-2-flow-2 .node .label,#week09-2-flow-2 .image-shape .label,#week09-2-flow-2 .icon-shape .label{text-align:center;}#week09-2-flow-2 .node.clickable{cursor:pointer;}#week09-2-flow-2 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-2 .arrowheadPath{fill:#333333;}#week09-2-flow-2 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-2 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-2 .cluster text{fill:#333;}#week09-2-flow-2 .cluster span{color:#333;}#week09-2-flow-2 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-2 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-2 rect.text{fill:none;stroke-width:0;}#week09-2-flow-2 .icon-shape,#week09-2-flow-2 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-2 .icon-shape p,#week09-2-flow-2 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-2 .icon-shape .label rect,#week09-2-flow-2 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-2 .node .neo-node{stroke:#9370DB;}#week09-2-flow-2 [data-look="neo"].node rect,#week09-2-flow-2 [data-look="neo"].cluster rect,#week09-2-flow-2 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-2 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-2 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-2 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-2 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-3{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-3 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-3 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-3 .error-icon{fill:#552222;}#week09-2-flow-3 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-3 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-3 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-3 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-3 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-3 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-3 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-3 .marker.cross{stroke:#333333;}#week09-2-flow-3 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-3 p{margin:0;}#week09-2-flow-3 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-3 .cluster-label text{fill:#333;}#week09-2-flow-3 .cluster-label span{color:#333;}#week09-2-flow-3 .cluster-label span p{background-color:transparent;}#week09-2-flow-3 .label text,#week09-2-flow-3 span{fill:#333;color:#333;}#week09-2-flow-3 .node rect,#week09-2-flow-3 .node circle,#week09-2-flow-3 .node ellipse,#week09-2-flow-3 .node polygon,#week09-2-flow-3 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-3 .rough-node .label text,#week09-2-flow-3 .node .label text,#week09-2-flow-3 .image-shape .label,#week09-2-flow-3 .icon-shape .label{text-anchor:middle;}#week09-2-flow-3 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-3 .rough-node .label,#week09-2-flow-3 .node .label,#week09-2-flow-3 .image-shape .label,#week09-2-flow-3 .icon-shape .label{text-align:center;}#week09-2-flow-3 .node.clickable{cursor:pointer;}#week09-2-flow-3 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-3 .arrowheadPath{fill:#333333;}#week09-2-flow-3 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-3 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-3 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-3 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-3 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-3 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-3 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-3 .cluster text{fill:#333;}#week09-2-flow-3 .cluster span{color:#333;}#week09-2-flow-3 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-3 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-3 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-3 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-3 rect.text{fill:none;stroke-width:0;}#week09-2-flow-3 .icon-shape,#week09-2-flow-3 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-3 .icon-shape p,#week09-2-flow-3 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-3 .icon-shape .label rect,#week09-2-flow-3 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-3 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-3 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-3 .node .neo-node{stroke:#9370DB;}#week09-2-flow-3 [data-look="neo"].node rect,#week09-2-flow-3 [data-look="neo"].cluster rect,#week09-2-flow-3 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-3 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-3 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-3 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-3 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-4{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-4 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-4 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-4 .error-icon{fill:#552222;}#week09-2-flow-4 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-4 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-4 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-4 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-4 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-4 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-4 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-4 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-4 .marker.cross{stroke:#333333;}#week09-2-flow-4 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-4 p{margin:0;}#week09-2-flow-4 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-4 .cluster-label text{fill:#333;}#week09-2-flow-4 .cluster-label span{color:#333;}#week09-2-flow-4 .cluster-label span p{background-color:transparent;}#week09-2-flow-4 .label text,#week09-2-flow-4 span{fill:#333;color:#333;}#week09-2-flow-4 .node rect,#week09-2-flow-4 .node circle,#week09-2-flow-4 .node ellipse,#week09-2-flow-4 .node polygon,#week09-2-flow-4 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-4 .rough-node .label text,#week09-2-flow-4 .node .label text,#week09-2-flow-4 .image-shape .label,#week09-2-flow-4 .icon-shape .label{text-anchor:middle;}#week09-2-flow-4 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-4 .rough-node .label,#week09-2-flow-4 .node .label,#week09-2-flow-4 .image-shape .label,#week09-2-flow-4 .icon-shape .label{text-align:center;}#week09-2-flow-4 .node.clickable{cursor:pointer;}#week09-2-flow-4 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-4 .arrowheadPath{fill:#333333;}#week09-2-flow-4 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-4 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-4 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-4 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-4 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-4 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-4 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-4 .cluster text{fill:#333;}#week09-2-flow-4 .cluster span{color:#333;}#week09-2-flow-4 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-4 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-4 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-4 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-4 rect.text{fill:none;stroke-width:0;}#week09-2-flow-4 .icon-shape,#week09-2-flow-4 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-4 .icon-shape p,#week09-2-flow-4 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-4 .icon-shape .label rect,#week09-2-flow-4 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-4 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-4 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-4 .node .neo-node{stroke:#9370DB;}#week09-2-flow-4 [data-look="neo"].node rect,#week09-2-flow-4 [data-look="neo"].cluster rect,#week09-2-flow-4 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-4 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-4 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-4 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-4 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+.flow-diagram svg{width:100%;height:auto;max-height:560px}
+.paper img{display:block;max-width:100%;height:auto;margin:1rem 0;border:1px solid var(--line);border-radius:.5rem}
+.flow-diagram{overflow:visible;margin:1.5rem 0}.flow-diagram svg{display:block;width:100%;min-width:0;max-width:100%;height:auto;max-height:none}.flow-diagram foreignObject{overflow:visible}.flow-diagram p{margin:0}.paper img{display:block;max-width:100%;height:auto}.paper h5{font-size:1rem}
+ .paper table{table-layout:auto}.paper td>code{white-space:nowrap;overflow-wrap:normal;word-break:normal} 
+#w18-2-diagram-1{font-family:Microsoft JhengHei;font-size:18px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#w18-2-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#w18-2-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#w18-2-diagram-1 .error-icon{fill:#552222;}#w18-2-diagram-1 .error-text{fill:#552222;stroke:#552222;}#w18-2-diagram-1 .edge-thickness-normal{stroke-width:1px;}#w18-2-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#w18-2-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#w18-2-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#w18-2-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#w18-2-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#w18-2-diagram-1 .marker{fill:#333333;stroke:#333333;}#w18-2-diagram-1 .marker.cross{stroke:#333333;}#w18-2-diagram-1 svg{font-family:Microsoft JhengHei;font-size:18px;}#w18-2-diagram-1 p{margin:0;}#w18-2-diagram-1 .actor{stroke:#9370DB;fill:#ECECFF;stroke-width:1;}#w18-2-diagram-1 rect.actor.outer-path[data-look="neo"]{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 rect.note[data-look="neo"]{stroke:#aaaa33;fill:#fff5ad;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 text.actor>tspan{fill:black;stroke:none;}#w18-2-diagram-1 .actor-line{stroke:#9370DB;}#w18-2-diagram-1 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#w18-2-diagram-1 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#333;}#w18-2-diagram-1 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#333;}#w18-2-diagram-1 [id$="-arrowhead"] path{fill:#333;stroke:#333;}#w18-2-diagram-1 .sequenceNumber{fill:white;}#w18-2-diagram-1 [id$="-sequencenumber"]{fill:#333;}#w18-2-diagram-1 [id$="-crosshead"] path{fill:#333;stroke:#333;}#w18-2-diagram-1 .messageText{fill:#333;stroke:none;}#w18-2-diagram-1 .labelBox{stroke:#9370DB;fill:#ECECFF;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 .labelText,#w18-2-diagram-1 .labelText>tspan{fill:black;stroke:none;}#w18-2-diagram-1 .loopText,#w18-2-diagram-1 .loopText>tspan{fill:black;stroke:none;}#w18-2-diagram-1 .sectionTitle,#w18-2-diagram-1 .sectionTitle>tspan{fill:black;stroke:none;}#w18-2-diagram-1 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#9370DB;fill:#9370DB;}#w18-2-diagram-1 .note{stroke:#aaaa33;fill:#fff5ad;}#w18-2-diagram-1 .noteText,#w18-2-diagram-1 .noteText>tspan{fill:black;stroke:none;}#w18-2-diagram-1 .activation0{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-1 .activation1{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-1 .activation2{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-1 .actorPopupMenu{position:absolute;}#w18-2-diagram-1 .actorPopupMenuPanel{position:absolute;fill:#ECECFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#w18-2-diagram-1 .actor-man circle,#w18-2-diagram-1 line{fill:#ECECFF;stroke-width:2px;}#w18-2-diagram-1 g rect.rect{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));stroke:#9370DB;}#w18-2-diagram-1 .node .neo-node{stroke:#9370DB;}#w18-2-diagram-1 [data-look="neo"].node rect,#w18-2-diagram-1 [data-look="neo"].cluster rect,#w18-2-diagram-1 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#w18-2-diagram-1 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#w18-2-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#w18-2-diagram-1 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#w18-2-diagram-1 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-1 :root{--mermaid-font-family:Microsoft JhengHei;}
+#w18-2-diagram-2{font-family:Microsoft JhengHei;font-size:18px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#w18-2-diagram-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#w18-2-diagram-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#w18-2-diagram-2 .error-icon{fill:#552222;}#w18-2-diagram-2 .error-text{fill:#552222;stroke:#552222;}#w18-2-diagram-2 .edge-thickness-normal{stroke-width:1px;}#w18-2-diagram-2 .edge-thickness-thick{stroke-width:3.5px;}#w18-2-diagram-2 .edge-pattern-solid{stroke-dasharray:0;}#w18-2-diagram-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#w18-2-diagram-2 .edge-pattern-dashed{stroke-dasharray:3;}#w18-2-diagram-2 .edge-pattern-dotted{stroke-dasharray:2;}#w18-2-diagram-2 .marker{fill:#333333;stroke:#333333;}#w18-2-diagram-2 .marker.cross{stroke:#333333;}#w18-2-diagram-2 svg{font-family:Microsoft JhengHei;font-size:18px;}#w18-2-diagram-2 p{margin:0;}#w18-2-diagram-2 .actor{stroke:#9370DB;fill:#ECECFF;stroke-width:1;}#w18-2-diagram-2 rect.actor.outer-path[data-look="neo"]{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 rect.note[data-look="neo"]{stroke:#aaaa33;fill:#fff5ad;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 text.actor>tspan{fill:black;stroke:none;}#w18-2-diagram-2 .actor-line{stroke:#9370DB;}#w18-2-diagram-2 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#w18-2-diagram-2 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#333;}#w18-2-diagram-2 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#333;}#w18-2-diagram-2 [id$="-arrowhead"] path{fill:#333;stroke:#333;}#w18-2-diagram-2 .sequenceNumber{fill:white;}#w18-2-diagram-2 [id$="-sequencenumber"]{fill:#333;}#w18-2-diagram-2 [id$="-crosshead"] path{fill:#333;stroke:#333;}#w18-2-diagram-2 .messageText{fill:#333;stroke:none;}#w18-2-diagram-2 .labelBox{stroke:#9370DB;fill:#ECECFF;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 .labelText,#w18-2-diagram-2 .labelText>tspan{fill:black;stroke:none;}#w18-2-diagram-2 .loopText,#w18-2-diagram-2 .loopText>tspan{fill:black;stroke:none;}#w18-2-diagram-2 .sectionTitle,#w18-2-diagram-2 .sectionTitle>tspan{fill:black;stroke:none;}#w18-2-diagram-2 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#9370DB;fill:#9370DB;}#w18-2-diagram-2 .note{stroke:#aaaa33;fill:#fff5ad;}#w18-2-diagram-2 .noteText,#w18-2-diagram-2 .noteText>tspan{fill:black;stroke:none;}#w18-2-diagram-2 .activation0{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-2 .activation1{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-2 .activation2{fill:#f4f4f4;stroke:#666;}#w18-2-diagram-2 .actorPopupMenu{position:absolute;}#w18-2-diagram-2 .actorPopupMenuPanel{position:absolute;fill:#ECECFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#w18-2-diagram-2 .actor-man circle,#w18-2-diagram-2 line{fill:#ECECFF;stroke-width:2px;}#w18-2-diagram-2 g rect.rect{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));stroke:#9370DB;}#w18-2-diagram-2 .node .neo-node{stroke:#9370DB;}#w18-2-diagram-2 [data-look="neo"].node rect,#w18-2-diagram-2 [data-look="neo"].cluster rect,#w18-2-diagram-2 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#w18-2-diagram-2 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#w18-2-diagram-2 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#w18-2-diagram-2 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 [data-look="neo"].node circle .state-start{fill:#000000;}#w18-2-diagram-2 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w18-2-diagram-2 :root{--mermaid-font-family:Microsoft JhengHei;}
+/* reading-navigation:start */
+body{padding-top:52px}
+.reading-bar{position:fixed;inset:0 0 auto;z-index:50;height:52px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--line);box-sizing:border-box}
+.reading-label{font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap}
+.reading-percent{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;color:var(--navy)}
+.reading-bar progress{appearance:none;flex:1;min-width:0;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+.reading-bar progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.reading-bar progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.reading-bar progress::-moz-progress-bar{background:var(--teal)}
+.sidebar{top:68px;max-height:calc(100vh - 84px)}
+.quick-nav{display:block;padding:16px 10px}
+.nav-tree,.nav-tree ul{list-style:none;margin:0;padding:0}
+.nav-tree ul{margin-left:12px;padding-left:9px;border-left:1px solid var(--line)}
+.nav-tree [hidden]{display:none}
+.nav-tree li{margin:3px 0}
+.nav-row{display:flex;align-items:flex-start;gap:2px}
+.nav-toggle{flex:none;width:24px;min-height:36px;padding:5px 0;border:0;background:transparent;color:var(--navy);font-size:16px;cursor:pointer}
+.nav-spacer{flex:none;width:24px}
+.quick-nav .nav-row a{flex:1;min-width:0;min-height:0;padding:7px 6px;border:0;border-radius:5px;background:transparent;font-size:16px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.nav-tree>li>.nav-row a{font-weight:750}
+.quick-nav .nav-row a:hover,.quick-nav .nav-row a:focus-visible{background:var(--teal-soft)}
+.quick-nav .nav-row a[aria-current="location"]{background:var(--teal-soft);color:var(--navy);font-weight:750;box-shadow:inset 3px 0 var(--teal)}
+.nav-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.paper [id]{scroll-margin-top:76px}
+html:has(nav.toc){--navy:var(--ink);--teal:var(--accent);--teal-soft:var(--accent-soft)}
+html:has(nav.toc) .layout{max-width:1496px;grid-template-columns:288px minmax(0,1fr);gap:24px}
+nav.toc.sidebar{top:68px;max-height:calc(100vh - 84px);font-size:16px}
+nav.toc.sidebar .nav-tree{padding-left:0}
+html:has(nav.toc) main [id]{scroll-margin-top:76px}
+html:has(nav.toc) :is(.meta,table,a.ts,.card p,pre,code,.tree,.flow span,.tag,footer,.theme-btn){font-size:16px}
+html:has(nav.toc) :is(pre,.tree){white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{body{padding-top:0}.reading-bar{display:none}}
+/* reading-navigation:end */
+</style></head><body><a class="skip-link" href="#main-content">跳到主要內容</a><header class="hero" id="top"><div class="hero-inner"><p class="eyebrow">TNDA · WEEK 18 · 課前預習</p><h1>TNDA Week 18 課前預習｜把遊戲封裝成可交付的版本</h1></div></header><div class="page-layout"><aside class="sidebar"><nav class="quick-nav" aria-label="本頁導覽"><p class="quick-nav-title">本頁導覽</p><a class="nav-level-2" href="#w18-2-1">本週目標</a>
+<a class="nav-level-2" href="#w18-2-2">課前準備</a>
+<a class="nav-level-2" href="#w18-2-3">課前預習</a>
+<a class="nav-level-3" href="#w18-2-4">一個批次檔如何把專案變成可交付的遊戲</a>
+<a class="nav-level-3" href="#w18-2-5">哪些資產會被 Cook 進遊戲</a>
+<a class="nav-level-2" href="#w18-2-6">課前實作練習</a>
+<a class="nav-level-3" href="#w18-2-7">week-17-quiz 展示準備</a>
+<a class="nav-level-2" href="#w18-2-8">官方參考資料</a>
+<a class="nav-level-2" href="#w18-2-9">上課前確認</a></nav></aside><main id="main-content"><article class="paper"><h2 id="w18-2-1">本週目標</h2>
+<p>讀完後，你能說出封裝四階段各自處理什麼，選擇適合測試或交付的建置配置，並解釋為什麼遊戲在 Editor 能跑，封裝後仍可能缺少資產。</p>
+<h2 id="w18-2-2">課前準備</h2>
+<p>上課前先看 <a href="https://dev.epicgames.com/documentation/unreal-engine/module-6-package-your-project">Epic Learning 的 Module 6: Package Your Project</a> 裡的 <strong>Packaging Your Project</strong> 影片，認識怎麼把 UE 專案封裝成能在 Windows 啟動的遊戲。也可以讀 <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project?application_version=5.8">UE 5.8 封裝教學</a> 的 <strong>Let's Package a Project</strong>。</p>
+<p>本週沿用 <strong>week-17 教材專案</strong>。準備 UE 5.8、C++ 工具鏈與 Windows SDK。開啟專案後，對照影片或圖文找出下列三個位置。</p>
+<ul>
+<li><strong>Game Default Map</strong>　到 Project Settings → Maps &amp; Modes，查看封裝版啟動時會載入哪張地圖。</li>
+<li><strong>Build Configuration</strong>　到 Project Settings → Packaging，找出 Development 和 Shipping 的選項。</li>
+<li><strong>Package Project</strong>　從工具列的 Platforms 選 Windows，找到封裝入口。</li>
+</ul>
+<p>最後確認專案內有 <code>Package-Win64-Dev.bat</code> 與 <code>Package-Win64-Shipping.bat</code>。課前找到位置即可，實際封裝留到上課。另準備自己的 week-17-quiz 成果，供上課分享桌面展示。</p>
+<h2 id="w18-2-3">課前預習</h2>
+<h3 id="w18-2-4">課前預習 1｜一個批次檔如何把專案變成可交付的遊戲</h3>
+<p><strong>封裝四階段在做什麼？</strong></p>
+<p>玩家需要的是可以啟動的遊戲程式與它會用到的內容。封裝把開發中的程式、資產及設定，整理成目標平台能使用的一整組檔案。這裡的目標平台是 Windows x64。</p>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>處理的輸入</th>
+<th>產出的結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Build，建置</td>
+<td>C++、模組與 Plugin 程式</td>
+<td>Windows 上執行的程式</td>
+</tr>
+<tr>
+<td>Cook，轉換資產</td>
+<td>地圖、資產、參照與收錄規則</td>
+<td>目標平台可用的內容</td>
+</tr>
+<tr>
+<td>Stage，集中檔案</td>
+<td>建好的程式與 Cook 後內容</td>
+<td>暫存交付目錄</td>
+</tr>
+<tr>
+<td>Package，整理封裝</td>
+<td>暫存目錄中的程式與內容</td>
+<td>可交付的檔案與內容容器</td>
+</tr>
+</tbody></table>
+<p>專案的批次檔還會做 Archive，把交付成果放到帶有時間的輸出目錄。這裡的 Archive 是整理輸出，並不表示自動產生 ZIP。</p>
+<p><strong>誰發動這些工作？</strong></p>
+<p>UAT 是 Unreal Automation Tool，負責協調自動化工作。批次檔呼叫的 <code>BuildCookRun</code> 是它的命令入口；<code>-build</code>、<code>-cook</code>、<code>-stage</code>、<code>-package</code> 指定要做的工作。下面的泳道圖以職責分欄，箭頭由上往下讀。圖內的批次檔是命令入口，並非 C++ 函式；四階段是教學摘要，不是四個同名的專案函式。</p>
+<figure class="flow-diagram"><svg style="width:924px;max-width:100%;margin-inline:auto" id="w18-2-diagram-1" width="924" xmlns="http://www.w3.org/2000/svg" height="668" viewBox="-99.5 -10 924 698" role="graphics-document document" aria-roledescription="sequence"><g><rect x="591" y="570" fill="#eaeaea" stroke="#666" width="150" height="77" name="O" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="666" y="608.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="666" dy="0">交付檔案</tspan></text></g><g><rect x="288" y="570" fill="#eaeaea" stroke="#666" width="150" height="77" name="U" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="363" y="608.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="363" dy="0">UAT</tspan></text></g><g><rect x="0" y="570" fill="#eaeaea" stroke="#666" width="150" height="77" name="B" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="75" y="608.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="75" dy="0">封裝批次檔</tspan></text></g><g><line id="actor2" x1="666" y1="77" x2="666" y2="570" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="O" data-et="life-line" data-id="O"></line><g id="root-2" data-look="neo" data-et="participant" data-type="participant" data-id="O"><rect x="591" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="O" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="666" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="666" dy="0">交付檔案</tspan></text></g></g><g><line id="actor1" x1="363" y1="77" x2="363" y2="570" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="U" data-et="life-line" data-id="U"></line><g id="root-1" data-look="neo" data-et="participant" data-type="participant" data-id="U"><rect x="288" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="U" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="363" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="363" dy="0">UAT</tspan></text></g></g><g><line id="actor0" x1="75" y1="77" x2="75" y2="570" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="B" data-et="life-line" data-id="B"></line><g id="root-0" data-look="neo" data-et="participant" data-type="participant" data-id="B"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="B" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-1-drop-shadow)"></rect><text x="75" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="75" dy="0">封裝批次檔</tspan></text></g></g><g></g><defs><symbol id="w18-2-diagram-1-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"></path></symbol></defs><defs><symbol id="w18-2-diagram-1-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"></path></symbol></defs><defs><symbol id="w18-2-diagram-1-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"></path></symbol></defs><defs><marker id="w18-2-diagram-1-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker id="w18-2-diagram-1-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"></path></marker></defs><defs><marker id="w18-2-diagram-1-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker id="w18-2-diagram-1-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"></circle></marker></defs><defs><marker id="w18-2-diagram-1-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"></path></marker></defs><defs><marker id="w18-2-diagram-1-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"></path></marker></defs><defs><marker id="w18-2-diagram-1-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><marker id="w18-2-diagram-1-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><filter id="w18-2-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"></feDropShadow></filter></defs><g data-et="note" data-id="i0"><rect x="-49.5" y="87" fill="#EDF2AE" stroke="#666" width="249" height="41" class="note" data-look="neo"></rect><text x="75" y="92" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="75">入口：Package-Win64-Dev.bat</tspan></text></g><g data-et="note" data-id="i2"><rect x="248.5" y="190" fill="#EDF2AE" stroke="#666" width="229" height="41" class="note" data-look="neo"></rect><text x="363" y="195" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="363">-clientconfig=Development</tspan></text></g><g data-et="note" data-id="i7"><rect x="557.5" y="509" fill="#EDF2AE" stroke="#666" width="217" height="41" class="note" data-look="neo"></rect><text x="666" y="514" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="666">啟動入口：TndaFighter.exe</tspan></text></g><text x="216" y="143" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">RunUAT.bat → BuildCookRun</text><line x1="76" y1="180" x2="356" y2="180" class="messageLine0" data-et="message" data-id="i1" data-from="B" data-to="U" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-1-arrowhead)" style="fill: none;"></line><text x="364" y="246" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">Build：編譯程式</text><path d="M 364,283 C 424,273 424,313 364,303" class="messageLine0" data-et="message" data-id="i3" data-from="U" data-to="U" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-1-arrowhead)" style="fill: none;"></path><text x="364" y="328" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">Cook：轉換並收錄資產</text><path d="M 364,365 C 424,355 424,395 364,385" class="messageLine0" data-et="message" data-id="i4" data-from="U" data-to="U" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-1-arrowhead)" style="fill: none;"></path><text x="512" y="410" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">Stage、Package：整理交付內容</text><line x1="364" y1="447" x2="659" y2="447" class="messageLine0" data-et="message" data-id="i5" data-from="U" data-to="O" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-1-arrowhead)" style="fill: none;"></line><text x="512" y="462" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">Archive：放入時間目錄</text><line x1="364" y1="499" x2="659" y2="499" class="messageLine0" data-et="message" data-id="i6" data-from="U" data-to="O" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-1-arrowhead)" style="fill: none;"></line></svg></figure>
+<p><code>-pak</code> 與 <code>-iostore</code> 指定內容容器，讓 Cook 後的資產以容器檔案交付。<code>-prereqs</code> 要求附帶執行前置套件；本教材的交付說明仍另外列出 GameInput 安裝檔，交付時要一起準備。</p>
+<p><strong>Development 與 Shipping 怎麼選？</strong></p>
+<p>兩者是同一個專案的建置配置。Development 供開發測試，已啟用大部分最佳化，可配合 Log 排錯。Shipping 面向發行，會限制開發用的 Console、統計與分析工具；驗收以正式遊戲介面為主。Shipping 的 Log 能力也受建置選項影響。</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>批次檔</th>
+<th>本週用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Development</td>
+<td><code>Package-Win64-Dev.bat</code></td>
+<td>找出封裝或執行時問題</td>
+</tr>
+<tr>
+<td>Shipping</td>
+<td><code>Package-Win64-Shipping.bat</code></td>
+<td>確認正式遊玩流程</td>
+</tr>
+</tbody></table>
+<p>Shipping 批次檔用 <code>-clientconfig=Shipping</code> 指定本次配置。執行它之後，專案設定中的 Development 預設值仍會保留。</p>
+<p><strong>交付哪個資料夾？從哪張地圖開始？</strong></p>
+<p>輸出位於 <code>Build/Development-年月日時分/Windows</code> 或 <code>Build/Shipping-年月日時分/Windows</code>。交付時複製 <strong>整個 Windows 資料夾</strong>，保留內部目錄，從根目錄的 <code>TndaFighter.exe</code> 啟動。程式還需要內容容器與相依檔案，單獨複製 exe 並不足夠。同配置在同一分鐘重跑時，批次檔會拒絕覆寫已存在的輸出。</p>
+<p><code>GameDefaultMap</code> 決定遊戲預設啟動地圖，本教材設為主選單 <code>entry</code>。<code>EditorStartupMap</code> 決定 Editor 開啟哪張地圖，本教材也設為 <code>entry</code>。兩個設定各管自己的入口，修改其中一個不會自動修改另一個。</p>
+<p>一般 Windows x64 的執行庫依課程交付安排，先安裝 <code>vc_redist.x64.exe</code>，再安裝 <code>GameInputRedist.msi</code>。執行封裝版與開啟 UE 專案所需的環境不同；玩家啟動遊戲不需要用 Editor 開專案。</p>
+<p><strong>停一下，確認自己懂了：</strong> 小安把 Editor 開啟地圖改成 <code>stage1</code>，再執行 Shipping 批次檔。他只把輸出的 <code>TndaFighter.exe</code> 傳給同學，說「會直接進戰鬥，而且專案以後都變 Shipping」。這份交付與說明需要改哪三處？</p>
+<details>
+<summary>參考答案</summary>
+
+<p>應交付整個 Windows 資料夾；遊戲預設仍進 <code>entry</code>；這次命令也沒有改寫專案的預設建置配置。</p>
+<ol>
+<li>exe 需要內容容器與相依檔案，交付時要保留整組檔案和目錄結構。</li>
+<li>小安修改的是 <code>EditorStartupMap</code>。封裝遊戲預設看 <code>GameDefaultMap</code>，題目中它仍是 <code>entry</code>。</li>
+<li><code>-clientconfig=Shipping</code> 指定這次封裝的配置，專案預設值仍是 Development。</li>
+</ol>
+</details>
+
+<h3 id="w18-2-5">課前預習 2｜哪些資產會被 Cook 進遊戲</h3>
+<p><strong>資產存在與資產被收錄，是兩件要分別確認的事</strong></p>
+<p>Editor 可以存取專案中的原始資產。封裝遊戲讀取的是交付內容，因此 Cook 必須把遊戲需要的資產收錄進去。Cook 會依地圖、可追蹤的參照與明確規則決定要處理哪些內容。</p>
+<table>
+<thead>
+<tr>
+<th>規則</th>
+<th>意義</th>
+<th>本教材的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MapsToCook</td>
+<td>明確列入的地圖</td>
+<td><code>entry</code>、<code>loading</code>、<code>stage1</code></td>
+</tr>
+<tr>
+<td>可追蹤的參照</td>
+<td>從已收錄內容追查相依資產</td>
+<td>依實際資產參照關係決定</td>
+</tr>
+<tr>
+<td>DirectoriesToAlwaysCook</td>
+<td>明確納入指定目錄</td>
+<td><code>/Game/DataTable</code>、<code>/Game/Fighting/Anims</code>、<code>/Game/UI</code>、<code>/NNEDenoiser</code></td>
+</tr>
+<tr>
+<td>DirectoriesToNeverCook</td>
+<td>明確排除指定目錄</td>
+<td>正常教材沒有本課故障案例的 DataTable 排除規則</td>
+</tr>
+</tbody></table>
+<p>本週保留 <code>/NNEDenoiser</code> 的既有設定。這份清單是教材目前使用的規則，不是所有遊戲都要照抄的通用清單。</p>
+<p><strong>Soft Reference 與字串組路徑有什麼關係？</strong></p>
+<p>Soft Reference（軟參照）以路徑指定資產，讓程式能在需要時載入它。資產是否會被 Cook，要一起看參照是否能被追蹤，以及明確的收錄或排除規則。</p>
+<p>Command 表的 <code>Montage</code> 欄位存的是動畫短名，例如 <code>AM_Attack_01</code>。<code>UTndaGameFlowSubsystem::HandleTableAssetsLoaded()</code> 讀表後，才組出 <code>/Game/Fighting/Anims/AM_Attack_01.AM_Attack_01</code>。前半是資產套件路徑，點號後是物件名稱。這種在執行時組成的字串，不會因為寫在表裡就自動建立 Cook 參照；本教材用 AlwaysCook 明確納入戰鬥動畫目錄。</p>
+<p><strong>從短名到載入成功的泳道圖</strong></p>
+<figure class="flow-diagram"><svg style="width:817px;max-width:100%;margin-inline:auto" id="w18-2-diagram-2" width="817" xmlns="http://www.w3.org/2000/svg" height="638" viewBox="-50 -10 817 668" role="graphics-document document" aria-roledescription="sequence"><g><rect x="567" y="540" fill="#eaeaea" stroke="#666" width="150" height="77" name="L" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="642" y="578.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="642" dy="0">資產載入器</tspan></text></g><g><rect x="213" y="540" fill="#eaeaea" stroke="#666" width="150" height="77" name="F" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="288" y="578.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="288" dy="0">遊戲流程</tspan></text></g><g><rect x="0" y="540" fill="#eaeaea" stroke="#666" width="150" height="77" name="T" rx="6" ry="6" class="actor actor-bottom" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="75" y="578.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="75" dy="0">Command 表</tspan></text></g><g><line id="actor5" x1="642" y1="77" x2="642" y2="540" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="L" data-et="life-line" data-id="L"></line><g id="root-5" data-look="neo" data-et="participant" data-type="participant" data-id="L"><rect x="567" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="L" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="642" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="642" dy="0">資產載入器</tspan></text></g></g><g><line id="actor4" x1="288" y1="77" x2="288" y2="540" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="F" data-et="life-line" data-id="F"></line><g id="root-4" data-look="neo" data-et="participant" data-type="participant" data-id="F"><rect x="213" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="F" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="288" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="288" dy="0">遊戲流程</tspan></text></g></g><g><line id="actor3" x1="75" y1="77" x2="75" y2="540" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="T" data-et="life-line" data-id="T"></line><g id="root-3" data-look="neo" data-et="participant" data-type="participant" data-id="T"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="150" height="77" name="T" rx="6" ry="6" class="actor actor-top" data-look="neo" filter="url(#w18-2-diagram-2-drop-shadow)"></rect><text x="75" y="38.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: &quot;Microsoft JhengHei&quot;;"><tspan x="75" dy="0">Command 表</tspan></text></g></g><g></g><defs><symbol id="w18-2-diagram-2-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"></path></symbol></defs><defs><symbol id="w18-2-diagram-2-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"></path></symbol></defs><defs><symbol id="w18-2-diagram-2-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"></path></symbol></defs><defs><marker id="w18-2-diagram-2-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker id="w18-2-diagram-2-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"></path></marker></defs><defs><marker id="w18-2-diagram-2-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker id="w18-2-diagram-2-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"></circle></marker></defs><defs><marker id="w18-2-diagram-2-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"></path></marker></defs><defs><marker id="w18-2-diagram-2-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"></path></marker></defs><defs><marker id="w18-2-diagram-2-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><marker id="w18-2-diagram-2-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><filter id="w18-2-diagram-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#FFFFFF"></feDropShadow></filter></defs><g data-et="note" data-id="i0"><rect x="134.5" y="87" fill="#EDF2AE" stroke="#666" width="307" height="41" class="note" data-look="neo"></rect><text x="288" y="92" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="288">函式入口：HandleTableAssetsLoaded()</tspan></text></g><g data-et="note" data-id="i4"><rect x="187" y="324" fill="#EDF2AE" stroke="#666" width="202" height="41" class="note" data-look="neo"></rect><text x="288" y="329" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="288">LoadPreparationAssets()</tspan></text></g><g data-et="note" data-id="i7"><rect x="198" y="479" fill="#EDF2AE" stroke="#666" width="180" height="41" class="note" data-look="neo"></rect><text x="288" y="484" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;"><tspan x="288">檢查物件、相依與型別</tspan></text></g><text x="185" y="143" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">讀 Montage 短名</text><line x1="287" y1="180" x2="82" y2="180" class="messageLine0" data-et="message" data-id="i1" data-from="F" data-to="T" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-2-arrowhead)" style="fill: none;"></line><text x="179" y="195" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">例如 AM_Attack_01</text><line x1="76" y1="232" x2="281" y2="232" class="messageLine1" data-et="message" data-id="i2" data-from="T" data-to="F" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line><text x="289" y="247" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">組成動畫軟路徑</text><path d="M 289,284 C 349,274 349,314 289,304" class="messageLine0" data-et="message" data-id="i3" data-from="F" data-to="F" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-2-arrowhead)" style="fill: none;"></path><text x="462" y="380" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">RequestAsyncLoad(路徑)</text><line x1="289" y1="417" x2="635" y2="417" class="messageLine0" data-et="message" data-id="i5" data-from="F" data-to="L" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-2-arrowhead)" style="fill: none;"></line><text x="468" y="432" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: &quot;Microsoft JhengHei&quot;; font-size: 16px; font-weight: 400;">HandlePreparationAssetLoaded() 回呼</text><line x1="641" y1="469" x2="295" y2="469" class="messageLine1" data-et="message" data-id="i6" data-from="L" data-to="F" stroke-width="2" stroke="none" marker-end="url(#w18-2-diagram-2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line></svg></figure>
+<p>載入器的回呼表示這次請求有結果，接著仍要檢查資產。若物件不存在或載入 Handle 回報錯誤，<code>HandlePreparationAssetLoaded()</code> 會呼叫 <code>FailPreparationAsset()</code>；另一條捕捉到載入錯誤的分支會呼叫 <code>FailCombatPreparation()</code>。兩者都會進入準備失敗處理。</p>
+<p>這張圖描述 <strong>遊戲執行時</strong> 的工作。Cook 的收錄規則在封裝時已執行，遊戲中的 <code>RequestAsyncLoad()</code> 不能把漏掉的原始資產補 Cook 進已交付的資料夾。</p>
+<p><strong>封裝成功之後還要確認什麼？</strong></p>
+<p>封裝命令成功表示建置工作完成。執行期可能直到開始對戰才需要某張表或動畫，因此還要從主選單進入對戰，確認遊戲真正用到它們。若出現資產載入失敗，要對照遊戲 Log 中的資產路徑與 Cook 設定；修正設定後重新封裝，再啟動新產物驗證。</p>
+<p>Project Launcher 可以管理封裝與部署流程，本週只認識用途，操作以兩支批次檔為主。</p>
+<p><strong>停一下，確認自己懂了：</strong> 封裝遊戲時，不小心把設定改成「不要打包資料表」。封裝顯示成功，遊戲也能開到主選單，但一按「開始對戰」，就跳出「找不到招式資料表」的錯誤。把遊戲關掉再開，能解決嗎？如果不能，他應該怎麼做？</p>
+<details>
+<summary>參考答案</summary>
+
+<p>不能。這份封裝遊戲裡少了對戰需要的資料表，關掉再開也不會把它補回來。</p>
+<ol>
+<li>先看錯誤訊息或遊戲 Log，確認缺少哪個檔案。這題缺的是招式資料表 <code>DT_Command</code>；遊戲到了準備對戰時才需要讀它，所以主選單仍能開啟。</li>
+<li>回到專案，把資料表改回「要打包進遊戲」。對照本週設定，就是移除 <code>/Game/DataTable</code> 的 NeverCook 排除設定，恢復原本的 AlwaysCook 收錄設定。</li>
+<li>重新封裝。改專案設定不會自動更新已經封裝好的那一份遊戲。</li>
+<li>開啟這次新封裝的遊戲，按「開始對戰」，確認能正常進入。</li>
+</ol>
+</details>
+
+<h2 id="w18-2-6">課前實作練習</h2>
+<h3 id="w18-2-7">課前實作練習｜week-17-quiz 展示準備</h3>
+<p>本週不新增課前實作題。請準備 week-17-quiz 成果，上課時分享桌面並依原題展示。</p>
+<h2 id="w18-2-8">官方參考資料</h2>
+<ul>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project">Epic：Packaging Unreal Engine Projects</a>：四階段與封裝用途。</li>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine">Epic：Build Configurations Reference</a>：Development、Shipping 與建置目標的差別。</li>
+</ul>
+<p>官方頁面可能預設顯示較新的引擎版本；本課操作以 UE 5.8 教材專案為準。</p>
+<h2 id="w18-2-9">上課前確認</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 能開啟 week-17 教材專案，兩支封裝批次檔都在。</li>
+<li><input disabled="" type="checkbox"> 能說出四階段的輸入與輸出，並指出遊戲預設地圖由哪個設定控制。</li>
+<li><input disabled="" type="checkbox"> 能沿泳道圖說明動畫短名如何變成路徑，以及載入失敗時的處理入口。</li>
+<li><input disabled="" type="checkbox"> 已準備 week-17-quiz 成果，能遠端分享桌面展示。</li>
+</ul>
+</article></main></div><script id="reading-navigation">
+(() => {
+  const article=document.querySelector('article.paper,main');
+  const nav=document.querySelector('.quick-nav,nav.toc');
+  if(!article||!nav)return;
+  if(nav.matches('nav.toc'))nav.classList.add('quick-nav','sidebar');
+  const bar=document.createElement('div');bar.className='reading-bar';
+  bar.innerHTML='<span class="reading-label">整體閱讀進度</span><progress max="100" value="0" aria-label="整體閱讀進度"></progress><span class="reading-percent">0%</span>';
+  document.body.prepend(bar);
+  const progress=bar.querySelector('progress'),percent=bar.querySelector('.reading-percent');
+  const list=document.createElement('ul');list.className='nav-tree';
+  const nodes=[],headingPath=[];let headingLevel=2;
+  function makeAnchor(key){
+    let hash=2166136261;
+    for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+    const base='reading-'+hash.toString(16);let id=base,suffix=1;
+    while(document.getElementById(id))id=base+'-'+(++suffix);
+    return id;
+  }
+  for(const el of article.querySelectorAll('h2,h3,h4,h5,p,summary')){
+    if(el.closest('figure,pre,blockquote'))continue;
+    if(el.closest('.practice-dialogue')&&!el.matches('.practice-dialogue > summary'))continue;
+    const tag=el.tagName.toLowerCase();let level;
+    if(/^h[2-5]$/.test(tag)){level=+tag[1];headingLevel=level;headingPath.length=level;headingPath[level]=el.textContent.trim();}
+    else if(tag==='summary')level=Math.min(headingLevel+2,6);
+    else if(el.firstChild===el.firstElementChild&&el.firstElementChild?.tagName==='STRONG'&&el.firstElementChild.textContent.startsWith('停一下')&&!el.closest('details')){
+      // 「停一下」題目與問題同段，不是獨立粗體段落，另外列進導覽。
+      level=Math.min(headingLevel+1,6);
+      if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+el.textContent.trim());
+      nodes.push({el,level,text:'✋ '+el.firstElementChild.textContent.trim().replace(/[：:]$/,''),parents:[]});
+      continue;
+    }
+    else{
+      // Standalone bold paragraphs serve as subheadings in these Markdown sources.
+      if(el.children.length!==1||el.firstElementChild.tagName!=='STRONG'||el.textContent.trim()!==el.firstElementChild.textContent.trim()||el.textContent.trim().length>85)continue;
+      if(el.closest('details'))continue;
+      level=Math.min(headingLevel+1,6);
+    }
+    const title=(el.querySelector('.practice-demo-title')?.textContent??el.textContent).trim();
+    // Chapter context distinguishes repeated subheadings without shifting later anchors.
+    if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+title);
+    const text=true&&tag==='h3'?title.replace(/^(?:課前預習\s+\d+|課前實作練習|追蹤路徑[一二三四五六七八九十]+|課堂示範\s+\d+|課堂實作)｜\s*/,''):title;
+    nodes.push({el,level,text,parents:[]});
+  }
+  const stack=[];
+  for(const node of nodes){
+    while(stack.length&&stack.at(-1).level>=node.level)stack.pop();
+    const parent=stack.at(-1);let container=list;
+    if(parent){
+      if(!parent.children){parent.children=document.createElement('ul');parent.children.id='reading-children-'+nodes.indexOf(parent);parent.li.append(parent.children);}
+      container=parent.children;node.parents=[...parent.parents,parent];
+    }
+    const li=document.createElement('li'),row=document.createElement('div'),link=document.createElement('a');
+    row.className='nav-row';link.href='#'+node.el.id;link.textContent=node.text;row.append(link);li.append(row);container.append(li);
+    Object.assign(node,{li,row,link});stack.push(node);
+  }
+  function expand(node,open){if(!node.children)return;node.children.hidden=!open;node.button.setAttribute('aria-expanded',String(open));node.button.textContent=open?'▾':'▸';}
+  for(const node of nodes){
+    if(node.children){
+      const button=document.createElement('button');button.type='button';button.className='nav-toggle';button.setAttribute('aria-label','展開或收合：'+node.text);button.setAttribute('aria-controls',node.children.id);node.button=button;node.row.prepend(button);
+      expand(node,node.level===2);button.addEventListener('click',()=>expand(node,node.children.hidden));
+    }else{const spacer=document.createElement('span');spacer.className='nav-spacer';spacer.setAttribute('aria-hidden','true');node.row.prepend(spacer);}
+  }
+  nav.replaceChildren();const title=document.createElement('p');title.className='quick-nav-title';title.textContent='本頁導覽';nav.append(title,list);
+  function reveal(target){
+    for(let p=target.parentElement;p&&p!==article;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+    if(target.tagName==='SUMMARY')target.parentElement.open=true;
+  }
+  for(const node of nodes)node.link.addEventListener('click',event=>{
+    event.preventDefault();reveal(node.el);node.parents.forEach(p=>expand(p,true));
+    history.pushState(null,'','#'+node.el.id);node.el.scrollIntoView({block:'start'});update();
+  });
+  let active=null,pending=false;
+  function update(){
+    pending=false;
+    const rect=article.getBoundingClientRect(),start=rect.top+scrollY,end=rect.bottom+scrollY-innerHeight;
+    const value=end<=start?100:Math.round(Math.max(0,Math.min(1,(scrollY-start)/(end-start)))*100);
+    progress.value=value;percent.textContent=value+'%';
+    let current=nodes[0];
+    for(const node of nodes){if(node.el.getClientRects().length&&node.el.getBoundingClientRect().top<=110)current=node;}
+    if(current&&current!==active){
+      if(active)active.link.removeAttribute('aria-current');active=current;current.link.setAttribute('aria-current','location');current.parents.forEach(p=>expand(p,true));
+      const sidebar=nav.closest('.sidebar'),r=current.link.getBoundingClientRect(),s=sidebar.getBoundingClientRect();
+      if(r.top<s.top||r.bottom>s.bottom)sidebar.scrollTop+=r.top-s.top-sidebar.clientHeight/3;
+    }
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+  function followHash(){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target&&article.contains(target)){reveal(target);requestAnimationFrame(()=>{target.scrollIntoView({block:'start'});update();});}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('hashchange',followHash);article.addEventListener('toggle',schedule,true);
+  new ResizeObserver(schedule).observe(article);update();if(location.hash)followHash();
+})();
+</script><!-- shared-prompt:start --><style>
+.sp-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line,#c9d3dd);border-radius:10px;background:var(--paper,#fff);color:inherit;font-size:17px;line-height:1.7}
+.sp-dialog::backdrop{background:rgba(15,30,45,.55)}
+.sp-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--paper,#fff);border-bottom:1px solid var(--line,#c9d3dd)}
+.sp-head h2{margin:0;font-size:22px;color:var(--navy,#17456c)}
+.sp-close{font:inherit;font-size:16px;padding:6px 14px;cursor:pointer;border:1px solid var(--line,#9db4ca);border-radius:6px;background:transparent}
+.sp-body{padding:8px 24px 24px}
+.sp-toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px;padding:0;list-style:none}
+.sp-toc a{font-size:16px}
+.sp-body h2{font-size:21px;margin:28px 0 8px;scroll-margin-top:72px;color:var(--navy,#17456c)}
+.sp-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;padding:12px 14px;border-radius:6px;background:#f4f7fa;border:1px solid #d8e1ea}
+.sp-body code{font-size:16px}
+.sp-toolbar{position:sticky;top:0;z-index:1;background:var(--paper,#fff);border-bottom:1px solid var(--line,#c9d3dd)}
+.sp-toolbar .sp-head{position:static;border-bottom:0}
+.sp-toolbar .sp-toc{margin:0;padding:0 24px 12px;gap:6px}
+.sp-toolbar .sp-toc a{display:inline-block;padding:3px 8px;border:1px solid var(--line,#9db4ca);border-radius:6px}
+.sp-toolbar + .sp-body code{overflow-wrap:anywhere}
+.sp-copy-bar{display:flex;justify-content:flex-end;margin:10px 0 4px}
+.sp-copy{font:inherit;font-size:16px;padding:.35rem .8rem;cursor:pointer}
+a.sp-open{cursor:pointer}
+@media print{.sp-dialog{display:none}}
+</style><dialog class="sp-dialog" id="shared-prompt-dialog" aria-labelledby="shared-prompt-title"><div class="sp-toolbar"><div class="sp-head"><h2 id="shared-prompt-title">共用 AI 提示詞(Skill版)</h2><button type="button" class="sp-close">關閉</button></div><nav aria-label="共用提示詞章節導覽"><ul class="sp-toc"><li><a href="#shared-prompt-1">共用開場 1：先讀專案與操作入口</a></li><li><a href="#shared-prompt-2">共用開場 2：確認工具，再逐輪合作</a></li><li><a href="#shared-prompt-3">共用提示詞</a></li><li><a href="#shared-prompt-4">做自己的 Skill</a></li></ul></nav></div><div class="sp-body"><p>學生和 AI 合作實作一項功能前，依序貼上下面三段：兩段共用開場確認專案與 unreal-mcp，一段共用提示詞交代合作流程與 plan.md、spec.md 格式。之後每項功能只交設計需求，AI 依共用提示詞確認細節後整理 plan.md，再整理 spec.md；兩份都確認並提交後才施工。</p>
+<p>每段貼完，確認 AI 只回該段指定的回覆。</p>
+<h2 id="shared-prompt-1" tabindex="-1">共用開場 1：先讀專案與操作入口</h2>
+<pre><code class="language-markdown"># 專案與工作範圍
+以目前資料夾的 TndaFighter.uproject 為根目錄；主要模組是 TndaFighter。
+這是 Unreal Engine C++ 格鬥遊戲；引擎版本讀 EngineAssociation。
+# 先讀文件，再對照程式
+先讀 Source/AGENTS.md 與 Source/TndaFighter/Fighting/AGENTS.md。
+接著讀 Source/TndaFighter/ 下 Fighting/README.md、DataTable/README.md，
+再依功能讀 Fighting/Docs 與相關原始碼。
+文件缺失或與程式不一致時，先查原始碼與設定；資產查詢等下一頁確認 unreal-mcp 後進行。
+# 操作與資料入口
+關卡：/Game/Fighting/stage1。U 是 X，I 是 Y；6 朝向對手、4 遠離對手。
+CSV：_DataTable/CommandTable.csv、_DataTable/DamageTable.csv。
+對應 /Game/DataTable/DT_Command、/Game/DataTable/DT_Damage；改 CSV 後 Reimport。
+動畫：/Game/Fighting/Anims/AM_Attack_01～03；右 Ctrl＋F12 切換 Combat Debug。
+# 本輪回覆格式
+成功只回一行：「專案導讀完成，可以提供需求。引擎版本：&lt;EngineAssociation 的值&gt;」
+受阻只回兩行：「阻礙：…」「下一步：…」。先完成查證，不改檔，不附摘要或重述規則。
+</code></pre>
+<h2 id="shared-prompt-2" tabindex="-1">共用開場 2：確認工具，再逐輪合作</h2>
+<pre><code class="language-markdown"># 開工前確認 unreal-mcp
+使用 unreal-mcp：http://127.0.0.1:8000/mcp。
+1. 完成 MCP 連線、取得工具並執行 Editor 唯讀查詢；只有 HTTP 回應不算通過。
+2. 透過 unreal-mcp 取得 Editor 開啟的 .uproject 完整路徑，
+   與工作資料夾的 TndaFighter.uproject 比對；只核對檔名不夠。
+3. 連線失敗、專案不符或無法確認時停止實作，排除後重新驗證。
+# 資產操作規則
+.uasset 的查詢、建立、修改、Reimport 與儲存，一律透過 unreal-mcp。
+修改前查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具；
+CSV 改完後，DataTable 的 Reimport 與儲存仍透過 unreal-mcp。
+缺少所需能力時先回報並討論，不改用其他方式操作資產。
+本輪不修改功能；連線與專案確認後，接著貼共用提示詞。
+# 本輪回覆格式：固定三行
+unreal-mcp：可用／不可用／未確認
+Editor 專案：完整 .uproject 路徑；與工作資料夾一致／不一致／無法確認
+開工條件：已就緒／受阻；受阻時附原因與下一步
+受阻原因與下一步寫在第三行；不附前言、結語、清單或過程。未查證就寫「未確認」。
+</code></pre>
+<h2 id="shared-prompt-3" tabindex="-1">共用提示詞</h2>
+<pre><code class="language-markdown"># 共用提示詞
+以下規則適用於後續每個功能。
+# 合作流程
+每個功能依序過四關，每關經我確認才進下一關：
+1. plan：我提出設計需求，你查證後問遊戲面的未決細節，整理 plan.md。
+2. spec：依 plan.md 問實作面的未決細節，整理 spec.md。
+3. 提交：依「存檔與提交」存檔並 commit。
+4. 施工：先確認基準，再逐張工單實作與驗證。
+# 分工
+你負責查證、提問、整理 plan 與 spec，並修改程式與資產；資產依共用開場 2 走 unreal-mcp，受阻就停下排除。
+我負責決定、確認，以及建置、PIE、重啟 Editor 與遊戲操作。
+需要我操作時，給我能照做的步驟，等我回報；沒回報的項目一律記為「未確認」。
+全程保留既有改動；沒有 Git 時，以備份代替 commit。
+換新對話時我重貼共用開場與這段規則；你先讀已提交的 plan.md、spec.md，再接續目前工單。
+# 提問方式
+先讀相關文件與程式，用 unreal-mcp 查相關資產；能自行查證的事實先查。
+只問未決問題，每題附建議；一輪只問現在能回答的題目，我回答後再問衍生問題。
+plan 關問玩家看得到的行為、規則、數值、範圍與驗收；
+資料與介面、接入位置、時間計算與工單拆分留到 spec 關。
+# plan.md 格式
+依序只用四個一級標題：「# 需求：功能名稱」「# 規格」「# 驗收目標」「# 現在開始」。
+- 需求：一句「我想…」寫玩家看到的效果；需要時再一句指出要改的檔案或資料表。
+- 規格：條列行為、規則、數值與邊界，一條一件事；寫出範圍外項目，不寫類別或函式名。
+- 驗收目標：條列能在 PIE、Combat Debug 或 Output Log 判斷的結果，
+  涵蓋正常操作、中斷、錯誤資料與受影響的舊功能。
+- 現在開始：交代下一關要查什麼、提出什麼方案讓我確認，確認後整理 spec.md，等我確認才實作。
+  新對話只貼這份 plan.md 也能接續。
+# spec.md 格式
+標題為「# SPEC｜功能名稱」，第二行寫「依據：plan.md」，以下六節依序展開。
+## 1. 目標與範圍
+寫目前問題、完成後的遊戲行為、本次包含與不包含的工作。
+## 2. 現況與已確認規則
+列程式與資產查證依據；規則用「條件 → 行為」表格。
+數值寫單位、方向基準與起算點，區分既有值與本次決定；未決事項不能當成已確認。
+## 3. 實作設計
+每套功能各開小節，完整展開以下五步：
+1. 資料與介面：型別、初始值、單位、擁有者、公開／私有方法與輸入輸出。
+   涉及表格時列 CSV、Row、執行期副本、Reader、驗證與舊資料相容方式。
+2. Init：觸發條件、資料準備、清除舊狀態、無效輸入與重複啟動的處理。
+3. Tick：更新時機、時間來源、狀態推進與停止條件；公式附符號、單位與小算例。
+4. End：正常結束、中斷、停用與生命週期清理；哪些歸零、哪些保留、如何重啟。
+5. 接入與手動確認：呼叫者、插入位置、先後順序、保留的既有行為與建置／資產更新順序。
+每一步列檔案／資產、修改位置、內容、原因，以及學生應檢查的重點。
+新名稱標示「預計新增」；不適用寫原因，事件驅動寫實際入口；必要時附偽碼。
+## 4. 手動驗證清單
+每項依序寫：編號、確認目標、準備條件、操作步驟、預期畫面或 Log、結束後如何還原。
+步驟寫清楚開哪個檔案或畫面、改動要看哪裡、遊戲內按什麼、觀察什麼。
+涵蓋建置與啟動、異動內容檢查、正常功能、中斷與受影響的舊功能；先提供最小可操作案例。
+## 5. 分階段工單
+表格欄位：編號、範圍、相依工單、修改檔案／資產、可展示成果、手動驗證項目編號。
+## 6. 未決事項
+列問題與建議；存檔版必須寫「無」，還有未決事項就不存檔。
+# 存檔與提交
+plan.md 與 spec.md 存在 Specs/&lt;功能代號&gt;/；功能代號用英文短名，整理 plan 時一併提出讓我確認。
+commit 只納入這兩個檔案，訊息如「docs: &lt;功能代號&gt; plan 與 spec」；回報 commit hash 後才開始施工。
+需求或規格要變更時，先改 plan.md 或 spec.md 給我確認並提交，再改程式。
+# 施工前先確認基準
+確認引擎、編譯工具與 TndaFighterEditor Win64 Development 建置方式。
+先讀啟動腳本，給我建置與進入 stage1 的步驟，等我回報基準結果。
+基準失敗先說明原因與下一步，不把既有問題當成本次修改造成。
+# 每張工單施工
+讀 spec.md 與目前工單，簡述本批範圍，等我確認後只實作這張工單。
+unreal-mcp 重連後先核對 .uproject 完整路徑。完成後閱讀 diff，交付兩段：
+1. 異動導覽：檔案／資產、修改位置、改前與改後的差異、原因；指出我應檢查的內容。
+2. 手動驗證：依 spec.md 列出本批項目，包含準備、逐步操作、預期畫面或 Log、還原步驟。
+# 收到我的結果後
+逐項記錄通過／失敗／未確認。
+失敗時先問實際現象與錯誤，查原因並提出修正；修正後再給我重測步驟。
+我還原 Debug，你還原測試資產；我確認後才 commit 本張工單，再做下一張。
+# 本輪回覆格式
+成功只回一句：「共用提示詞已就緒，請提供功能需求。」
+受阻只回兩行：「阻礙：…」「下一步：…」。不加摘要、解釋或提問；等待功能需求，不動工。
+</code></pre>
+<h2 id="shared-prompt-4" tabindex="-1">做自己的 Skill</h2>
+<p>如果你常用 AI 實作 TndaFighter 功能，可以把三段提示詞中每次都會用到的規則，整理成一個專案 Skill。</p>
+<ul>
+<li><strong>Codex</strong>｜將下方範例存到 <code>.agents/skills/tndafighter-workflow/SKILL.md</code>，再加上 <code>agents/openai.yaml</code>。用 <code>$tndafighter-workflow</code> 叫用。</li>
+<li><strong>Claude Code</strong>｜將同一份範例存到 <code>.claude/skills/tndafighter-workflow/SKILL.md</code>，用 <code>/tndafighter-workflow</code> 叫用。</li>
+</ul>
+<h3>SKILL.md 範例</h3>
+<p><code>name</code> 是 Skill 名稱，<code>description</code> 說明它適合哪些任務，<code>disable-model-invocation</code> 讓 Claude Code 只在使用者主動叫用時啟動。</p>
+<pre><code class="language-markdown">---
+name: tndafighter-workflow
+description: 協助規劃與實作 TndaFighter 功能，從釐清需求、撰寫 plan.md 與 spec.md 到建置和 PIE 驗證。
+disable-model-invocation: true
+---
+
+# TndaFighter 功能開發
+
+依序完成專案導讀、Editor 查證、功能規劃與實作。若接續既有功能，先讀已提交的 `plan.md`、`spec.md` 和目前工單，確認專案與 Editor 後從該工單接續。
+
+## 1. 專案與操作入口
+
+- 以工作資料夾的 `TndaFighter.uproject` 所在目錄為根目錄。主要模組是 `TndaFighter`，引擎版本以 `.uproject` 的 `EngineAssociation` 為準。
+- 先讀 `Source/AGENTS.md`、`Source/TndaFighter/Fighting/AGENTS.md`，再讀同一模組下的 `Fighting/README.md`、`DataTable/README.md`、相關 `Fighting/Docs` 與原始碼。文件缺漏或與實作有出入時，以程式及設定查證。
+- 示範關卡是 `/Game/Fighting/stage1`。U 是 X，I 是 Y，方向 6 朝向對手，4 遠離對手。右 Ctrl＋F12 切換 Combat Debug。招式動畫參考 `/Game/Fighting/Anims/AM_Attack_01～03`。
+- `_DataTable/CommandTable.csv` 對應 `/Game/DataTable/DT_Command`，`_DataTable/DamageTable.csv` 對應 `/Game/DataTable/DT_Damage`。改 CSV 後 Reimport，再確認 DataTable 的資料。
+
+## 2. 查證 Editor 與操作資產
+
+1. 連線到 `http://127.0.0.1:8000/mcp`，取得 unreal-mcp 工具清單並實際執行 Editor 唯讀查詢。比對 Editor 開啟的 `.uproject` 完整路徑與目前工作資料夾的 `TndaFighter.uproject`。
+2. 連線失敗、專案路徑不符或工具能力不足時，回報阻礙和下一步。排除後重新驗證，重連後也重新比對完整路徑。
+3. `.uasset` 的查詢、建立、修改、Reimport、儲存與回讀都由 unreal-mcp 執行。先查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具，改完 CSV 再透過 unreal-mcp Reimport 並儲存 DataTable。
+
+## 3. 與使用者逐輪合作
+
+每個功能依序經過 plan、spec、提交與施工。每一關由使用者確認後再進下一關。先查能從專案和 Editor 確認的事實，再提這一輪需要使用者決定的問題，每題附建議。遊戲行為、數值、邊界與驗收在 plan 階段決定，資料、介面、接入點、時間計算與工單在 spec 階段決定。
+
+### plan.md
+
+依序使用四個一級標題：
+
+1. `# 需求：功能名稱`。用一句「我想…」描述玩家看得到的效果，必要時再指出檔案或資料表。
+2. `# 規格`。逐條寫行為、規則、數值與範圍，讓使用者從遊戲角度確認。
+3. `# 驗收目標`。寫能從 PIE、Combat Debug 或 Output Log 判斷的結果，涵蓋正常操作、中斷、錯誤資料和受影響的舊功能。
+4. `# 現在開始`。交代下一關要查什麼、哪些方案需要確認。等使用者確認 plan，再整理 spec。
+
+### spec.md
+
+第一行寫 `# SPEC｜功能名稱`，第二行寫 `依據：plan.md`，再依下列順序撰寫六節：
+
+1. **目標與範圍**。寫目前問題、預期行為和本次工作邊界。
+2. **現況與已確認規則**。列出程式與資產的查證依據，以「條件 → 行為」表格表達規則。數值附上單位、方向基準與起算點，分清既有值、本次決定及未決事項。
+3. **實作設計**。各功能交代資料與介面、Init、Tick、End、接入與手動確認。資料列出型別、初始值、擁有者和輸入輸出，涉及表格時附 CSV、Row、執行期副本、Reader 與相容方式。Init 說明觸發、準備及重複啟動處理。Tick 說明推進、時間來源和停止條件，公式附單位與小算例。End 說明正常結束、中斷、清理與重啟。接入列出檔案、呼叫者和修改順序，標明預計新增的名稱。事件驅動流程寫出實際入口。
+4. **手動驗證清單**。每項列編號、確認目標、準備條件、操作、預期畫面或 Log、驗證後的還原方式。涵蓋建置、正常、中斷、錯誤與受影響的舊功能。
+5. **分階段工單**。以表格列出編號、範圍、相依工單、檔案或資產、可展示成果及驗收項目編號。
+6. **未決事項**。列出仍需決定的問題與建議。所有問題確認後把這節寫成「無」，再存檔。
+
+### 提交與實作
+
+1. 用英文短名作為功能代號，將 `plan.md` 與 `spec.md` 存入 `Specs/&lt;功能代號&gt;/`。規格提交只納入這兩份文件，回報 commit hash 後開始施工。需求有變時，先更新文件、確認並提交，再修改程式。沒有 Git 時，先備份文件。
+2. 施工前確認引擎、編譯工具及 `TndaFighterEditor Win64 Development` 建置入口。讀取啟動腳本，把基準建置及進入 `stage1` 的步驟交給使用者。基準失敗時先定位並回報原因。
+3. 每次只實作已確認的工單。保留使用者原有改動。完成後檢查 diff，交付異動檔案或資產、修改位置、原因與逐步驗收方式。
+4. AI 負責查證、整理 plan 與 spec、修改程式和資產。使用者負責決策、確認、建置、重啟 Editor、PIE 與遊戲操作。依實際回報逐項標記通過、失敗或未確認。若有失敗，先取得現象與錯誤，再修正並提供重測步驟。
+5. 驗收後由使用者還原 Debug 設定，AI 還原本工單的測試資產。等使用者確認才提交目前工單，接著處理下一張。
+</code></pre>
+<h3>Codex 的 agents/openai.yaml 範例</h3>
+<p>這個檔案放在 <code>.agents/skills/tndafighter-workflow/agents/openai.yaml</code>。設為 <code>false</code> 後，仍可用 <code>$tndafighter-workflow</code> 主動叫用。</p>
+<pre><code class="language-yaml">policy:
+  allow_implicit_invocation: false
+</code></pre>
+<h3>使用示範</h3>
+<p>在 Codex 開一個新對話，輸入：</p>
+<pre><code class="language-text">$tndafighter-workflow 我想讓第一回合結束後停在結算畫面，等玩家按 Enter 才開下一回合。
+</code></pre>
+<p>在 Claude Code，將開頭換成 <code>/tndafighter-workflow</code>，後面接同一句需求。</p>
+<p>AI 會先讀專案文件、核對 Editor 開啟的專案，再釐清遊戲規則。例如「平手後也要等 Enter 嗎？我建議一併等待，讓玩家看完結算。」等你確認規則後，再整理 <code>plan.md</code>。</p>
+</div></dialog><script>
+(()=>{
+ const dialog=document.getElementById('shared-prompt-dialog');if(!dialog)return;
+ let opener=null;
+ document.querySelectorAll('a[href="#shared-prompt"]').forEach(a=>{a.classList.add('sp-open');a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',e=>{e.preventDefault();opener=a;dialog.showModal();dialog.querySelector('.sp-body').scrollTop=0;dialog.scrollTop=0})});
+ dialog.querySelector('.sp-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>{if(opener)opener.focus()});
+ dialog.querySelectorAll('.sp-toc a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  const heading=dialog.querySelector(a.getAttribute('href')),toolbar=dialog.querySelector('.sp-toolbar');
+  if(toolbar)heading.style.scrollMarginTop=(toolbar.offsetHeight+8)+'px';
+  heading.scrollIntoView({block:'start',behavior:'instant'});
+  if(toolbar)heading.focus({preventScroll:true});
+ }));
+ dialog.querySelectorAll('.sp-body pre > code').forEach(code=>{
+  const bar=document.createElement('div');bar.className='sp-copy-bar';
+  const button=document.createElement('button');button.type='button';button.className='sp-copy';button.textContent='複製這段';bar.append(button);code.parentElement.before(bar);
+  button.addEventListener('click',async()=>{
+   const text=code.textContent;let copied=false;
+   try{await navigator.clipboard.writeText(text);copied=true}catch{}
+   if(!copied){const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px';dialog.append(area);area.select();try{copied=document.execCommand('copy')}catch{}area.remove();button.focus()}
+   button.textContent=copied?'已複製':'複製失敗，請選取文字複製';
+  });
+ });
+})();
+</script><!-- shared-prompt:end --></body></html>

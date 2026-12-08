@@ -1,0 +1,896 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNDA Week 16 課前預習｜Niagara 與音樂音效</title><style>
+:root {
+  color-scheme: light;
+  --page: #f2f0e9;
+  --paper: #fffdf8;
+  --ink: #17252d;
+  --muted: #52616a;
+  --navy: #173f50;
+  --teal: #237b73;
+  --teal-soft: #e3f1ed;
+  --gold: #c28732;
+  --gold-soft: #fff3d8;
+  --coral: #b65443;
+  --line: #ccd8d5;
+  --shadow: 0 18px 45px rgba(23, 63, 80, 0.11);
+}
+
+html {
+  box-sizing: border-box;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(90deg, rgba(35, 123, 115, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--page);
+  color: var(--ink);
+  font: 16px/1.72 "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #086a70;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.09em;
+}
+
+a:hover, a:focus-visible { color: var(--coral); }
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: white;
+  transform: translateY(-180%);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  color: white;
+  border-bottom: 0.45rem solid var(--gold);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  right: -7rem;
+  bottom: -10rem;
+  border: 2.6rem solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding: 2.4rem 0 2.1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: #cae7df;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 54rem;
+  margin: 0;
+  color: white;
+  font-size: clamp(2rem, 6vw, 3.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.hero-note {
+  max-width: 48rem;
+  margin: 0.85rem 0 0;
+  color: #e5efed;
+  font-size: 1.05rem;
+}
+
+.page-layout {
+  width: min(100% - 2rem, 93.5rem);
+  margin: 1.6rem auto 3rem;
+  display: grid;
+  grid-template-columns: minmax(15rem, 18rem) minmax(0, 72rem);
+  align-items: start;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.quick-nav {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.quick-nav-title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+  color: var(--navy);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.quick-nav a {
+  display: block;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c6d7d2;
+  border-left: 0.25rem solid transparent;
+  border-radius: 0.55rem;
+  background: #f6faf8;
+  color: var(--navy);
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.quick-nav a:hover, .quick-nav a:focus-visible {
+  border-left-color: var(--gold);
+  background: var(--teal-soft);
+  color: var(--navy);
+}
+
+main {
+  width: 100%;
+  margin: 0;
+}
+
+.paper {
+  padding: clamp(1.15rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.document-part + .document-part {
+  margin-top: 3.2rem;
+  padding-top: 2.7rem;
+  border-top: 0.24rem solid var(--gold);
+}
+
+.part-title {
+  margin-top: 0;
+  padding: 0.85rem 1rem;
+  border-left: 0.42rem solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--navy);
+}
+
+h2, h3, h4, h5, h6 {
+  color: var(--navy);
+  line-height: 1.32;
+  scroll-margin-top: 1rem;
+}
+
+h2 {
+  margin: 2.4rem 0 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 0.2rem solid var(--teal);
+  font-size: clamp(1.55rem, 4vw, 2rem);
+}
+
+h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: clamp(1.32rem, 3.5vw, 1.65rem);
+}
+
+h4 {
+  margin: 1.55rem 0 0.6rem;
+  color: #28596a;
+  font-size: 1.16rem;
+}
+
+p { margin: 0.75rem 0; }
+
+ul, ol {
+  margin: 0.8rem 0 1rem;
+  padding-left: 1.5rem;
+}
+
+li { margin: 0.32rem 0; }
+
+li::marker { color: var(--teal); font-weight: 800; }
+
+blockquote {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 0.35rem solid var(--teal);
+  background: var(--teal-soft);
+}
+
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+code {
+  padding: 0.08em 0.32em;
+  border-radius: 0.28em;
+  background: #f7e8d8;
+  color: #6b371f;
+  font: 1em/1.55 Consolas, "Cascadia Code", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre {
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid #bfd1cc;
+  border-radius: 0.7rem;
+  background: #edf4f1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  color: #20363f;
+}
+
+table {
+  width: 100%;
+  margin: 1.15rem 0 1.45rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+}
+
+th, td {
+  padding: 0.72rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+th {
+  background: #dcece7;
+  color: var(--navy);
+}
+
+tbody tr:nth-child(even) { background: #f4f8f6; }
+
+input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.38rem 0 -1.35rem;
+  accent-color: var(--teal);
+  vertical-align: -0.15rem;
+}
+
+.diagram {
+  margin: 1.4rem 0;
+  padding: 1rem;
+  border: 1px solid #b8cec7;
+  border-radius: 0.85rem;
+  background: #f3faf7;
+}
+
+.diagram figcaption {
+  margin-bottom: 0.9rem;
+  color: var(--navy);
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.relation-list { display: grid; gap: 0.65rem; }
+
+.relation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.relation-node {
+  padding: 0.65rem 0.72rem;
+  border: 1px solid #86aea3;
+  border-radius: 0.55rem;
+  background: white;
+  color: #173f50;
+  font-weight: 700;
+  text-align: center;
+}
+
+.relation-edge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #8a4d22;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.diagram-source { margin-top: 1rem; }
+.diagram-source summary { cursor: pointer; color: #086a70; font-size: 16px; font-weight: 750; }
+
+.back-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-weight: 700;
+}
+
+footer {
+  width: min(100% - 2rem, 72rem);
+  margin: -1.5rem auto 2rem;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+img, svg, video, canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+
+
+@media (min-width: 901px) {
+  .hero-inner {
+    width: min(100% - 2rem, 93.5rem);
+    padding-left: 19.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .page-layout {
+    width: min(100% - 2rem, 72rem);
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+    margin-bottom: 1rem;
+    overflow: visible;
+  }
+
+  .quick-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  body { background: var(--paper); }
+  .hero-inner { width: min(100% - 1.25rem, 72rem); padding: 1.7rem 0 1.55rem; }
+  .hero h1 { font-size: 2rem; }
+  .page-layout { width: 100%; margin-top: 0; }
+  .sidebar { margin: 0; padding: 0.8rem 0.8rem 0; }
+  .quick-nav { grid-template-columns: 1fr; border-radius: 0.75rem; box-shadow: none; }
+  .paper { padding: 1rem 0.8rem 2rem; border: 0; border-radius: 0; box-shadow: none; }
+  .relation-row { grid-template-columns: 1fr; }
+  .relation-edge { flex-direction: column; gap: 0; }
+  .relation-edge span:last-child { transform: rotate(90deg); }
+  th, td { padding: 0.6rem 0.5rem; }
+  footer { width: calc(100% - 1rem); margin-top: 1rem; }
+}
+
+@media print {
+  body { background: white; }
+  .hero { border-bottom-width: 0.2rem; print-color-adjust: exact; }
+  .hero-inner { width: 100%; padding-left: 0; }
+  .sidebar, .skip-link, .back-link { display: none; }
+  .page-layout { display: block; width: 100%; margin: 0; }
+  main { width: 100%; margin: 0; }
+  .paper { border: 0; box-shadow: none; }
+  a { color: inherit; }
+}
+
+.quick-nav .nav-level-3 {
+  padding-left: 1rem;
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.paper h2,
+.paper h3,
+.paper h4 { scroll-margin-top: 1rem; }
+
+
+.flow-diagram foreignObject, .flow-diagram foreignObject * { overflow-wrap: normal; word-break: normal; }
+.hero h1 { max-width: 72rem; font-size: clamp(2rem, 5vw, 3rem); }
+.flow-diagram { margin: 1.5rem 0; overflow-x: auto; }
+.flow-diagram svg { display: block; width: 100%; height: auto; min-width: 760px; }
+.diagram-source { margin: 1rem 0 1.5rem; }
+
+
+.flow-diagram foreignObject, .flow-diagram foreignObject * { overflow-wrap:normal; word-break:normal; }
+
+#week09-2-flow-1{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-1 .error-icon{fill:#552222;}#week09-2-flow-1 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-1 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-1 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-1 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-1 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-1 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-1 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-1 .marker.cross{stroke:#333333;}#week09-2-flow-1 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-1 p{margin:0;}#week09-2-flow-1 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-1 .cluster-label text{fill:#333;}#week09-2-flow-1 .cluster-label span{color:#333;}#week09-2-flow-1 .cluster-label span p{background-color:transparent;}#week09-2-flow-1 .label text,#week09-2-flow-1 span{fill:#333;color:#333;}#week09-2-flow-1 .node rect,#week09-2-flow-1 .node circle,#week09-2-flow-1 .node ellipse,#week09-2-flow-1 .node polygon,#week09-2-flow-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-1 .rough-node .label text,#week09-2-flow-1 .node .label text,#week09-2-flow-1 .image-shape .label,#week09-2-flow-1 .icon-shape .label{text-anchor:middle;}#week09-2-flow-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-1 .rough-node .label,#week09-2-flow-1 .node .label,#week09-2-flow-1 .image-shape .label,#week09-2-flow-1 .icon-shape .label{text-align:center;}#week09-2-flow-1 .node.clickable{cursor:pointer;}#week09-2-flow-1 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-1 .arrowheadPath{fill:#333333;}#week09-2-flow-1 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-1 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-1 .cluster text{fill:#333;}#week09-2-flow-1 .cluster span{color:#333;}#week09-2-flow-1 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-1 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-1 rect.text{fill:none;stroke-width:0;}#week09-2-flow-1 .icon-shape,#week09-2-flow-1 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-1 .icon-shape p,#week09-2-flow-1 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-1 .icon-shape .label rect,#week09-2-flow-1 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-1 .node .neo-node{stroke:#9370DB;}#week09-2-flow-1 [data-look="neo"].node rect,#week09-2-flow-1 [data-look="neo"].cluster rect,#week09-2-flow-1 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-1 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-1 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-1 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-1 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-2{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-2 .error-icon{fill:#552222;}#week09-2-flow-2 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-2 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-2 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-2 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-2 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-2 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-2 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-2 .marker.cross{stroke:#333333;}#week09-2-flow-2 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-2 p{margin:0;}#week09-2-flow-2 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-2 .cluster-label text{fill:#333;}#week09-2-flow-2 .cluster-label span{color:#333;}#week09-2-flow-2 .cluster-label span p{background-color:transparent;}#week09-2-flow-2 .label text,#week09-2-flow-2 span{fill:#333;color:#333;}#week09-2-flow-2 .node rect,#week09-2-flow-2 .node circle,#week09-2-flow-2 .node ellipse,#week09-2-flow-2 .node polygon,#week09-2-flow-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-2 .rough-node .label text,#week09-2-flow-2 .node .label text,#week09-2-flow-2 .image-shape .label,#week09-2-flow-2 .icon-shape .label{text-anchor:middle;}#week09-2-flow-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-2 .rough-node .label,#week09-2-flow-2 .node .label,#week09-2-flow-2 .image-shape .label,#week09-2-flow-2 .icon-shape .label{text-align:center;}#week09-2-flow-2 .node.clickable{cursor:pointer;}#week09-2-flow-2 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-2 .arrowheadPath{fill:#333333;}#week09-2-flow-2 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-2 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-2 .cluster text{fill:#333;}#week09-2-flow-2 .cluster span{color:#333;}#week09-2-flow-2 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-2 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-2 rect.text{fill:none;stroke-width:0;}#week09-2-flow-2 .icon-shape,#week09-2-flow-2 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-2 .icon-shape p,#week09-2-flow-2 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-2 .icon-shape .label rect,#week09-2-flow-2 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-2 .node .neo-node{stroke:#9370DB;}#week09-2-flow-2 [data-look="neo"].node rect,#week09-2-flow-2 [data-look="neo"].cluster rect,#week09-2-flow-2 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-2 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-2 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-2 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-2 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-3{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-3 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-3 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-3 .error-icon{fill:#552222;}#week09-2-flow-3 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-3 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-3 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-3 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-3 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-3 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-3 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-3 .marker.cross{stroke:#333333;}#week09-2-flow-3 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-3 p{margin:0;}#week09-2-flow-3 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-3 .cluster-label text{fill:#333;}#week09-2-flow-3 .cluster-label span{color:#333;}#week09-2-flow-3 .cluster-label span p{background-color:transparent;}#week09-2-flow-3 .label text,#week09-2-flow-3 span{fill:#333;color:#333;}#week09-2-flow-3 .node rect,#week09-2-flow-3 .node circle,#week09-2-flow-3 .node ellipse,#week09-2-flow-3 .node polygon,#week09-2-flow-3 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-3 .rough-node .label text,#week09-2-flow-3 .node .label text,#week09-2-flow-3 .image-shape .label,#week09-2-flow-3 .icon-shape .label{text-anchor:middle;}#week09-2-flow-3 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-3 .rough-node .label,#week09-2-flow-3 .node .label,#week09-2-flow-3 .image-shape .label,#week09-2-flow-3 .icon-shape .label{text-align:center;}#week09-2-flow-3 .node.clickable{cursor:pointer;}#week09-2-flow-3 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-3 .arrowheadPath{fill:#333333;}#week09-2-flow-3 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-3 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-3 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-3 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-3 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-3 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-3 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-3 .cluster text{fill:#333;}#week09-2-flow-3 .cluster span{color:#333;}#week09-2-flow-3 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-3 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-3 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-3 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-3 rect.text{fill:none;stroke-width:0;}#week09-2-flow-3 .icon-shape,#week09-2-flow-3 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-3 .icon-shape p,#week09-2-flow-3 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-3 .icon-shape .label rect,#week09-2-flow-3 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-3 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-3 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-3 .node .neo-node{stroke:#9370DB;}#week09-2-flow-3 [data-look="neo"].node rect,#week09-2-flow-3 [data-look="neo"].cluster rect,#week09-2-flow-3 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-3 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-3 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-3 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-3 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-3 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+#week09-2-flow-4{font-family:Microsoft JhengHei;font-size:30px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#week09-2-flow-4 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#week09-2-flow-4 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#week09-2-flow-4 .error-icon{fill:#552222;}#week09-2-flow-4 .error-text{fill:#552222;stroke:#552222;}#week09-2-flow-4 .edge-thickness-normal{stroke-width:1px;}#week09-2-flow-4 .edge-thickness-thick{stroke-width:3.5px;}#week09-2-flow-4 .edge-pattern-solid{stroke-dasharray:0;}#week09-2-flow-4 .edge-thickness-invisible{stroke-width:0;fill:none;}#week09-2-flow-4 .edge-pattern-dashed{stroke-dasharray:3;}#week09-2-flow-4 .edge-pattern-dotted{stroke-dasharray:2;}#week09-2-flow-4 .marker{fill:#333333;stroke:#333333;}#week09-2-flow-4 .marker.cross{stroke:#333333;}#week09-2-flow-4 svg{font-family:Microsoft JhengHei;font-size:30px;}#week09-2-flow-4 p{margin:0;}#week09-2-flow-4 .label{font-family:Microsoft JhengHei;color:#333;}#week09-2-flow-4 .cluster-label text{fill:#333;}#week09-2-flow-4 .cluster-label span{color:#333;}#week09-2-flow-4 .cluster-label span p{background-color:transparent;}#week09-2-flow-4 .label text,#week09-2-flow-4 span{fill:#333;color:#333;}#week09-2-flow-4 .node rect,#week09-2-flow-4 .node circle,#week09-2-flow-4 .node ellipse,#week09-2-flow-4 .node polygon,#week09-2-flow-4 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#week09-2-flow-4 .rough-node .label text,#week09-2-flow-4 .node .label text,#week09-2-flow-4 .image-shape .label,#week09-2-flow-4 .icon-shape .label{text-anchor:middle;}#week09-2-flow-4 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#week09-2-flow-4 .rough-node .label,#week09-2-flow-4 .node .label,#week09-2-flow-4 .image-shape .label,#week09-2-flow-4 .icon-shape .label{text-align:center;}#week09-2-flow-4 .node.clickable{cursor:pointer;}#week09-2-flow-4 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#week09-2-flow-4 .arrowheadPath{fill:#333333;}#week09-2-flow-4 .edgePaths .path{stroke:#333333;stroke-width:1px;}#week09-2-flow-4 .flowchart-link{stroke:#333333;fill:none;}#week09-2-flow-4 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-4 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#week09-2-flow-4 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-4 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#week09-2-flow-4 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#week09-2-flow-4 .cluster text{fill:#333;}#week09-2-flow-4 .cluster span{color:#333;}#week09-2-flow-4 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#week09-2-flow-4 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#week09-2-flow-4 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Microsoft JhengHei;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#week09-2-flow-4 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#week09-2-flow-4 rect.text{fill:none;stroke-width:0;}#week09-2-flow-4 .icon-shape,#week09-2-flow-4 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#week09-2-flow-4 .icon-shape p,#week09-2-flow-4 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#week09-2-flow-4 .icon-shape .label rect,#week09-2-flow-4 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#week09-2-flow-4 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#week09-2-flow-4 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#week09-2-flow-4 .node .neo-node{stroke:#9370DB;}#week09-2-flow-4 [data-look="neo"].node rect,#week09-2-flow-4 [data-look="neo"].cluster rect,#week09-2-flow-4 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].swimlane.cluster rect{filter:none;}#week09-2-flow-4 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#week09-2-flow-4 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#week09-2-flow-4 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].node circle .state-start{fill:#000000;}#week09-2-flow-4 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#week09-2-flow-4 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}
+.flow-diagram svg{width:100%;height:auto;max-height:560px}
+.paper img{display:block;max-width:100%;height:auto;margin:1rem 0;border:1px solid var(--line);border-radius:.5rem}
+.flow-diagram{overflow:visible;margin:1.5rem 0}.flow-diagram svg{display:block;width:100%;min-width:0;max-width:100%;height:auto;max-height:none}.flow-diagram foreignObject{overflow:visible}.flow-diagram p{margin:0}.paper img{display:block;max-width:100%;height:auto}.paper h5{font-size:1rem}
+ .paper table{table-layout:auto}.paper td>code{white-space:nowrap;overflow-wrap:normal;word-break:normal} 
+#w16-2-diagram-1{font-size:18px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#w16-2-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#w16-2-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#w16-2-diagram-1 .error-icon{fill:#552222;}#w16-2-diagram-1 .error-text{fill:#552222;stroke:#552222;}#w16-2-diagram-1 .edge-thickness-normal{stroke-width:1px;}#w16-2-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#w16-2-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#w16-2-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#w16-2-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#w16-2-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#w16-2-diagram-1 .marker{fill:#333333;stroke:#333333;}#w16-2-diagram-1 .marker.cross{stroke:#333333;}#w16-2-diagram-1 svg{font-size:18px;}#w16-2-diagram-1 p{margin:0;}#w16-2-diagram-1 .label{color:#333;}#w16-2-diagram-1 .cluster-label text{fill:#333;}#w16-2-diagram-1 .cluster-label span{color:#333;}#w16-2-diagram-1 .cluster-label span p{background-color:transparent;}#w16-2-diagram-1 .label text,#w16-2-diagram-1 span{fill:#333;color:#333;}#w16-2-diagram-1 .node rect,#w16-2-diagram-1 .node circle,#w16-2-diagram-1 .node ellipse,#w16-2-diagram-1 .node polygon,#w16-2-diagram-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#w16-2-diagram-1 .rough-node .label text,#w16-2-diagram-1 .node .label text,#w16-2-diagram-1 .image-shape .label,#w16-2-diagram-1 .icon-shape .label{text-anchor:middle;}#w16-2-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#w16-2-diagram-1 .rough-node .label,#w16-2-diagram-1 .node .label,#w16-2-diagram-1 .image-shape .label,#w16-2-diagram-1 .icon-shape .label{text-align:center;}#w16-2-diagram-1 .node.clickable{cursor:pointer;}#w16-2-diagram-1 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#w16-2-diagram-1 .arrowheadPath{fill:#333333;}#w16-2-diagram-1 .edgePaths .path{stroke:#333333;stroke-width:1px;}#w16-2-diagram-1 .flowchart-link{stroke:#333333;fill:none;}#w16-2-diagram-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#w16-2-diagram-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#w16-2-diagram-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#w16-2-diagram-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#w16-2-diagram-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#w16-2-diagram-1 .cluster text{fill:#333;}#w16-2-diagram-1 .cluster span{color:#333;}#w16-2-diagram-1 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#w16-2-diagram-1 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#w16-2-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#w16-2-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#w16-2-diagram-1 rect.text{fill:none;stroke-width:0;}#w16-2-diagram-1 .icon-shape,#w16-2-diagram-1 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#w16-2-diagram-1 .icon-shape p,#w16-2-diagram-1 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#w16-2-diagram-1 .icon-shape .label rect,#w16-2-diagram-1 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#w16-2-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#w16-2-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#w16-2-diagram-1 .node .neo-node{stroke:#9370DB;}#w16-2-diagram-1 [data-look="neo"].node rect,#w16-2-diagram-1 [data-look="neo"].cluster rect,#w16-2-diagram-1 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#w16-2-diagram-1 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#w16-2-diagram-1 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-1 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#w16-2-diagram-1 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-1 [data-look="neo"].node circle .state-start{fill:#000000;}#w16-2-diagram-1 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-1 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-1 :root{--mermaid-font-family:Microsoft JhengHei;}
+#w16-2-diagram-2{font-size:18px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#w16-2-diagram-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#w16-2-diagram-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#w16-2-diagram-2 .error-icon{fill:#552222;}#w16-2-diagram-2 .error-text{fill:#552222;stroke:#552222;}#w16-2-diagram-2 .edge-thickness-normal{stroke-width:1px;}#w16-2-diagram-2 .edge-thickness-thick{stroke-width:3.5px;}#w16-2-diagram-2 .edge-pattern-solid{stroke-dasharray:0;}#w16-2-diagram-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#w16-2-diagram-2 .edge-pattern-dashed{stroke-dasharray:3;}#w16-2-diagram-2 .edge-pattern-dotted{stroke-dasharray:2;}#w16-2-diagram-2 .marker{fill:#333333;stroke:#333333;}#w16-2-diagram-2 .marker.cross{stroke:#333333;}#w16-2-diagram-2 svg{font-size:18px;}#w16-2-diagram-2 p{margin:0;}#w16-2-diagram-2 .label{color:#333;}#w16-2-diagram-2 .cluster-label text{fill:#333;}#w16-2-diagram-2 .cluster-label span{color:#333;}#w16-2-diagram-2 .cluster-label span p{background-color:transparent;}#w16-2-diagram-2 .label text,#w16-2-diagram-2 span{fill:#333;color:#333;}#w16-2-diagram-2 .node rect,#w16-2-diagram-2 .node circle,#w16-2-diagram-2 .node ellipse,#w16-2-diagram-2 .node polygon,#w16-2-diagram-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#w16-2-diagram-2 .rough-node .label text,#w16-2-diagram-2 .node .label text,#w16-2-diagram-2 .image-shape .label,#w16-2-diagram-2 .icon-shape .label{text-anchor:middle;}#w16-2-diagram-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#w16-2-diagram-2 .rough-node .label,#w16-2-diagram-2 .node .label,#w16-2-diagram-2 .image-shape .label,#w16-2-diagram-2 .icon-shape .label{text-align:center;}#w16-2-diagram-2 .node.clickable{cursor:pointer;}#w16-2-diagram-2 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#w16-2-diagram-2 .arrowheadPath{fill:#333333;}#w16-2-diagram-2 .edgePaths .path{stroke:#333333;stroke-width:1px;}#w16-2-diagram-2 .flowchart-link{stroke:#333333;fill:none;}#w16-2-diagram-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#w16-2-diagram-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#w16-2-diagram-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#w16-2-diagram-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#w16-2-diagram-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#w16-2-diagram-2 .cluster text{fill:#333;}#w16-2-diagram-2 .cluster span{color:#333;}#w16-2-diagram-2 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#w16-2-diagram-2 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#w16-2-diagram-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#w16-2-diagram-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#w16-2-diagram-2 rect.text{fill:none;stroke-width:0;}#w16-2-diagram-2 .icon-shape,#w16-2-diagram-2 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#w16-2-diagram-2 .icon-shape p,#w16-2-diagram-2 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#w16-2-diagram-2 .icon-shape .label rect,#w16-2-diagram-2 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#w16-2-diagram-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#w16-2-diagram-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#w16-2-diagram-2 .node .neo-node{stroke:#9370DB;}#w16-2-diagram-2 [data-look="neo"].node rect,#w16-2-diagram-2 [data-look="neo"].cluster rect,#w16-2-diagram-2 [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#w16-2-diagram-2 [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#w16-2-diagram-2 [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-2 [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#w16-2-diagram-2 [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-2 [data-look="neo"].node circle .state-start{fill:#000000;}#w16-2-diagram-2 [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-2 [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#w16-2-diagram-2 :root{--mermaid-font-family:Microsoft JhengHei;}
+/* reading-navigation:start */
+body{padding-top:52px}
+.reading-bar{position:fixed;inset:0 0 auto;z-index:50;height:52px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--line);box-sizing:border-box}
+.reading-label{font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap}
+.reading-percent{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;color:var(--navy)}
+.reading-bar progress{appearance:none;flex:1;min-width:0;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+.reading-bar progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.reading-bar progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.reading-bar progress::-moz-progress-bar{background:var(--teal)}
+.sidebar{top:68px;max-height:calc(100vh - 84px)}
+.quick-nav{display:block;padding:16px 10px}
+.nav-tree,.nav-tree ul{list-style:none;margin:0;padding:0}
+.nav-tree ul{margin-left:12px;padding-left:9px;border-left:1px solid var(--line)}
+.nav-tree [hidden]{display:none}
+.nav-tree li{margin:3px 0}
+.nav-row{display:flex;align-items:flex-start;gap:2px}
+.nav-toggle{flex:none;width:24px;min-height:36px;padding:5px 0;border:0;background:transparent;color:var(--navy);font-size:16px;cursor:pointer}
+.nav-spacer{flex:none;width:24px}
+.quick-nav .nav-row a{flex:1;min-width:0;min-height:0;padding:7px 6px;border:0;border-radius:5px;background:transparent;font-size:16px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.nav-tree>li>.nav-row a{font-weight:750}
+.quick-nav .nav-row a:hover,.quick-nav .nav-row a:focus-visible{background:var(--teal-soft)}
+.quick-nav .nav-row a[aria-current="location"]{background:var(--teal-soft);color:var(--navy);font-weight:750;box-shadow:inset 3px 0 var(--teal)}
+.nav-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.paper [id]{scroll-margin-top:76px}
+html:has(nav.toc){--navy:var(--ink);--teal:var(--accent);--teal-soft:var(--accent-soft)}
+html:has(nav.toc) .layout{max-width:1496px;grid-template-columns:288px minmax(0,1fr);gap:24px}
+nav.toc.sidebar{top:68px;max-height:calc(100vh - 84px);font-size:16px}
+nav.toc.sidebar .nav-tree{padding-left:0}
+html:has(nav.toc) main [id]{scroll-margin-top:76px}
+html:has(nav.toc) :is(.meta,table,a.ts,.card p,pre,code,.tree,.flow span,.tag,footer,.theme-btn){font-size:16px}
+html:has(nav.toc) :is(pre,.tree){white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{body{padding-top:0}.reading-bar{display:none}}
+/* reading-navigation:end */
+</style></head><body><a class="skip-link" href="#main-content">跳到主要內容</a><header class="hero" id="top"><div class="hero-inner"><p class="eyebrow">TNDA · WEEK 16 · 課前預習</p><h1>TNDA Week 16 課前預習｜Niagara 與音樂音效</h1></div></header><div class="page-layout"><aside class="sidebar"><nav class="quick-nav" aria-label="本頁導覽"><p class="quick-nav-title">本頁導覽</p><a class="nav-level-2" href="#w16-2-1">本週目標</a>
+<a class="nav-level-2" href="#w16-2-2">課前準備</a>
+<a class="nav-level-2" href="#w16-2-3">課前預習</a>
+<a class="nav-level-3" href="#w16-2-4">Niagara 拖尾跟著拳頭，火花留在接觸點</a>
+<a class="nav-level-3" href="#w16-2-5">撞擊聲在哪裡播，背景音樂何時換</a>
+<a class="nav-level-2" href="#w16-2-6">課前實作練習</a>
+<a class="nav-level-3" href="#w16-2-7">調整拳頭拖尾與格擋音效</a>
+<a class="nav-level-2" href="#w16-2-8">官方參考資料</a>
+<a class="nav-level-2" href="#w16-2-9">上課前確認</a></nav></aside><main id="main-content"><article class="paper"><h2 id="w16-2-1">本週目標</h2>
+<p>用同一招分辨揮空、命中與格擋的聲光回饋。了解 Niagara 拖尾和火花何時出現、接觸音效從哪裡播放，以及背景音樂何時換曲。</p>
+<h2 id="w16-2-2">課前準備</h2>
+<p>上課前先看 <a href="https://dev.epicgames.com/community/learning/courses/RlA/unreal-engine-niagara-introduction/qE9o/unreal-engine-creating-your-first-effect">Epic Learning 的 Creating Your First Effect</a>，認識 Niagara System 怎麼編輯，再對照 <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/editor-ui-reference-for-niagara-effects-in-unreal-engine">Niagara Editor 介面圖</a> 找到三個操作位置。</p>
+<ul>
+<li><strong>System Overview</strong>　選擇要編輯的發射器（Emitter）。</li>
+<li><strong>Selection</strong>　查看所選發射器的模組堆疊（Stack）並修改參數。</li>
+<li><strong>Preview 和 Timeline</strong>　重播特效，比較改值前後的外觀。</li>
+</ul>
+<p>使用課程提供的 week-17 版 TndaFighter。先在 Content Browser 找到 <code>NS_FightingAttackTrail</code>，複製一份當練習用。開啟副本，在 Niagara Editor 選發射器、試改一次拖尾帶寬，再重播預覽並還原改值。試著指出你在哪裡選發射器、改參數和重播。</p>
+<p>接著開啟 <code>stage1</code>，按 Play 進入編輯器內試玩（PIE），確認能對戰，也能在分享桌面時傳出電腦音效。先保存可還原的版本，供後續課前實作使用。課堂實作請準備一首可用於課堂的緊張音樂。</p>
+<h2 id="w16-2-3">課前預習</h2>
+<h3 id="w16-2-4">課前預習 1｜Niagara 拖尾跟著拳頭，火花留在接觸點</h3>
+<p><strong>拖尾畫的是拳頭移動的路徑。</strong> Niagara System 是 Unreal 的特效資產。裡面的發射器會產生粒子，Ribbon Renderer 把一串粒子連成帶狀拖尾。帶寬決定這條帶子有多粗。拳頭進入能打中人的時段時，拖尾就跟著攻擊判定移動。</p>
+<p><strong>火花標出接觸的位置。</strong> 攻擊碰到對手後，遊戲會依正式結果在接觸點播放命中或格擋特效。先用同一招測三次，再對照下表。</p>
+<table>
+<thead>
+<tr>
+<th>同一招的結果</th>
+<th>拳頭附近</th>
+<th>接觸處</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>揮空</td>
+<td>攻擊有效時出現拖尾</td>
+<td>無接觸火花</td>
+</tr>
+<tr>
+<td>命中</td>
+<td>攻擊有效時出現拖尾</td>
+<td>命中火花</td>
+</tr>
+<tr>
+<td>格擋</td>
+<td>攻擊有效時出現拖尾</td>
+<td>格擋火花</td>
+</tr>
+</tbody></table>
+<figure class="flow-diagram"><svg style="width:636px;max-width:100%;margin-inline:auto" id="w16-2-diagram-1" width="636" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="453" viewBox="4 4 636 453" role="graphics-document document" aria-roledescription="flowchart-v2"><g><marker id="w16-2-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="w16-2-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="w16-2-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M301,63L301,99" id="w16-2-diagram-1-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MzAxLCJ5Ijo2M30seyJ4IjozMDEsInkiOjEwM31d" data-look="neo" marker-end="url(#w16-2-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M301,154L301,190" id="w16-2-diagram-1-L_B_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MzAxLCJ5IjoxNTR9LHsieCI6MzAxLCJ5IjoxOTR9XQ==" data-look="neo" marker-end="url(#w16-2-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M252.6428565979004,291L252.6428565979004,303.9289321881345Q252.6428565979004,311 245.57178878603492,311L95.07106781186548,311Q88,311 88,318.0710678118655L88,394" id="w16-2-diagram-1-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 258.3145751953125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MjUyLjY0Mjg1NjU5NzkwMDQsInkiOjI5MX0seyJ4IjoyNTIuNjQyODU2NTk3OTAwNCwieSI6MzExfSx7IngiOjg4LCJ5IjozMTF9LHsieCI6ODgsInkiOjM5OH1d" data-look="neo" marker-end="url(#w16-2-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M301,291L301,394" id="w16-2-diagram-1-L_C_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 99 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_E_0" data-points="W3sieCI6MzAxLCJ5IjoyOTF9LHsieCI6MzAxLCJ5IjozOTh9XQ==" data-look="neo" marker-end="url(#w16-2-diagram-1_flowchart-v2-pointEnd-margin)"></path><path d="M349.3571434020996,291L349.3571434020996,303.9289321881345Q349.3571434020996,311 356.4282112139651,311L527.9289321881345,311Q535,311 535,318.0710678118655L535,394" id="w16-2-diagram-1-L_C_F_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 279.3145751953125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_F_0" data-points="W3sieCI6MzQ5LjM1NzE0MzQwMjA5OTYsInkiOjI5MX0seyJ4IjozNDkuMzU3MTQzNDAyMDk5NiwieSI6MzExfSx7IngiOjUzNSwieSI6MzExfSx7IngiOjUzNSwieSI6Mzk4fV0=" data-look="neo" marker-end="url(#w16-2-diagram-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(88, 344.5)"><g class="label" data-id="L_C_D_0" transform="translate(-18, -13.5)"><foreignObject width="36" height="27"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>揮空</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(301, 344.5)"><g class="label" data-id="L_C_E_0" transform="translate(-18, -13.5)"><foreignObject width="36" height="27"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>命中</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(535, 344.5)"><g class="label" data-id="L_C_F_0" transform="translate(-18, -13.5)"><foreignObject width="36" height="27"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>格擋</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="w16-2-diagram-1-flowchart-A-0" data-look="neo" transform="translate(301, 37.5)"><rect class="basic label-container" style="" x="-88" y="-25.5" width="176" height="51"></rect><g class="label" style="" transform="translate(-72, -13.5)"><rect></rect><foreignObject width="144" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>攻擊進入有效時段</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-1-flowchart-B-1" data-look="neo" transform="translate(301, 128.5)"><rect class="basic label-container" style="" x="-79" y="-25.5" width="158" height="51"></rect><g class="label" style="" transform="translate(-63, -13.5)"><rect></rect><foreignObject width="126" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>拳頭開始畫拖尾</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-1-flowchart-C-3" data-look="neo" transform="translate(301, 242.5)"><polygon points="27.714285714285715,0 185.71428571428572,0 213.42857142857144,-48.5 185.71428571428572,-97 27.714285714285715,-97 0,-48.5" class="label-container" transform="translate(-106.71428571428572,48.5)"></polygon><g class="label" style="" transform="translate(-63, -13.5)"><rect></rect><foreignObject width="126" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>這一拳的結果？</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-1-flowchart-D-5" data-look="neo" transform="translate(88, 423.5)"><rect class="basic label-container" style="" x="-76" y="-25.5" width="152" height="51"></rect><g class="label" style="" transform="translate(-60, -13.5)"><rect></rect><foreignObject width="120" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center; width: 120px;"><span class="nodeLabel "><p>保留拖尾</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-1-flowchart-E-7" data-look="neo" transform="translate(301, 423.5)"><rect class="basic label-container" style="" x="-97" y="-25.5" width="194" height="51"></rect><g class="label" style="" transform="translate(-81, -13.5)"><rect></rect><foreignObject width="162" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>接觸點出現命中火花</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-1-flowchart-F-9" data-look="neo" transform="translate(535, 423.5)"><rect class="basic label-container" style="" x="-97" y="-25.5" width="194" height="51"></rect><g class="label" style="" transform="translate(-81, -13.5)"><rect></rect><foreignObject width="162" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>接觸點出現格擋火花</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="w16-2-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="w16-2-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs></svg></figure>
+<p><strong>停一下，確認自己懂了：</strong> 你把拳頭拖尾的帶寬調大。下一拳揮空時，畫面會有什麼變化？</p>
+<details>
+<summary>參考答案</summary>
+
+<p>會看到較寬的拖尾，接觸處沒有火花。拖尾在攻擊進入有效時段時就啟動，火花要等正式的接觸結果。</p>
+</details>
+
+<h3 id="w16-2-5">課前預習 2｜撞擊聲在哪裡播，背景音樂何時換</h3>
+<p><strong>接觸音效從碰到對手的位置播放。</strong> 3D 音效有聲源位置。場上的拳頭打中對手時，接觸點會播出命中音效。被擋下時，同一個位置會播出格擋音效。音量衰減設定決定聲音隨聆聽距離怎麼變小。教材的 <code>DA_FightingFeedback</code> 集中管理這些聲光設定，其中的格擋音量 <code>BlockVolume</code> 控制格擋音效的音量。</p>
+<p><strong>背景音樂跟著對局進度。</strong> BGM 是背景音樂。在本週使用的教材版本，每回合出現 ROUND 提示時，場地曲從頭播放。當一方拿到第二勝，整場勝負確定後，才切到對應的勝利曲或敗北曲。轉場時可讓舊曲音量逐漸降低、新曲音量逐漸提高，這個做法叫交叉淡化。</p>
+<figure class="flow-diagram"><svg style="width:409.4285583496094px;max-width:100%;margin-inline:auto" id="w16-2-diagram-2" width="409.4285583496094" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="453" viewBox="4 4 409.4285583496094 453" role="graphics-document document" aria-roledescription="flowchart-v2"><g><marker id="w16-2-diagram-2_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="w16-2-diagram-2_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-2_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-2_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-2_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="w16-2-diagram-2_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="w16-2-diagram-2_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M183.29500834147132,63L183.29500834147132,75.92893218813452Q183.29500834147132,83 176.22394052960584,83L129.28534698667013,83Q122.21427917480466,83 122.21427917480466,90.07106781186548L122.21427917480466,99" id="w16-2-diagram-2-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 87.75238037109375 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTgzLjI5NTAwODM0MTQ3MTMyLCJ5Ijo2M30seyJ4IjoxODMuMjk1MDA4MzQxNDcxMzIsInkiOjgzfSx7IngiOjEyMi4yMTQyNzkxNzQ4MDQ2NiwieSI6ODN9LHsieCI6MTIyLjIxNDI3OTE3NDgwNDY2LCJ5IjoxMDN9XQ==" data-look="neo" marker-end="url(#w16-2-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M122.21427917480466,154L122.21427917480466,166.92893218813452Q122.21427917480466,174 129.28534698667013,174L139.40511830467096,174Q146.47618611653644,174 146.47618611653644,181.07106781186548L146.47618611653644,190" id="w16-2-diagram-2-L_B_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 50.933555603027344 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MTIyLjIxNDI3OTE3NDgwNDY2LCJ5IjoxNTR9LHsieCI6MTIyLjIxNDI3OTE3NDgwNDY2LCJ5IjoxNzR9LHsieCI6MTQ2LjQ3NjE4NjExNjUzNjQ0LCJ5IjoxNzR9LHsieCI6MTQ2LjQ3NjE4NjExNjUzNjQ0LCJ5IjoxOTR9XQ==" data-look="neo" marker-end="url(#w16-2-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M270.9523722330729,194L270.9523722330729,181.07106781186548Q270.9523722330729,174 278.02344004493835,174L288.1432113629392,174Q295.2142791748047,174 295.2142791748047,166.92893218813452L295.2142791748047,90.07106781186548Q295.2142791748047,83 288.1432113629392,83L241.20461782000348,83Q234.133550008138,83 234.133550008138,75.92893218813452L234.133550008138,67" id="w16-2-diagram-2-L_C_A_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 197.68606567382812 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_A_0" data-points="W3sieCI6MjcwLjk1MjM3MjIzMzA3MjksInkiOjE5NH0seyJ4IjoyNzAuOTUyMzcyMjMzMDcyOSwieSI6MTc0fSx7IngiOjI5NS4yMTQyNzkxNzQ4MDQ3LCJ5IjoxNzR9LHsieCI6Mjk1LjIxNDI3OTE3NDgwNDcsInkiOjgzfSx7IngiOjIzNC4xMzM1NTAwMDgxMzgsInkiOjgzfSx7IngiOjIzNC4xMzM1NTAwMDgxMzgsInkiOjYzfV0=" data-look="neo" marker-end="url(#w16-2-diagram-2_flowchart-v2-pointEnd-margin)"></path><path d="M208.7142791748047,291L208.7142791748047,394" id="w16-2-diagram-2-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 99 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MjA4LjcxNDI3OTE3NDgwNDcsInkiOjI5MX0seyJ4IjoyMDguNzE0Mjc5MTc0ODA0NywieSI6Mzk4fV0=" data-look="neo" marker-end="url(#w16-2-diagram-2_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(295.2142791748047, 128.5)"><g class="label" data-id="L_C_A_0" transform="translate(-54, -13.5)"><foreignObject width="108" height="27"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>還要打一回合</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(208.7142791748047, 344.5)"><g class="label" data-id="L_C_D_0" transform="translate(-63, -13.5)"><foreignObject width="126" height="27"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>一方拿到第二勝</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="w16-2-diagram-2-flowchart-A-0" data-look="neo" transform="translate(208.71427917480466, 37.5)"><rect class="basic label-container" style="" x="-86.2578125" y="-25.5" width="172.515625" height="51"></rect><g class="label" style="" transform="translate(-70.2578125, -13.5)"><rect></rect><foreignObject width="140.515625" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>ROUND 提示出現</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-2-flowchart-B-1" data-look="neo" transform="translate(122.21427917480466, 128.5)"><rect class="basic label-container" style="" x="-79" y="-25.5" width="158" height="51"></rect><g class="label" style="" transform="translate(-63, -13.5)"><rect></rect><foreignObject width="126" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>場地曲從頭播放</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-2-flowchart-C-3" data-look="neo" transform="translate(208.7142791748047, 242.5)"><polygon points="27.714285714285715,0 365.7142857142857,0 393.42857142857144,-48.5 365.7142857142857,-97 27.714285714285715,-97 0,-48.5" class="label-container" transform="translate(-196.71428571428572,48.5)"></polygon><g class="label" style="" transform="translate(-153, -13.5)"><rect></rect><foreignObject width="306" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>這一回合結束後，整場分出勝負了嗎？</p></span></div></foreignObject></g></g><g class="node default  " id="w16-2-diagram-2-flowchart-D-7" data-look="neo" transform="translate(208.7142791748047, 423.5)"><rect class="basic label-container" style="" x="-97" y="-25.5" width="194" height="51"></rect><g class="label" style="" transform="translate(-81, -13.5)"><rect></rect><foreignObject width="162" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 400px; text-align: center;"><span class="nodeLabel "><p>交接勝利曲或敗北曲</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="w16-2-diagram-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="w16-2-diagram-2-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs></svg></figure>
+<p><strong>停一下，確認自己懂了：</strong> 如果只把格擋音量調低，接著用同一招打中一次、被擋一次，哪個聲音會變小？下一回合的場地曲會怎麼播？</p>
+<details>
+<summary>參考答案</summary>
+
+<p>格擋音效會變小。命中走自己的音量設定。下一回合的場地曲照樣在 ROUND 提示時從頭播，因為換曲由對局進度控制。</p>
+</details>
+
+<h2 id="w16-2-6">課前實作練習</h2>
+<h3 id="w16-2-7">課前實作練習｜調整拳頭拖尾與格擋音效</h3>
+<p>用教材既有素材，調整第一招拳頭拖尾的帶寬，並調整 <code>DA_FightingFeedback</code> 的格擋音量。由你決定調多少，讓畫面看得出寬度變化、聲音聽得出格擋音量的差異。保留原有招式、命中判定、命中音效與背景音樂設定。</p>
+<p><strong>用 AI 協作</strong>　依序貼上<a href="#shared-prompt">共用 AI 提示詞(Skill版)</a>的兩段開場與共用提示詞，再用自己的話說明想調整的聲光效果。</p>
+<p>在 <code>stage1</code> 分享畫面與電腦音效，用同一招展示揮空、命中與格擋。指出拖尾何時開始、哪兩種結果有接觸火花和音效，以及哪個聲音受到格擋音量影響。展示後還原教材設定。</p>
+<h2 id="w16-2-8">官方參考資料</h2>
+<ul>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/editor-ui-reference-for-niagara-effects-in-unreal-engine?application_version=5.8">Epic Games｜Niagara Editor 介面</a></li>
+<li><a href="https://dev.epicgames.com/documentation/unreal-engine/sound-attenuation-in-unreal-engine?application_version=5.8">Epic Games｜Sound Attenuation</a></li>
+<li><a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UAudioComponent?application_version=5.8">Epic Games｜UAudioComponent</a></li>
+</ul>
+<h2 id="w16-2-9">上課前確認</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 能在 <code>stage1</code> 對戰，能分享畫面與電腦音效。</li>
+<li><input disabled="" type="checkbox"> 能在 Niagara Editor 選發射器、修改帶寬、重播預覽並還原。</li>
+<li><input disabled="" type="checkbox"> 能說明揮空時為什麼有拖尾，以及命中和格擋怎麼決定接觸聲光。</li>
+<li><input disabled="" type="checkbox"> 能說明下一回合場地曲何時重播，以及什麼時候才播勝敗曲。</li>
+<li><input disabled="" type="checkbox"> 已完成拖尾與格擋音量調整，能展示同一招的三種結果，並知道怎麼還原。</li>
+<li><input disabled="" type="checkbox"> 已準備課堂危機 BGM 要用的緊張音樂。</li>
+</ul>
+</article></main></div><script id="reading-navigation">
+(() => {
+  const article=document.querySelector('article.paper,main');
+  const nav=document.querySelector('.quick-nav,nav.toc');
+  if(!article||!nav)return;
+  if(nav.matches('nav.toc'))nav.classList.add('quick-nav','sidebar');
+  const bar=document.createElement('div');bar.className='reading-bar';
+  bar.innerHTML='<span class="reading-label">整體閱讀進度</span><progress max="100" value="0" aria-label="整體閱讀進度"></progress><span class="reading-percent">0%</span>';
+  document.body.prepend(bar);
+  const progress=bar.querySelector('progress'),percent=bar.querySelector('.reading-percent');
+  const list=document.createElement('ul');list.className='nav-tree';
+  const nodes=[],headingPath=[];let headingLevel=2;
+  function makeAnchor(key){
+    let hash=2166136261;
+    for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+    const base='reading-'+hash.toString(16);let id=base,suffix=1;
+    while(document.getElementById(id))id=base+'-'+(++suffix);
+    return id;
+  }
+  for(const el of article.querySelectorAll('h2,h3,h4,h5,p,summary')){
+    if(el.closest('figure,pre,blockquote'))continue;
+    if(el.closest('.practice-dialogue')&&!el.matches('.practice-dialogue > summary'))continue;
+    const tag=el.tagName.toLowerCase();let level;
+    if(/^h[2-5]$/.test(tag)){level=+tag[1];headingLevel=level;headingPath.length=level;headingPath[level]=el.textContent.trim();}
+    else if(tag==='summary')level=Math.min(headingLevel+2,6);
+    else if(el.firstChild===el.firstElementChild&&el.firstElementChild?.tagName==='STRONG'&&el.firstElementChild.textContent.startsWith('停一下')&&!el.closest('details')){
+      // 「停一下」題目與問題同段，不是獨立粗體段落，另外列進導覽。
+      level=Math.min(headingLevel+1,6);
+      if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+el.textContent.trim());
+      nodes.push({el,level,text:'✋ '+el.firstElementChild.textContent.trim().replace(/[：:]$/,''),parents:[]});
+      continue;
+    }
+    else{
+      // Standalone bold paragraphs serve as subheadings in these Markdown sources.
+      if(el.children.length!==1||el.firstElementChild.tagName!=='STRONG'||el.textContent.trim()!==el.firstElementChild.textContent.trim()||el.textContent.trim().length>85)continue;
+      if(el.closest('details'))continue;
+      level=Math.min(headingLevel+1,6);
+    }
+    const title=(el.querySelector('.practice-demo-title')?.textContent??el.textContent).trim();
+    // Chapter context distinguishes repeated subheadings without shifting later anchors.
+    if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+title);
+    const text=true&&tag==='h3'?title.replace(/^(?:課前預習\s+\d+|課前實作練習|追蹤路徑[一二三四五六七八九十]+|課堂示範\s+\d+|課堂實作)｜\s*/,''):title;
+    nodes.push({el,level,text,parents:[]});
+  }
+  const stack=[];
+  for(const node of nodes){
+    while(stack.length&&stack.at(-1).level>=node.level)stack.pop();
+    const parent=stack.at(-1);let container=list;
+    if(parent){
+      if(!parent.children){parent.children=document.createElement('ul');parent.children.id='reading-children-'+nodes.indexOf(parent);parent.li.append(parent.children);}
+      container=parent.children;node.parents=[...parent.parents,parent];
+    }
+    const li=document.createElement('li'),row=document.createElement('div'),link=document.createElement('a');
+    row.className='nav-row';link.href='#'+node.el.id;link.textContent=node.text;row.append(link);li.append(row);container.append(li);
+    Object.assign(node,{li,row,link});stack.push(node);
+  }
+  function expand(node,open){if(!node.children)return;node.children.hidden=!open;node.button.setAttribute('aria-expanded',String(open));node.button.textContent=open?'▾':'▸';}
+  for(const node of nodes){
+    if(node.children){
+      const button=document.createElement('button');button.type='button';button.className='nav-toggle';button.setAttribute('aria-label','展開或收合：'+node.text);button.setAttribute('aria-controls',node.children.id);node.button=button;node.row.prepend(button);
+      expand(node,node.level===2);button.addEventListener('click',()=>expand(node,node.children.hidden));
+    }else{const spacer=document.createElement('span');spacer.className='nav-spacer';spacer.setAttribute('aria-hidden','true');node.row.prepend(spacer);}
+  }
+  nav.replaceChildren();const title=document.createElement('p');title.className='quick-nav-title';title.textContent='本頁導覽';nav.append(title,list);
+  function reveal(target){
+    for(let p=target.parentElement;p&&p!==article;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+    if(target.tagName==='SUMMARY')target.parentElement.open=true;
+  }
+  for(const node of nodes)node.link.addEventListener('click',event=>{
+    event.preventDefault();reveal(node.el);node.parents.forEach(p=>expand(p,true));
+    history.pushState(null,'','#'+node.el.id);node.el.scrollIntoView({block:'start'});update();
+  });
+  let active=null,pending=false;
+  function update(){
+    pending=false;
+    const rect=article.getBoundingClientRect(),start=rect.top+scrollY,end=rect.bottom+scrollY-innerHeight;
+    const value=end<=start?100:Math.round(Math.max(0,Math.min(1,(scrollY-start)/(end-start)))*100);
+    progress.value=value;percent.textContent=value+'%';
+    let current=nodes[0];
+    for(const node of nodes){if(node.el.getClientRects().length&&node.el.getBoundingClientRect().top<=110)current=node;}
+    if(current&&current!==active){
+      if(active)active.link.removeAttribute('aria-current');active=current;current.link.setAttribute('aria-current','location');current.parents.forEach(p=>expand(p,true));
+      const sidebar=nav.closest('.sidebar'),r=current.link.getBoundingClientRect(),s=sidebar.getBoundingClientRect();
+      if(r.top<s.top||r.bottom>s.bottom)sidebar.scrollTop+=r.top-s.top-sidebar.clientHeight/3;
+    }
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+  function followHash(){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target&&article.contains(target)){reveal(target);requestAnimationFrame(()=>{target.scrollIntoView({block:'start'});update();});}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('hashchange',followHash);article.addEventListener('toggle',schedule,true);
+  new ResizeObserver(schedule).observe(article);update();if(location.hash)followHash();
+})();
+</script><!-- shared-prompt:start --><style>
+.sp-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line,#c9d3dd);border-radius:10px;background:var(--paper,#fff);color:inherit;font-size:17px;line-height:1.7}
+.sp-dialog::backdrop{background:rgba(15,30,45,.55)}
+.sp-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--paper,#fff);border-bottom:1px solid var(--line,#c9d3dd)}
+.sp-head h2{margin:0;font-size:22px;color:var(--navy,#17456c)}
+.sp-close{font:inherit;font-size:16px;padding:6px 14px;cursor:pointer;border:1px solid var(--line,#9db4ca);border-radius:6px;background:transparent}
+.sp-body{padding:8px 24px 24px}
+.sp-toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px;padding:0;list-style:none}
+.sp-toc a{font-size:16px}
+.sp-body h2{font-size:21px;margin:28px 0 8px;scroll-margin-top:72px;color:var(--navy,#17456c)}
+.sp-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;padding:12px 14px;border-radius:6px;background:#f4f7fa;border:1px solid #d8e1ea}
+.sp-body code{font-size:16px}
+.sp-toolbar{position:sticky;top:0;z-index:1;background:var(--paper,#fff);border-bottom:1px solid var(--line,#c9d3dd)}
+.sp-toolbar .sp-head{position:static;border-bottom:0}
+.sp-toolbar .sp-toc{margin:0;padding:0 24px 12px;gap:6px}
+.sp-toolbar .sp-toc a{display:inline-block;padding:3px 8px;border:1px solid var(--line,#9db4ca);border-radius:6px}
+.sp-toolbar + .sp-body code{overflow-wrap:anywhere}
+.sp-copy-bar{display:flex;justify-content:flex-end;margin:10px 0 4px}
+.sp-copy{font:inherit;font-size:16px;padding:.35rem .8rem;cursor:pointer}
+a.sp-open{cursor:pointer}
+@media print{.sp-dialog{display:none}}
+</style><dialog class="sp-dialog" id="shared-prompt-dialog" aria-labelledby="shared-prompt-title"><div class="sp-toolbar"><div class="sp-head"><h2 id="shared-prompt-title">共用 AI 提示詞(Skill版)</h2><button type="button" class="sp-close">關閉</button></div><nav aria-label="共用提示詞章節導覽"><ul class="sp-toc"><li><a href="#shared-prompt-1">共用開場 1：先讀專案與操作入口</a></li><li><a href="#shared-prompt-2">共用開場 2：確認工具，再逐輪合作</a></li><li><a href="#shared-prompt-3">共用提示詞</a></li><li><a href="#shared-prompt-4">做自己的 Skill</a></li></ul></nav></div><div class="sp-body"><p>學生和 AI 合作實作一項功能前，依序貼上下面三段：兩段共用開場確認專案與 unreal-mcp，一段共用提示詞交代合作流程與 plan.md、spec.md 格式。之後每項功能只交設計需求，AI 依共用提示詞確認細節後整理 plan.md，再整理 spec.md；兩份都確認並提交後才施工。</p>
+<p>每段貼完，確認 AI 只回該段指定的回覆。</p>
+<h2 id="shared-prompt-1" tabindex="-1">共用開場 1：先讀專案與操作入口</h2>
+<pre><code class="language-markdown"># 專案與工作範圍
+以目前資料夾的 TndaFighter.uproject 為根目錄；主要模組是 TndaFighter。
+這是 Unreal Engine C++ 格鬥遊戲；引擎版本讀 EngineAssociation。
+# 先讀文件，再對照程式
+先讀 Source/AGENTS.md 與 Source/TndaFighter/Fighting/AGENTS.md。
+接著讀 Source/TndaFighter/ 下 Fighting/README.md、DataTable/README.md，
+再依功能讀 Fighting/Docs 與相關原始碼。
+文件缺失或與程式不一致時，先查原始碼與設定；資產查詢等下一頁確認 unreal-mcp 後進行。
+# 操作與資料入口
+關卡：/Game/Fighting/stage1。U 是 X，I 是 Y；6 朝向對手、4 遠離對手。
+CSV：_DataTable/CommandTable.csv、_DataTable/DamageTable.csv。
+對應 /Game/DataTable/DT_Command、/Game/DataTable/DT_Damage；改 CSV 後 Reimport。
+動畫：/Game/Fighting/Anims/AM_Attack_01～03；右 Ctrl＋F12 切換 Combat Debug。
+# 本輪回覆格式
+成功只回一行：「專案導讀完成，可以提供需求。引擎版本：&lt;EngineAssociation 的值&gt;」
+受阻只回兩行：「阻礙：…」「下一步：…」。先完成查證，不改檔，不附摘要或重述規則。
+</code></pre>
+<h2 id="shared-prompt-2" tabindex="-1">共用開場 2：確認工具，再逐輪合作</h2>
+<pre><code class="language-markdown"># 開工前確認 unreal-mcp
+使用 unreal-mcp：http://127.0.0.1:8000/mcp。
+1. 完成 MCP 連線、取得工具並執行 Editor 唯讀查詢；只有 HTTP 回應不算通過。
+2. 透過 unreal-mcp 取得 Editor 開啟的 .uproject 完整路徑，
+   與工作資料夾的 TndaFighter.uproject 比對；只核對檔名不夠。
+3. 連線失敗、專案不符或無法確認時停止實作，排除後重新驗證。
+# 資產操作規則
+.uasset 的查詢、建立、修改、Reimport 與儲存，一律透過 unreal-mcp。
+修改前查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具；
+CSV 改完後，DataTable 的 Reimport 與儲存仍透過 unreal-mcp。
+缺少所需能力時先回報並討論，不改用其他方式操作資產。
+本輪不修改功能；連線與專案確認後，接著貼共用提示詞。
+# 本輪回覆格式：固定三行
+unreal-mcp：可用／不可用／未確認
+Editor 專案：完整 .uproject 路徑；與工作資料夾一致／不一致／無法確認
+開工條件：已就緒／受阻；受阻時附原因與下一步
+受阻原因與下一步寫在第三行；不附前言、結語、清單或過程。未查證就寫「未確認」。
+</code></pre>
+<h2 id="shared-prompt-3" tabindex="-1">共用提示詞</h2>
+<pre><code class="language-markdown"># 共用提示詞
+以下規則適用於後續每個功能。
+# 合作流程
+每個功能依序過四關，每關經我確認才進下一關：
+1. plan：我提出設計需求，你查證後問遊戲面的未決細節，整理 plan.md。
+2. spec：依 plan.md 問實作面的未決細節，整理 spec.md。
+3. 提交：依「存檔與提交」存檔並 commit。
+4. 施工：先確認基準，再逐張工單實作與驗證。
+# 分工
+你負責查證、提問、整理 plan 與 spec，並修改程式與資產；資產依共用開場 2 走 unreal-mcp，受阻就停下排除。
+我負責決定、確認，以及建置、PIE、重啟 Editor 與遊戲操作。
+需要我操作時，給我能照做的步驟，等我回報；沒回報的項目一律記為「未確認」。
+全程保留既有改動；沒有 Git 時，以備份代替 commit。
+換新對話時我重貼共用開場與這段規則；你先讀已提交的 plan.md、spec.md，再接續目前工單。
+# 提問方式
+先讀相關文件與程式，用 unreal-mcp 查相關資產；能自行查證的事實先查。
+只問未決問題，每題附建議；一輪只問現在能回答的題目，我回答後再問衍生問題。
+plan 關問玩家看得到的行為、規則、數值、範圍與驗收；
+資料與介面、接入位置、時間計算與工單拆分留到 spec 關。
+# plan.md 格式
+依序只用四個一級標題：「# 需求：功能名稱」「# 規格」「# 驗收目標」「# 現在開始」。
+- 需求：一句「我想…」寫玩家看到的效果；需要時再一句指出要改的檔案或資料表。
+- 規格：條列行為、規則、數值與邊界，一條一件事；寫出範圍外項目，不寫類別或函式名。
+- 驗收目標：條列能在 PIE、Combat Debug 或 Output Log 判斷的結果，
+  涵蓋正常操作、中斷、錯誤資料與受影響的舊功能。
+- 現在開始：交代下一關要查什麼、提出什麼方案讓我確認，確認後整理 spec.md，等我確認才實作。
+  新對話只貼這份 plan.md 也能接續。
+# spec.md 格式
+標題為「# SPEC｜功能名稱」，第二行寫「依據：plan.md」，以下六節依序展開。
+## 1. 目標與範圍
+寫目前問題、完成後的遊戲行為、本次包含與不包含的工作。
+## 2. 現況與已確認規則
+列程式與資產查證依據；規則用「條件 → 行為」表格。
+數值寫單位、方向基準與起算點，區分既有值與本次決定；未決事項不能當成已確認。
+## 3. 實作設計
+每套功能各開小節，完整展開以下五步：
+1. 資料與介面：型別、初始值、單位、擁有者、公開／私有方法與輸入輸出。
+   涉及表格時列 CSV、Row、執行期副本、Reader、驗證與舊資料相容方式。
+2. Init：觸發條件、資料準備、清除舊狀態、無效輸入與重複啟動的處理。
+3. Tick：更新時機、時間來源、狀態推進與停止條件；公式附符號、單位與小算例。
+4. End：正常結束、中斷、停用與生命週期清理；哪些歸零、哪些保留、如何重啟。
+5. 接入與手動確認：呼叫者、插入位置、先後順序、保留的既有行為與建置／資產更新順序。
+每一步列檔案／資產、修改位置、內容、原因，以及學生應檢查的重點。
+新名稱標示「預計新增」；不適用寫原因，事件驅動寫實際入口；必要時附偽碼。
+## 4. 手動驗證清單
+每項依序寫：編號、確認目標、準備條件、操作步驟、預期畫面或 Log、結束後如何還原。
+步驟寫清楚開哪個檔案或畫面、改動要看哪裡、遊戲內按什麼、觀察什麼。
+涵蓋建置與啟動、異動內容檢查、正常功能、中斷與受影響的舊功能；先提供最小可操作案例。
+## 5. 分階段工單
+表格欄位：編號、範圍、相依工單、修改檔案／資產、可展示成果、手動驗證項目編號。
+## 6. 未決事項
+列問題與建議；存檔版必須寫「無」，還有未決事項就不存檔。
+# 存檔與提交
+plan.md 與 spec.md 存在 Specs/&lt;功能代號&gt;/；功能代號用英文短名，整理 plan 時一併提出讓我確認。
+commit 只納入這兩個檔案，訊息如「docs: &lt;功能代號&gt; plan 與 spec」；回報 commit hash 後才開始施工。
+需求或規格要變更時，先改 plan.md 或 spec.md 給我確認並提交，再改程式。
+# 施工前先確認基準
+確認引擎、編譯工具與 TndaFighterEditor Win64 Development 建置方式。
+先讀啟動腳本，給我建置與進入 stage1 的步驟，等我回報基準結果。
+基準失敗先說明原因與下一步，不把既有問題當成本次修改造成。
+# 每張工單施工
+讀 spec.md 與目前工單，簡述本批範圍，等我確認後只實作這張工單。
+unreal-mcp 重連後先核對 .uproject 完整路徑。完成後閱讀 diff，交付兩段：
+1. 異動導覽：檔案／資產、修改位置、改前與改後的差異、原因；指出我應檢查的內容。
+2. 手動驗證：依 spec.md 列出本批項目，包含準備、逐步操作、預期畫面或 Log、還原步驟。
+# 收到我的結果後
+逐項記錄通過／失敗／未確認。
+失敗時先問實際現象與錯誤，查原因並提出修正；修正後再給我重測步驟。
+我還原 Debug，你還原測試資產；我確認後才 commit 本張工單，再做下一張。
+# 本輪回覆格式
+成功只回一句：「共用提示詞已就緒，請提供功能需求。」
+受阻只回兩行：「阻礙：…」「下一步：…」。不加摘要、解釋或提問；等待功能需求，不動工。
+</code></pre>
+<h2 id="shared-prompt-4" tabindex="-1">做自己的 Skill</h2>
+<p>如果你常用 AI 實作 TndaFighter 功能，可以把三段提示詞中每次都會用到的規則，整理成一個專案 Skill。</p>
+<ul>
+<li><strong>Codex</strong>｜將下方範例存到 <code>.agents/skills/tndafighter-workflow/SKILL.md</code>，再加上 <code>agents/openai.yaml</code>。用 <code>$tndafighter-workflow</code> 叫用。</li>
+<li><strong>Claude Code</strong>｜將同一份範例存到 <code>.claude/skills/tndafighter-workflow/SKILL.md</code>，用 <code>/tndafighter-workflow</code> 叫用。</li>
+</ul>
+<h3>SKILL.md 範例</h3>
+<p><code>name</code> 是 Skill 名稱，<code>description</code> 說明它適合哪些任務，<code>disable-model-invocation</code> 讓 Claude Code 只在使用者主動叫用時啟動。</p>
+<pre><code class="language-markdown">---
+name: tndafighter-workflow
+description: 協助規劃與實作 TndaFighter 功能，從釐清需求、撰寫 plan.md 與 spec.md 到建置和 PIE 驗證。
+disable-model-invocation: true
+---
+
+# TndaFighter 功能開發
+
+依序完成專案導讀、Editor 查證、功能規劃與實作。若接續既有功能，先讀已提交的 `plan.md`、`spec.md` 和目前工單，確認專案與 Editor 後從該工單接續。
+
+## 1. 專案與操作入口
+
+- 以工作資料夾的 `TndaFighter.uproject` 所在目錄為根目錄。主要模組是 `TndaFighter`，引擎版本以 `.uproject` 的 `EngineAssociation` 為準。
+- 先讀 `Source/AGENTS.md`、`Source/TndaFighter/Fighting/AGENTS.md`，再讀同一模組下的 `Fighting/README.md`、`DataTable/README.md`、相關 `Fighting/Docs` 與原始碼。文件缺漏或與實作有出入時，以程式及設定查證。
+- 示範關卡是 `/Game/Fighting/stage1`。U 是 X，I 是 Y，方向 6 朝向對手，4 遠離對手。右 Ctrl＋F12 切換 Combat Debug。招式動畫參考 `/Game/Fighting/Anims/AM_Attack_01～03`。
+- `_DataTable/CommandTable.csv` 對應 `/Game/DataTable/DT_Command`，`_DataTable/DamageTable.csv` 對應 `/Game/DataTable/DT_Damage`。改 CSV 後 Reimport，再確認 DataTable 的資料。
+
+## 2. 查證 Editor 與操作資產
+
+1. 連線到 `http://127.0.0.1:8000/mcp`，取得 unreal-mcp 工具清單並實際執行 Editor 唯讀查詢。比對 Editor 開啟的 `.uproject` 完整路徑與目前工作資料夾的 `TndaFighter.uproject`。
+2. 連線失敗、專案路徑不符或工具能力不足時，回報阻礙和下一步。排除後重新驗證，重連後也重新比對完整路徑。
+3. `.uasset` 的查詢、建立、修改、Reimport、儲存與回讀都由 unreal-mcp 執行。先查現況，修改後回讀確認。C++、CSV 與設定文字檔使用檔案工具，改完 CSV 再透過 unreal-mcp Reimport 並儲存 DataTable。
+
+## 3. 與使用者逐輪合作
+
+每個功能依序經過 plan、spec、提交與施工。每一關由使用者確認後再進下一關。先查能從專案和 Editor 確認的事實，再提這一輪需要使用者決定的問題，每題附建議。遊戲行為、數值、邊界與驗收在 plan 階段決定，資料、介面、接入點、時間計算與工單在 spec 階段決定。
+
+### plan.md
+
+依序使用四個一級標題：
+
+1. `# 需求：功能名稱`。用一句「我想…」描述玩家看得到的效果，必要時再指出檔案或資料表。
+2. `# 規格`。逐條寫行為、規則、數值與範圍，讓使用者從遊戲角度確認。
+3. `# 驗收目標`。寫能從 PIE、Combat Debug 或 Output Log 判斷的結果，涵蓋正常操作、中斷、錯誤資料和受影響的舊功能。
+4. `# 現在開始`。交代下一關要查什麼、哪些方案需要確認。等使用者確認 plan，再整理 spec。
+
+### spec.md
+
+第一行寫 `# SPEC｜功能名稱`，第二行寫 `依據：plan.md`，再依下列順序撰寫六節：
+
+1. **目標與範圍**。寫目前問題、預期行為和本次工作邊界。
+2. **現況與已確認規則**。列出程式與資產的查證依據，以「條件 → 行為」表格表達規則。數值附上單位、方向基準與起算點，分清既有值、本次決定及未決事項。
+3. **實作設計**。各功能交代資料與介面、Init、Tick、End、接入與手動確認。資料列出型別、初始值、擁有者和輸入輸出，涉及表格時附 CSV、Row、執行期副本、Reader 與相容方式。Init 說明觸發、準備及重複啟動處理。Tick 說明推進、時間來源和停止條件，公式附單位與小算例。End 說明正常結束、中斷、清理與重啟。接入列出檔案、呼叫者和修改順序，標明預計新增的名稱。事件驅動流程寫出實際入口。
+4. **手動驗證清單**。每項列編號、確認目標、準備條件、操作、預期畫面或 Log、驗證後的還原方式。涵蓋建置、正常、中斷、錯誤與受影響的舊功能。
+5. **分階段工單**。以表格列出編號、範圍、相依工單、檔案或資產、可展示成果及驗收項目編號。
+6. **未決事項**。列出仍需決定的問題與建議。所有問題確認後把這節寫成「無」，再存檔。
+
+### 提交與實作
+
+1. 用英文短名作為功能代號，將 `plan.md` 與 `spec.md` 存入 `Specs/&lt;功能代號&gt;/`。規格提交只納入這兩份文件，回報 commit hash 後開始施工。需求有變時，先更新文件、確認並提交，再修改程式。沒有 Git 時，先備份文件。
+2. 施工前確認引擎、編譯工具及 `TndaFighterEditor Win64 Development` 建置入口。讀取啟動腳本，把基準建置及進入 `stage1` 的步驟交給使用者。基準失敗時先定位並回報原因。
+3. 每次只實作已確認的工單。保留使用者原有改動。完成後檢查 diff，交付異動檔案或資產、修改位置、原因與逐步驗收方式。
+4. AI 負責查證、整理 plan 與 spec、修改程式和資產。使用者負責決策、確認、建置、重啟 Editor、PIE 與遊戲操作。依實際回報逐項標記通過、失敗或未確認。若有失敗，先取得現象與錯誤，再修正並提供重測步驟。
+5. 驗收後由使用者還原 Debug 設定，AI 還原本工單的測試資產。等使用者確認才提交目前工單，接著處理下一張。
+</code></pre>
+<h3>Codex 的 agents/openai.yaml 範例</h3>
+<p>這個檔案放在 <code>.agents/skills/tndafighter-workflow/agents/openai.yaml</code>。設為 <code>false</code> 後，仍可用 <code>$tndafighter-workflow</code> 主動叫用。</p>
+<pre><code class="language-yaml">policy:
+  allow_implicit_invocation: false
+</code></pre>
+<h3>使用示範</h3>
+<p>在 Codex 開一個新對話，輸入：</p>
+<pre><code class="language-text">$tndafighter-workflow 我想讓第一回合結束後停在結算畫面，等玩家按 Enter 才開下一回合。
+</code></pre>
+<p>在 Claude Code，將開頭換成 <code>/tndafighter-workflow</code>，後面接同一句需求。</p>
+<p>AI 會先讀專案文件、核對 Editor 開啟的專案，再釐清遊戲規則。例如「平手後也要等 Enter 嗎？我建議一併等待，讓玩家看完結算。」等你確認規則後，再整理 <code>plan.md</code>。</p>
+</div></dialog><script>
+(()=>{
+ const dialog=document.getElementById('shared-prompt-dialog');if(!dialog)return;
+ let opener=null;
+ document.querySelectorAll('a[href="#shared-prompt"]').forEach(a=>{a.classList.add('sp-open');a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',e=>{e.preventDefault();opener=a;dialog.showModal();dialog.querySelector('.sp-body').scrollTop=0;dialog.scrollTop=0})});
+ dialog.querySelector('.sp-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>{if(opener)opener.focus()});
+ dialog.querySelectorAll('.sp-toc a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  const heading=dialog.querySelector(a.getAttribute('href')),toolbar=dialog.querySelector('.sp-toolbar');
+  if(toolbar)heading.style.scrollMarginTop=(toolbar.offsetHeight+8)+'px';
+  heading.scrollIntoView({block:'start',behavior:'instant'});
+  if(toolbar)heading.focus({preventScroll:true});
+ }));
+ dialog.querySelectorAll('.sp-body pre > code').forEach(code=>{
+  const bar=document.createElement('div');bar.className='sp-copy-bar';
+  const button=document.createElement('button');button.type='button';button.className='sp-copy';button.textContent='複製這段';bar.append(button);code.parentElement.before(bar);
+  button.addEventListener('click',async()=>{
+   const text=code.textContent;let copied=false;
+   try{await navigator.clipboard.writeText(text);copied=true}catch{}
+   if(!copied){const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px';dialog.append(area);area.select();try{copied=document.execCommand('copy')}catch{}area.remove();button.focus()}
+   button.textContent=copied?'已複製':'複製失敗，請選取文字複製';
+  });
+ });
+})();
+</script><!-- shared-prompt:end --></body></html>

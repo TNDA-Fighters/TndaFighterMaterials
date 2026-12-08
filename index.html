@@ -436,7 +436,7 @@ XX6X    → AM_Attack_03
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Round State Machine</code>、<code>READY／FIGHT Gating</code>、<code>KO 判定</code>、<code>Round Result</code>、<code>Round Reset</code></p>
-<h2 class="week-heading" id="week-14" tabindex="-1"><span class="week-heading__title"><code>week-14</code>｜倒數計時與特殊結算</span><span class="week-resources"><a href="Previews/TNDA-week-14.html" aria-label="week-14 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-14 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-14" tabindex="-1"><span class="week-heading__title"><code>week-14</code>｜倒數計時與特殊結算</span><span class="week-resources"><a href="Previews/TNDA-week-14.html" aria-label="week-14 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <a href="Slides/TNDA-week-14.html" aria-label="week-14 講義" target="_blank" rel="noopener noreferrer">講義</a> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-14 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <a href="TA/TNDA-week-14.html" aria-label="week-14 助教教案" target="_blank" rel="noopener noreferrer">助教教案</a></span></h2>
 <h3>專案展示內容</h3>
 <p>加入 Round Timer、Time Over 與 Draw。傷害與時間到期先進入 Pending Resolution，再由單一入口依固定優先順序結算，避免 KO 與 Time Over 在同一幀產生兩次結果。</p>
 <p>結算優先順序如下：</p>
@@ -463,7 +463,7 @@ tnda.Debug.RoundScenario cpu_timeover_win
 </ul>
 <h3>核心導入技術</h3>
 <p><code>Round Timer</code>、<code>Time Over</code>、<code>Pending Resolution</code>、<code>Double KO／Draw</code>、<code>結算優先規則</code></p>
-<h2 class="week-heading" id="week-15" tabindex="-1"><span class="week-heading__title"><code>week-15</code>｜戰鬥 HUD 與結算 UI</span><span class="week-resources"><span class="week-resources__pending">課前預習（尚未提供）</span> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-15 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
+<h2 class="week-heading" id="week-15" tabindex="-1"><span class="week-heading__title"><code>week-15</code>｜戰鬥 HUD 與結算 UI</span><span class="week-resources"><a href="Previews/TNDA-week-15.html" aria-label="week-15 課前預習" target="_blank" rel="noopener noreferrer">課前預習</a> <span class="week-resources__pending">講義（尚未提供）</span> <span class="week-resources__pending">課程錄影（尚未提供）</span> <a class="week-resource--project" href="https://github.com/TNDA-Fighters/TndaFighterProject/tree/week-17" aria-label="week-15 示範專案" target="_blank" rel="noopener noreferrer">示範專案</a> <span class="week-resources__pending">助教教案（尚未提供）</span></span></h2>
 <h3>專案展示內容</h3>
 <p>建立事件驅動的 Battle HUD，顯示 1P／CPU 生命值、倒數時間、READY／FIGHT 與連段資訊。回合結束後顯示勝負或 Draw，並停用 <code>week-13</code>～<code>week-14</code> 的自動再戰。</p>
 <ul>

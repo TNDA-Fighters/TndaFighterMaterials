@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實作題: 製作自己的遊戲 | 匯集之前的實作</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f3f5f7; color: #202b36;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-size: 17px; line-height: 1.8;
+    }
+    main {
+      max-width: 960px; margin: 40px auto; padding: 40px 48px;
+      background: #fff; border: 1px solid #e1e6eb; border-radius: 12px;
+    }
+    h1, h2, h3 { line-height: 1.4; color: #172d46; }
+    h1 { margin-top: 0; font-size: 2rem; }
+    h2 { margin-top: 2rem; padding-bottom: .35rem; border-bottom: 1px solid #e1e6eb; font-size: 1.4rem; }
+    h3 { margin-top: 1.5rem; font-size: 1.15rem; }
+    p { margin: .8rem 0; }
+    ul, ol { padding-left: 1.7rem; }
+    li { margin: .6rem 0; }
+    table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+    th, td { padding: .65rem .9rem; border: 1px solid #dbe2e8; text-align: left; }
+    th { background: #edf3f8; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    code { font-family: Consolas, "Cascadia Code", monospace; font-size: .9em; overflow-wrap: anywhere; }
+    :not(pre) > code { padding: .15em .35em; background: #eef2f6; border-radius: 4px; }
+    pre {
+      padding: 20px; background: #f6f8fa; border: 1px solid #dbe2e8;
+      border-radius: 8px; overflow-x: auto; line-height: 1.6;
+    }
+    pre code { overflow-wrap: normal; }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; }
+      h1 { font-size: 1.65rem; }
+      th, td { padding: .5rem; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      main { max-width: none; margin: 0; padding: 0; border: 0; }
+      h1, h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre code { overflow-wrap: anywhere; }
+    }
+
+    body { overflow-wrap: anywhere; }
+    code { font-size: 16px; }
+    h4, h5 { font-size: 17px; line-height: 1.5; color: #172d46; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { overflow-wrap: anywhere; }
+    th, td { vertical-align: top; overflow-wrap: anywhere; }
+    /* 表格內的識別字（如 CounterHit）不拆字，欄寬依它撐開。 */
+    td code, th code { white-space: nowrap; overflow-wrap: normal; }
+    .prompt-example { margin: 20px 0; padding: 14px 18px; border: 1px solid #cbdced; border-radius: 8px; background: #f8fbff; }
+    .prompt-example summary { cursor: pointer; color: #17456c; font-weight: 700; font-size: 17px; }
+    .prompt-example summary:focus-visible { outline: 3px solid #326daa; outline-offset: 4px; }
+    nav { padding: 12px 16px; background: #edf3f8; border-radius: 8px; }
+    nav ul { margin: 0; }
+    .page-nav {
+      position: fixed; top: 24px; bottom: 24px; left: 20px; width: 280px;
+      overflow-y: auto; overscroll-behavior: contain; background: #fff;
+      border: 1px solid #dbe2e8; padding: 18px 12px; border-radius: 12px;
+    }
+    .page-nav strong { display: block; padding: 0 10px 10px; color: #172d46; }
+    .page-nav a {
+      display: block; padding: 7px 10px; margin: 2px 0; border-radius: 6px;
+      color: #294761; text-decoration: none; font-size: 16px; line-height: 1.5;
+    }
+    .page-nav a.sub { padding-left: 24px; }
+    .page-nav a.step { padding-left: 36px; border-left: 2px solid #dbe2e8; margin-left: 10px; }
+    .page-nav a:hover { background: #edf3f8; }
+    .page-nav a[aria-current="location"] { background: #dceafa; color: #123d6a; font-weight: 700; }
+    .page-nav a:focus-visible { outline: 3px solid #326daa; outline-offset: 1px; }
+    main { margin: 24px 24px 40px 324px; max-width: 1060px; }
+    main h1, main h2, main h3, main h4 { scroll-margin-top: 24px; }
+    @media (max-width: 1000px) {
+      .page-nav { position: static; width: auto; max-height: 260px; margin: 16px; }
+      main { margin: 16px; padding: 28px; }
+    }
+    @media print {
+      .page-nav { display: none; }
+      main { margin: 0; padding: 0; max-width: none; }
+    }
+</style>
+</head>
+<body><nav class="page-nav" aria-label="章節導覽"><strong>Week 17 · 章節導覽</strong><a class="section" href="#_1" data-section="_1">回到頁首</a>
+<a class="section" href="#features" data-section="features">features</a>
+<a class="section" href="#_2" data-section="_2">主選單</a>
+<a class="section" href="#_3" data-section="_3">〈挑戰關卡〉</a>
+<a class="section" href="#_4" data-section="_4">關卡與玩法切換</a>
+<a class="section" href="#_5" data-section="_5">展示驗收</a>
+<a class="section" href="#_6" data-section="_6">實作來源</a>
+<a class="section" href="#_7" data-section="_7">配分</a></nav><main>
+<h1 id="_1">實作題: 製作自己的遊戲 | 匯集之前的實作</h1>
+<p>從 <code>week-17</code> 教材專案開始，整合以下功能與玩法。</p>
+<h2 id="features">features</h2>
+<ul>
+<li>讓收招時可設定是否瞬間轉向對手 (建議要做，嚴重影響可玩性)</li>
+<li>讓出招時一定要面對對手 (建議要做，嚴重影響可玩性)</li>
+<li>殘血危機BGM</li>
+<li>HealthBar 受擊震動與低血量警示（&gt;15% 震動、≤15% 改 UI 材質）</li>
+<li>連段傷害遞減與破招獎勵</li>
+<li>命中推拉與鏡頭震動</li>
+<li>...(可自行發揮是否新增其他feature)</li>
+</ul>
+<h2 id="_2">主選單</h2>
+<p>將原有的〈開始對戰〉與〈離開遊戲〉改為以下四個選項，依序排列：</p>
+<ul>
+<li>〈單人對戰〉：由一位玩家與 CPU 對戰。</li>
+<li>〈雙人對戰〉：兩人共用同一把鍵盤，由 2P 操作原本的 CPU 角色，進行本地雙人對戰。</li>
+<li>〈挑戰關卡〉：開啟挑戰清單，選擇要遊玩的挑戰。</li>
+<li>〈離開遊戲〉：結束遊戲。</li>
+</ul>
+<h2 id="_3">〈挑戰關卡〉</h2>
+<ul>
+<li>倒數速度加倍、半血開局的挑戰關卡（回合時限減半、戰鬥速度照常、1P 初始 HP 為 CPU 的一半）</li>
+<li>把鐵壁逼出場（CPU 不因拳腳扣血，只能引誘出界）</li>
+<li>限時血量戰（0 HP 立刻回滿續戰、到期比 HP、出界判平手、先取兩勝）</li>
+<li>*確反大師（平時攻擊無效，僅在成功防禦住對手的重攻擊、或精準彈反後的破防瞬間才能造成傷害）</li>
+<li>*破招審判（一般狀態下攻擊無法扣血，唯有在對手出招前搖瞬間打出「破招 / Counter Hit」才能造成傷害）</li>
+<li>*一擊必殺對決（雙方血量鎖定 1 HP 且無防禦值，但必殺技與飛行道具禁用，純粹比拼立回與拳腳搶招）</li>
+<li>*連段檢定關（單發攻擊會立即被對手回血抵銷，唯有打出超過指定段數或指定傷害門檻的連段才能實際扣減血量）</li>
+<li>*雙倍速狂熱（出招動作速度都提升 1.5 倍了，考驗極限反應與肌肉記憶，先將對手擊倒兩次者勝）</li>
+<li>*中毒消耗戰（開局雙方皆處於持續扣血的狀態，唯有主動命中對手才能暫時止血並將毒性轉嫁給對方，逼迫雙方積極進攻）</li>
+<li>*以上是想到的推薦主題，同學也可以自行發揮。</li>
+</ul>
+<h2 id="_4">關卡與玩法切換</h2>
+<p>所有已完成的模式與關卡都要整合在同一個遊戲中。從主選單進入單人對戰、雙人對戰或挑戰關卡後，玩家都能在遊戲內返回主選單，再選擇其他關卡與玩法。</p>
+<p>從同一次 <code>Standalone Game</code> 啟動開始，整個過程不得關閉或重新啟動遊戲，或透過 Editor 手動切換地圖與設定。所有選擇與切換都必須由遊戲內的介面完成，讓這套流程能延續到之後的 Package 版本。</p>
+<p>切換後，須正確套用所選關卡與玩法的設定；上一場的特殊規則不得殘留到下一場。</p>
+<h2 id="_5">展示驗收</h2>
+<p>課堂展示時，以 <code>Standalone Game</code> 方式啟動遊戲，依下列順序展示各玩法流程與關卡切換。全程只啟動一次遊戲，確認所選玩法規則生效，切換後沒有上一場規則殘留。</p>
+<div class="demo-flow" style="margin:24px auto;max-width:340px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 1000" role="img" aria-label="展示順序：主選單，接著單人對戰，接著主選單，接著雙人對戰，接著主選單，接著挑戰關卡 1，接著主選單，接著挑戰關卡 2，接著主選單，接著挑戰關卡 3，接著主選單，接著挑戰關卡 4，接著主選單，接著挑戰關卡 5" style="display:block;width:100%;height:auto;font-family:Microsoft JhengHei,sans-serif"><rect x="30" y="8" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="36" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 52 V 72" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 67 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="80" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="108" text-anchor="middle" font-size="18" fill="#172d46">單人對戰</text><path d="M 170 124 V 144" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 139 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="152" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="180" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 196 V 216" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 211 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="224" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="252" text-anchor="middle" font-size="18" fill="#172d46">雙人對戰</text><path d="M 170 268 V 288" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 283 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="296" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="324" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 340 V 360" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 355 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="368" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="396" text-anchor="middle" font-size="18" fill="#172d46">挑戰關卡 1</text><path d="M 170 412 V 432" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 427 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="440" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="468" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 484 V 504" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 499 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="512" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="540" text-anchor="middle" font-size="18" fill="#172d46">挑戰關卡 2</text><path d="M 170 556 V 576" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 571 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="584" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="612" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 628 V 648" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 643 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="656" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="684" text-anchor="middle" font-size="18" fill="#172d46">挑戰關卡 3</text><path d="M 170 700 V 720" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 715 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="728" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="756" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 772 V 792" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 787 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="800" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="828" text-anchor="middle" font-size="18" fill="#172d46">挑戰關卡 4</text><path d="M 170 844 V 864" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 859 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="872" width="280" height="44" rx="20" fill="#edf3f8" stroke="#60758b"/><text x="170" y="900" text-anchor="middle" font-size="18" fill="#172d46">主選單</text><path d="M 170 916 V 936" stroke="#60758b" stroke-width="2" fill="none"/><path d="m 165 931 5 6 5 -6" stroke="#60758b" stroke-width="2" fill="none"/><rect x="30" y="944" width="280" height="44" rx="6" fill="#dceafa" stroke="#60758b"/><text x="170" y="972" text-anchor="middle" font-size="18" fill="#172d46">挑戰關卡 5</text></svg></div>
+
+<h2 id="_6">實作來源</h2>
+<table>
+<thead>
+<tr>
+<th>功能或挑戰</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收招時可設定是否瞬間轉向對手</td>
+<td>week-15 <span data-source-kind="before" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#e7f1ff;color:#164b8c;border:1px solid #a8c9f0;">課前實作</span></td>
+</tr>
+<tr>
+<td>出招時一定要面對對手</td>
+<td>week-16 <span data-source-kind="before" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#e7f1ff;color:#164b8c;border:1px solid #a8c9f0;">課前實作</span></td>
+</tr>
+<tr>
+<td>殘血危機 BGM</td>
+<td>week-16 <span data-source-kind="class" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#fff0df;color:#8b4109;border:1px solid #ebbd8a;">課堂實作</span></td>
+</tr>
+<tr>
+<td>HealthBar 受擊震動與低血量警示</td>
+<td>week-15 <span data-source-kind="class" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#fff0df;color:#8b4109;border:1px solid #ebbd8a;">課堂實作</span></td>
+</tr>
+<tr>
+<td>連段傷害遞減與破招獎勵</td>
+<td><strong>Week 12 實作題</strong></td>
+</tr>
+<tr>
+<td>命中推拉與鏡頭震動</td>
+<td><strong>Week 08 實作題</strong></td>
+</tr>
+<tr>
+<td>〈雙人對戰〉</td>
+<td><strong>Week 05 實作題</strong>：本地雙人鍵盤對打</td>
+</tr>
+<tr>
+<td>挑戰關卡 | 倒數速度加倍、半血開局的挑戰關卡</td>
+<td>week-14 <span data-source-kind="before" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#e7f1ff;color:#164b8c;border:1px solid #a8c9f0;">課前實作</span></td>
+</tr>
+<tr>
+<td>挑戰關卡 | 把鐵壁逼出場</td>
+<td>week-14 <span data-source-kind="class" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#fff0df;color:#8b4109;border:1px solid #ebbd8a;">課堂實作</span></td>
+</tr>
+<tr>
+<td>挑戰關卡 | 限時血量戰</td>
+<td>week-17 <span data-source-kind="before" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#e7f1ff;color:#164b8c;border:1px solid #a8c9f0;">課前實作</span></td>
+</tr>
+<tr>
+<td>關卡與玩法切換</td>
+<td>week-17 <span data-source-kind="class" style="display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:5px;font-weight:700;background:#fff0df;color:#8b4109;border:1px solid #ebbd8a;">課堂實作</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">配分</h2>
+<table>
+<thead>
+<tr>
+<th>評分項目</th>
+<th style="text-align: right;">配分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收招時可設定是否瞬間轉向對手</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>出招時一定要面對對手</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>殘血危機 BGM</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>HealthBar 受擊震動與低血量警示</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>連段傷害遞減與破招獎勵</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>命中推拉與鏡頭震動</td>
+<td style="text-align: right;">5 分</td>
+</tr>
+<tr>
+<td>從主選單進入〈雙人對戰〉，完成本地雙人鍵盤對打</td>
+<td style="text-align: right;">10 分</td>
+</tr>
+<tr>
+<td>從主選單進入〈挑戰關卡〉：倒數速度加倍、半血開局</td>
+<td style="text-align: right;">10 分</td>
+</tr>
+<tr>
+<td>從主選單進入〈挑戰關卡〉：把鐵壁逼出場</td>
+<td style="text-align: right;">10 分</td>
+</tr>
+<tr>
+<td>從主選單進入〈挑戰關卡〉：限時血量戰</td>
+<td style="text-align: right;">10 分</td>
+</tr>
+<tr>
+<td>從同一次 <code>Standalone Game</code> 啟動開始，透過遊戲內介面完成完整的玩法與關卡切換</td>
+<td style="text-align: right;">10 分</td>
+</tr>
+<tr>
+<td><strong>基本項目合計</strong></td>
+<td style="text-align: right;"><strong>80 分</strong></td>
+</tr>
+<tr>
+<td>額外挑戰關卡，同樣須能從主選單進入遊玩</td>
+<td style="text-align: right;"><strong>每個加 10 分</strong></td>
+</tr>
+</tbody>
+</table>
+<p>基本項目全數完成為 80 分，每完成一個額外挑戰關卡再加 10 分，不設總分上限。</p>
+</main>
+<script>
+(() => {
+  const nav = document.querySelector('.page-nav');
+  const links = [...nav.querySelectorAll('a[data-section]')];
+  const sections = links.map(link => document.getElementById(link.dataset.section));
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    let current = 0;
+    sections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= 100) current = index;
+    });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = sections.length - 1;
+    }
+    links.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', () => {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('hashchange', update);
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
