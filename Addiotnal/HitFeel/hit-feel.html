@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打擊感入門：把「打到了」做出來</title>
+<style>
+:root{
+  --bg:#eef2f5;--paper:#fff;--ink:#19364e;--muted:#526b7b;--line:#d5e0e6;
+  --accent:#087f8c;--accent-soft:#e0f0ed;--warn:#b25d00;--warn-soft:#fff3d8;
+  --code-bg:#f5f8fa;--chip:#e7f1f4;
+  font-family:'Microsoft JhengHei','Segoe UI',sans-serif;color:var(--ink);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a22;--paper:#16242e;--ink:#dce7ee;--muted:#9bb0bd;--line:#2a3d4a;
+  --accent:#3fc1cc;--accent-soft:#163a3d;--warn:#f0a64a;--warn-soft:#3a2c14;
+  --code-bg:#0f1c25;--chip:#1d3340;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1a22;--paper:#16242e;--ink:#dce7ee;--muted:#9bb0bd;--line:#2a3d4a;
+  --accent:#3fc1cc;--accent-soft:#163a3d;--warn:#f0a64a;--warn-soft:#3a2c14;
+  --code-bg:#0f1c25;--chip:#1d3340;color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.75;font-size:16px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ca880c;outline-offset:2px}
+.layout{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+nav.toc{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;max-height:calc(100vh - 32px);overflow:auto}
+nav.toc b{display:block;color:var(--accent);margin-bottom:6px}
+nav.toc ol{margin:0;padding-left:20px}
+nav.toc li{margin:3px 0}
+nav.toc a{text-decoration:none;color:var(--ink)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+header.hero{background:var(--paper);border-top:5px solid var(--accent);border-radius:10px;padding:24px 28px;margin-bottom:22px}
+header.hero h1{margin:0 0 6px;font-size:30px;line-height:1.35}
+.meta{color:var(--muted);font-size:14px}
+.meta span{display:inline-block;margin-right:14px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 28px;margin-bottom:22px}
+h2{margin:0 0 12px;font-size:23px;border-left:5px solid var(--accent);padding-left:12px}
+h3{font-size:18px;margin:20px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:700}
+.tbl{overflow-x:auto}
+a.ts,button.ts{display:inline-block;font-family:Consolas,monospace;font-size:13px;background:var(--chip);border-radius:5px;padding:1px 7px;text-decoration:none;white-space:nowrap;color:var(--accent);border:0;cursor:pointer}
+a.ts:hover,button.ts:hover{background:var(--accent);color:#fff}
+.callout{background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:6px;padding:12px 16px;margin:12px 0}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:6px;padding:12px 16px;margin:12px 0}
+.warn b:first-child{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;font-size:15px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:14px/1.55 Consolas,'Microsoft JhengHei',monospace}
+code{font-family:Consolas,monospace;font-size:.92em;background:var(--chip);border-radius:4px;padding:0 4px}
+pre code{background:none;padding:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.flow span{background:var(--chip);border-radius:6px;padding:4px 10px;font-size:14px}
+.flow i{font-style:normal;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;margin-left:4px;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+footer{color:var(--muted);font-size:13px;text-align:center}
+.theme-btn{float:right;font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+
+/* 圖片、影片 */
+figure{margin:14px 0}
+figure img,figure video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#000}
+figure img{background:var(--code-bg)}
+figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.figs figure{margin:0}
+.figs>figure:only-child{max-width:480px}
+.yt{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000}
+.yt img{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0}
+.yt::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:rgba(20,20,20,.82);color:#fff;font-size:22px;line-height:48px;text-align:center}
+.yt:hover::after{background:#c00}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt.playing::after{display:none}
+.yt.sq{aspect-ratio:1/1;max-width:420px}
+.wide{max-width:760px}
+.yt-float{position:fixed;right:16px;bottom:16px;z-index:60;width:min(440px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.yt-float[hidden]{display:none}
+.yt-float button{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:2px 10px;margin-bottom:6px;cursor:pointer;float:right}
+.yt-float .yt{clear:both}
+
+/* 互動示範 */
+.demo{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--code-bg)}
+.demo canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer;touch-action:manipulation}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.demo-row label{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;user-select:none}
+.demo-row input[type=range]{width:160px}
+.btn{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.check li{margin:5px 0}
+.src li{margin:6px 0}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;max-height:none}
+  section,header.hero{padding:18px 16px}
+  header.hero h1{font-size:24px}
+}
+
+/* reading-navigation:start */
+body{padding-top:52px}
+.reading-bar{position:fixed;inset:0 0 auto;z-index:50;height:52px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--line);box-sizing:border-box}
+.reading-label{font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap}
+.reading-percent{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;color:var(--navy)}
+.reading-bar progress{appearance:none;flex:1;min-width:0;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+.reading-bar progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.reading-bar progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.reading-bar progress::-moz-progress-bar{background:var(--teal)}
+.sidebar{top:68px;max-height:calc(100vh - 84px)}
+.quick-nav{display:block;padding:16px 10px}
+.nav-tree,.nav-tree ul{list-style:none;margin:0;padding:0}
+.nav-tree ul{margin-left:12px;padding-left:9px;border-left:1px solid var(--line)}
+.nav-tree [hidden]{display:none}
+.nav-tree li{margin:3px 0}
+.nav-row{display:flex;align-items:flex-start;gap:2px}
+.nav-toggle{flex:none;width:24px;min-height:36px;padding:5px 0;border:0;background:transparent;color:var(--navy);font-size:16px;cursor:pointer}
+.nav-spacer{flex:none;width:24px}
+.quick-nav .nav-row a{flex:1;min-width:0;min-height:0;padding:7px 6px;border:0;border-radius:5px;background:transparent;font-size:16px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.nav-tree>li>.nav-row a{font-weight:750}
+.quick-nav .nav-row a:hover,.quick-nav .nav-row a:focus-visible{background:var(--teal-soft)}
+.quick-nav .nav-row a[aria-current="location"]{background:var(--teal-soft);color:var(--navy);font-weight:750;box-shadow:inset 3px 0 var(--teal)}
+.nav-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+html:has(nav.toc){--navy:var(--ink);--teal:var(--accent);--teal-soft:var(--accent-soft)}
+html:has(nav.toc) .layout{max-width:1496px;grid-template-columns:288px minmax(0,1fr);gap:24px}
+nav.toc.sidebar{top:68px;max-height:calc(100vh - 84px);font-size:16px}
+nav.toc.sidebar .nav-tree{padding-left:0}
+html:has(nav.toc) main [id]{scroll-margin-top:76px}
+html:has(nav.toc) :is(.meta,table,a.ts,button.ts,.card p,pre,code,.flow span,.tag,footer,.theme-btn,figcaption){font-size:16px}
+html:has(nav.toc) pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{body{padding-top:0}.reading-bar{display:none}}
+/* reading-navigation:end */
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+  <b>目錄</b>
+  <ol>
+    <li><a href="#tldr">一分鐘結論</a></li>
+    <li><a href="#what">打擊感是什麼</a></li>
+    <li><a href="#layers">一層一層疊上去</a></li>
+    <li><a href="#demo">自己動手開關看看</a></li>
+    <li><a href="#elements">構成打擊感的元素</a></li>
+    <li><a href="#hitstop">命中瞬間：從受擊到頓幀</a></li>
+    <li><a href="#ue5">對應到 UE5</a></li>
+    <li><a href="#practice">想一想、動手做</a></li>
+    <li><a href="#sources">來源與延伸閱讀</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <button class="theme-btn" type="button" id="themeBtn">切換深淺色</button>
+  <h1>打擊感入門：把「打到了」做出來</h1>
+  <div class="meta">
+    <span>TNDA UE5 程式設計 · 補充教材</span>
+    <span>整理日期：2026-12-24</span>
+  </div>
+  <p class="meta">引用的圖片、GIF 與影片，下方都附了原始出處的連結，完整清單在<a href="#sources">最後一節</a>。文中的時間標籤點下去，影片會從該秒數開始播放。</p>
+</header>
+
+<section id="tldr">
+  <h2>1. 一分鐘結論</h2>
+  <ul>
+    <li><b>打擊感 = 玩家操作後感受到的回饋總和。</b>沒有量測標準，但可以拆成一個個能單獨開關的小技巧。</li>
+    <li><b>它是疊出來的。</b>同一套攻擊邏輯，依序加上攻擊回饋、敵人反應、鏡頭震動、UI 回饋、鏡頭運動，手感就完全不同（見<a href="#layers">第 3 節</a>）。</li>
+    <li><b>先做「命中那一瞬間」。</b>受擊動作不要混接（blend 設 0）、受擊抖動、命中特效、鏡頭震動，四樣做完就有基本的打擊感。</li>
+    <li><b>想再重一點，加頓幀（Hit Stop／卡肉）。</b>命中時把動畫與特效的播放速度壓到接近 0，停幾個影格再放開。</li>
+    <li><b>不是全部加到最強就最好。</b>鏡頭晃過頭會暈，每種回饋都要配合攻擊的輕重分級。</li>
+  </ul>
+</section>
+
+<section id="what">
+  <h2>2. 打擊感是什麼</h2>
+  <p>「打擊感」是玩家常掛在嘴邊、卻沒有明確定義的詞，常見於格鬥、第三人稱動作、射擊這類互動性強的遊戲。獨立開發者麻桑在<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">開發日誌</a>裡給了一個好用的說法：</p>
+  <div class="callout"><b>打擊感＝玩家操作後感受到的回饋總和。</b>當我們說打擊感很好，講的通常是玩家操作角色攻擊時，遊戲中的人事物有良好回饋，強化了玩家與角色的連結，讓玩家覺得自己對遊戲世界產生了影響。</div>
+  <div class="figs">
+    <figure>
+      <img src="assets/baha-01.jpg" alt="不同類型的遊戲畫面，都有打擊感" loading="lazy">
+      <figcaption>不同類型的遊戲都有打擊感。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-02.gif" alt="兩段攻擊的對比 GIF" loading="lazy">
+      <figcaption>哪一個打擊感更好？差在哪裡？畫面出自麻桑開發中的遊戲《殤之谷｜Drift Vale》。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+  </div>
+  <p>因為難以量化、影響因素多，連個人喜好都算在內，所以開發時的做法是<b>先拆解</b>：把打擊感拆成幾個看得見、能單獨調整的元素，再決定自己的遊戲需要哪幾個。</p>
+  <p>想先看一段中文的整體介紹，可以從巴哈姆特電玩瘋的這集企劃開始，它拿幾款營造方式不同、但打擊感都很出色的作品當例子。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=vBY17KxmGnk" data-yt="vBY17KxmGnk" target="_blank" rel="noopener" aria-label="播放：爽快的打擊感是如何創造出來的"><img src="assets/yt-vBY17KxmGnk.jpg" alt="電玩瘋打擊感企劃影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=vBY17KxmGnk" target="_blank" rel="noopener">看得到摸不著？爽快的「打擊感」是如何創造出來的？</a>，巴哈姆特電玩瘋。</figcaption>
+    </figure>
+  </div>
+  <h3>手感（Game Feel）與 Juice</h3>
+  <p>英文圈談的是範圍更大的 <b>game feel</b>：遊戲在每一秒的操作裡給人的感覺。Game Maker's Toolkit 提供了一個簡單的檢驗方式（<a class="ts" href="https://www.youtube.com/watch?v=216_5nu4aVQ&amp;t=62s" target="_blank" rel="noopener">1:02</a>）：<b>把分數、劇情、美術、音樂和關卡設計都拿掉，只剩下操作本身，還好不好玩？</b>好的動作遊戲，就算只是在空房間裡打敵人也有樂趣。</p>
+  <p>在基本操作之上，用來強化回饋的那些小技巧常被稱為 <b>juice</b>。影片的結論是（<a class="ts" href="https://www.youtube.com/watch?v=216_5nu4aVQ&amp;t=276s" target="_blank" rel="noopener">4:36</a>）：juice 是用來<b>加強這個遊戲的核心</b>。射擊遊戲就讓槍有後座力、鏡頭隨每一發震動；跳躍遊戲反而要讓鏡頭保持穩定，玩家才看得準落點。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=216_5nu4aVQ" data-yt="216_5nu4aVQ" target="_blank" rel="noopener" aria-label="播放：Secrets of Game Feel and Juice"><img src="assets/yt-216_5nu4aVQ.jpg" alt="Secrets of Game Feel and Juice 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=216_5nu4aVQ" target="_blank" rel="noopener">Secrets of Game Feel and Juice</a>，Game Maker's Toolkit。</figcaption>
+    </figure>
+  </div>
+  <p>兩者的關係，「熱愛跑步的遊戲學家」Avix 在<a href="https://www.facebook.com/reel/1514617864204228" target="_blank" rel="noopener">一篇貼文</a>裡講得很清楚：</p>
+  <ul>
+    <li><b>Game feel 的核心是一個即時循環：</b>輸入（鍵鼠、手把、觸控）→ 遊戲內反應 → 玩家大腦接收。它涵蓋即時控制、模擬空間與潤色三個面向。</li>
+    <li><b>Game feel 是地基，juice 是裝潢。</b>Juice 是盡可能放大玩家成就感的視聽效果。</li>
+    <li><b>地基不穩，裝潢只會更糟。</b>如果角色操作起來卡頓、判定很怪，加再多特效和震動，只會讓玩家覺得眼花撩亂、更加煩躁。</li>
+    <li><b>地基夠穩，juice 才有加分效果。</b>核心玩法已經扎實時，適量的 juice 能讓遊戲從「好玩」變成「讓人欲罷不能」。</li>
+  </ul>
+</section>
+
+<section id="layers">
+  <h2>3. 一層一層疊上去</h2>
+  <p>打擊感不是一個功能，而是很多小回饋疊起來的結果。下面這支 23 秒短片把過程拆開給你看：同一個場景、同一套攻擊，每次只多加一種回饋。</p>
+  <figure class="wide">
+    <video id="xvid" src="assets/x-game-feel.mp4" poster="assets/x-game-feel-poster.jpg" controls preload="metadata" playsinline></video>
+    <figcaption>影片：<a href="https://x.com/andre_mc/status/2064038529949180259" target="_blank" rel="noopener">André Cardoso（@andre_mc）〈how to improve your game feel!!〉，X，2026-06-08</a>。下表的說明是依畫面整理的。</figcaption>
+  </figure>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:90px">時間</th><th style="width:210px">階段</th><th>畫面上多了什麼</th></tr></thead>
+    <tbody>
+      <tr><td><button class="ts" type="button" data-seek="0">0:00</button></td><td><b>BASIC</b></td><td>只有攻擊邏輯：劍揮過去，敵人沒有任何反應，看不出有沒有打到。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="2">0:02</button></td><td><b>+ ATTACK FEEDBACK</b></td><td>攻擊方自己的回饋：揮擊動作更有力道，出手時角色會往前帶。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="4">0:04</button></td><td><b>+ ENEMY REACTION</b></td><td>受擊方的回饋：敵人被擊退、閃白，命中點噴出火花與斬擊弧線。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="6.5">0:06</button></td><td><b>+ CAMERA SHAKE</b></td><td>命中瞬間鏡頭震動，整個畫面一起「吃到」這一擊。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="9.5">0:09</button></td><td><b>+ UI FEEDBACK</b></td><td>敵人頭上出現血量標記，畫面角落有狀態列，數值的變化也成為回饋。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="13">0:13</button></td><td><b>+ CAMERA CHANGE</b></td><td>鏡頭拉近並跟著攻擊移動，不再是固定視角。</td></tr>
+      <tr><td><button class="ts" type="button" data-seek="16">0:16</button></td><td><b>BEFORE / AFTER</b></td><td>左右並排對比。玩法邏輯完全沒變，差別全在回饋。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>同樣的做法，其他示範</h3>
+  <p>「拿一個平淡的遊戲，現場一項一項加回饋」是講解手感最常見的方式，下面兩場演講是這個做法的經典。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=AJdEqssNZ-U" data-yt="AJdEqssNZ-U" target="_blank" rel="noopener" aria-label="播放：The art of screenshake"><img src="assets/yt-AJdEqssNZ-U.jpg" alt="The art of screenshake 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=AJdEqssNZ-U" target="_blank" rel="noopener">The art of screenshake</a>，Jan Willem Nijman（Vlambeer）。</figcaption>
+    </figure>
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=Fy0aCDmgnxg" data-yt="Fy0aCDmgnxg" target="_blank" rel="noopener" aria-label="播放：Juice it or lose it"><img src="assets/yt-Fy0aCDmgnxg.jpg" alt="Juice it or lose it 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=Fy0aCDmgnxg" target="_blank" rel="noopener">Juice it or lose it</a>，Martin Jonasson &amp; Petri Purho。</figcaption>
+    </figure>
+  </div>
+  <ul>
+    <li><b>The art of screenshake</b>：把一個普通的橫向射擊遊戲逐項加料。跟命中有關的幾項是：敵人擊退（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=757s" target="_blank" rel="noopener">12:37</a>）、屍體與彈殼留在場上的「持久性」（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=788s" target="_blank" rel="noopener">13:08</a>）、畫面震動（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=992s" target="_blank" rel="noopener">16:32</a>）、命中時讓遊戲暫停約 20 毫秒（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=1082s" target="_blank" rel="noopener">18:02</a>）、音效加重低音（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=1300s" target="_blank" rel="noopener">21:40</a>）。</li>
+    <li><b>Juice it or lose it</b>：用一個打磚塊遊戲示範，玩法完全不改，只靠補間動畫（<a class="ts" href="https://www.youtube.com/watch?v=Fy0aCDmgnxg&amp;t=161s" target="_blank" rel="noopener">2:41</a>）、擠壓與拉伸（<a class="ts" href="https://www.youtube.com/watch?v=Fy0aCDmgnxg&amp;t=334s" target="_blank" rel="noopener">5:34</a>）、音效、粒子與畫面震動，就讓它「活起來」。</li>
+  </ul>
+  <p>中文的例子可以看下面這支 90 秒短片：一個只有灰色方塊的打磚塊遊戲，依序打開十種效果，玩法一行都沒改。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt sq" href="https://www.facebook.com/reel/1514617864204228" data-fb="https://www.facebook.com/reel/1514617864204228" target="_blank" rel="noopener" aria-label="播放：同一款遊戲，只差在手感"><img src="assets/fb-juice.jpg" alt="同一款遊戲，只差在手感 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.facebook.com/reel/1514617864204228" target="_blank" rel="noopener">熱愛跑步的遊戲學家 Avix〈Gameplay 很重要，但 Gameplay 也需要火力支援〉，Facebook，2026-11-06</a>。</figcaption>
+    </figure>
+    <div>
+      <div class="flow"><span>1 色彩</span><span>2 補間動畫</span><span>3 擠壓伸展</span><span>4 閃白</span><span>5 音效</span><span>6 粒子</span><span>7 打擊停頓</span><span>8 畫面震動</span><span>9 拖尾</span><span>10 跳字</span></div>
+      <p>影片最後留了一個提醒：這些效果帶來的只是「前 5 分鐘的好玩」。要讓玩家玩上幾個小時，靠的還是玩法本身。</p>
+    </div>
+  </div>
+  <div class="callout"><b>重點：</b>這些層彼此獨立，可以一個一個加、一個一個關。做專案時也照這個順序：先確定「打得到」，再處理「看得出打到」。</div>
+</section>
+
+<section id="demo">
+  <h2>4. 自己動手開關看看</h2>
+  <p>下面是一個小示範：按「攻擊」或點畫面出招，勾選不同的回饋看看差別。建議先全部關掉打幾下，再一個一個打開。</p>
+  <div class="demo">
+    <canvas id="demoCanvas" width="720" height="300" aria-label="打擊感互動示範：藍色角色揮劍攻擊紅色敵人"></canvas>
+    <div class="demo-row">
+      <button class="btn primary" type="button" id="demoAttack">攻擊</button>
+      <button class="btn" type="button" id="demoNone">全部關閉</button>
+      <button class="btn" type="button" id="demoAll">全部開啟</button>
+      <label><input type="checkbox" id="demoAuto"> 自動連打</label>
+    </div>
+    <div class="demo-row" id="demoOpts">
+      <label><input type="checkbox" data-k="react"> 受擊反應（擊退）</label>
+      <label><input type="checkbox" data-k="flash"> 閃白</label>
+      <label><input type="checkbox" data-k="fx"> 命中特效</label>
+      <label><input type="checkbox" data-k="stop"> 頓幀 Hit Stop</label>
+      <label><input type="checkbox" data-k="hshake"> 受擊抖動 Hit Shake</label>
+      <label><input type="checkbox" data-k="cam"> 鏡頭震動</label>
+      <label><input type="checkbox" data-k="zoom"> 鏡頭推近</label>
+      <label><input type="checkbox" data-k="ui"> 傷害數字</label>
+      <label><input type="checkbox" data-k="sfx"> 音效</label>
+    </div>
+    <div class="demo-row">
+      <span>頓幀長度</span>
+      <input type="range" id="demoStopMs" min="0" max="300" step="10" value="90" aria-label="頓幀長度（毫秒）">
+      <span id="demoStopLabel">90 ms</span>
+    </div>
+  </div>
+  <ul>
+    <li>畫面下方的色條是攻擊動作的三個階段：<b>蓄力 → 攻擊 → 緩衝</b>（見<a href="#anim">動畫</a>一節）。頓幀時游標會停住。</li>
+    <li>把頓幀長度拉到 300 ms 試試：太長會覺得卡，這就是「不是加到最強就最好」。</li>
+    <li>頓幀期間，特效粒子也一起停住，放開後才噴出去。頓幀時特效的播放速度要跟著動畫一起改（見第 6 節）。</li>
+  </ul>
+</section>
+
+<section id="elements">
+  <h2>5. 構成打擊感的元素</h2>
+  <p>打擊感可以拆成八個元素，大致依重要性排列：</p>
+  <div class="flow"><span>1 動畫</span><span>2 特效</span><span>3 鏡頭</span><span>4 音效</span><span>5 介面</span><span>6 物理運算</span><span>7 控制回饋</span><span>8 NPC AI</span></div>
+  <figure class="wide">
+    <img src="assets/baha-03.png" alt="打擊感八大要素：動畫、特效、鏡頭、音效、介面、物理運算、控制回饋、NPC AI" loading="lazy">
+    <figcaption>構成打擊感的八個元素，這個拆法出自麻桑的文章。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+  </figure>
+  <div class="warn"><b>注意：</b>不同遊戲需要的元素不同，不是全部加進去、加到最強就有最棒的打擊感，有的遊戲只需要其中幾項。</div>
+
+  <h3 id="anim">5-1 動畫：姿勢與節奏</h3>
+  <p>動畫由<b>姿勢</b>和<b>節奏</b>組成。一段基礎攻擊可以拆成四個階段：</p>
+  <div class="flow"><span>蓄力</span><i>→</i><span>攻擊</span><i>→</i><span>緩衝</span><i>→</i><span>回待機</span></div>
+  <div class="figs">
+    <figure>
+      <img src="assets/baha-04.jpg" alt="基本攻擊動作的四個階段" loading="lazy">
+      <figcaption>基本攻擊動作的 4 個階段。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-05.jpg" alt="櫻井政博影片截圖：不同階段的姿勢各有目的" loading="lazy">
+      <figcaption>不同階段的姿勢有其目的。（截圖出自<a href="https://www.youtube.com/watch?v=LewXWM7HDd8" target="_blank" rel="noopener">櫻井政博 Breaking Down Attack Animations</a>，經<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑文章</a>引用）</figcaption>
+    </figure>
+  </div>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:110px">階段</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><b>蓄力</b></td><td>攻擊前的準備，暗示接下來要出手。動作遊戲講求回饋，所以有時會做得很短促，讓角色盡快進入攻擊。</td></tr>
+      <tr><td><b>攻擊</b></td><td>真正打到敵人的部分，呈現招式或武器的特色，是整個動作最重要的印象。</td></tr>
+      <tr><td><b>緩衝</b></td><td>攻擊完的餘韻，呈現力道感與結束。</td></tr>
+      <tr><td><b>回待機</b></td><td>用來表現角色個性的一小段表演，對打擊感強弱影響較小，可長可短。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>櫻井政博（《任天堂明星大亂鬥》系列總監）的分法很接近，他分成待機、預備、攻擊、收招四段，並在影片裡補充了幾個實作上的重點：</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=LewXWM7HDd8" data-yt="LewXWM7HDd8" target="_blank" rel="noopener" aria-label="播放：Breaking Down Attack Animations"><img src="assets/yt-LewXWM7HDd8.jpg" alt="Breaking Down Attack Animations 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=LewXWM7HDd8" target="_blank" rel="noopener">Breaking Down Attack Animations</a>，Masahiro Sakurai on Creating Games。日語發音、英文字幕。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>蓄力的第一個影格就大幅改變姿勢</b>（<a class="ts" href="https://www.youtube.com/watch?v=LewXWM7HDd8&amp;t=43s" target="_blank" rel="noopener">0:43</a>）。一般動畫會平滑地進入蓄力，但他會直接「跳」到蓄力姿勢，讓玩家立刻看到輸入被接受了，對手也能立刻反應。</li>
+        <li><b>攻擊判定出現的那一刻，姿勢要乾淨俐落</b>（<a class="ts" href="https://www.youtube.com/watch?v=LewXWM7HDd8&amp;t=78s" target="_blank" rel="noopener">1:18</a>）。命中時通常會進入頓幀，畫面就停在這個姿勢上；這裡不好看，整個動作就不好看。</li>
+        <li><b>緩衝要把時間用滿，並設定取消影格</b>（<a class="ts" href="https://www.youtube.com/watch?v=LewXWM7HDd8&amp;t=103s" target="_blank" rel="noopener">1:43</a>）。緩衝期間玩家無法操作，所以要有演出；另外設定「取消影格」，讓玩家在完全回到待機姿勢之前就能移動、跳躍或接下一招，操作才不會顯得笨重。</li>
+      </ul>
+    </div>
+  </div>
+  <p><b>停留時間的排序通常是：緩衝 &gt; 蓄力 &gt; 攻擊。</b>蓄力與緩衝停得越久，整體力道感越強。比例怎麼拿捏看專案風格，快節奏與慢節奏的遊戲都可以有很好的打擊感。</p>
+  <div class="figs">
+    <figure>
+      <img src="assets/baha-06.gif" alt="攻擊各階段的時間分配" loading="lazy">
+      <figcaption>攻擊各階段的時間分配。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-07.gif" alt="不同的時間配比有不同感受" loading="lazy">
+      <figcaption>不同的時間配比有不同感受。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+  </div>
+  <p><b>受擊動作</b>同樣拆成四個階段，但節奏相反，一開始最快、之後依序變慢，像一個東西突然被打、從失控到慢慢停下來：</p>
+  <div class="flow"><span>受擊（最快）</span><i>→</i><span>反應</span><i>→</i><span>掙扎</span><i>→</i><span>回待機</span></div>
+  <div class="figs">
+    <figure>
+      <img src="assets/baha-08.jpg" alt="受擊動作的四個階段" loading="lazy">
+      <figcaption>受擊動作的 4 個階段。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-09.gif" alt="受擊各階段的時間分配" loading="lazy">
+      <figcaption>受擊各階段的時間分配。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-10.gif" alt="各式各樣的受擊動作" loading="lazy">
+      <figcaption>各式各樣的受擊。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+  </div>
+  <ul>
+    <li><b>受擊</b>：被打中瞬間的關鍵姿勢。<b>反應</b>：強調受擊力道與方向。<b>掙扎</b>：從失去控制到恢復意識。</li>
+    <li>好的關鍵姿勢有<b>清楚的剪影</b>、符合解剖學或視覺動線順暢，最好還能呈現角色個性，讓玩家看得懂動作意圖。下面這支影片用《鬥陣特攻》的閃光當例子，專門講姿勢設計。</li>
+  </ul>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=1EJSAm6OFOs" data-yt="1EJSAm6OFOs" target="_blank" rel="noopener" aria-label="播放：Tracer &amp; Pose Design 101 - The Animation of Overwatch"><img src="assets/yt-1EJSAm6OFOs.jpg" alt="Tracer &amp; Pose Design 101 - The Animation of Overwatch 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=1EJSAm6OFOs" target="_blank" rel="noopener">Tracer &amp; Pose Design 101 - The Animation of Overwatch</a>，New Frame Plus。有繁體中文字幕。</figcaption>
+    </figure>
+  </div>
+
+  <h3 id="vfx">5-2 特效：形狀、色彩、動態</h3>
+  <p>特效可以<b>暗示攻擊的強度</b>，也能讓玩家<b>判斷攻擊範圍</b>。它由三樣東西組成：</p>
+  <div class="grid">
+    <div class="card"><h3>形狀</h3><p>三角形代表危險，適合斬擊、刺擊；圓形代表柔和、安全，適合增益或自然系魔法。形狀可以混合，例如帶弧度的三角形。</p></div>
+    <div class="card"><h3>色彩</h3><p>用來區分屬性與溫度。暖色給人炎熱、膨脹、積極的感受；冷色給人寒冷、收縮、消極的感受。</p></div>
+    <div class="card"><h3>動態</h3><p>負責視覺引導與層次。形狀由小變大、顏色由暖變冷，都能暗示招式正處於哪個階段。</p></div>
+  </div>
+  <div class="figs" style="margin-top:14px">
+    <figure>
+      <img src="assets/baha-12.gif" alt="豐富的特效增加打擊感" loading="lazy">
+      <figcaption>豐富的特效也能增加打擊感。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-16.gif" alt="各元素加上動態後的效果" loading="lazy">
+      <figcaption>各元素加上動態後的效果。（<a href="https://www.magesbox.com/works/detail/id/11395" target="_blank" rel="noopener">作品：Shaq，MagesBox</a>，經<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑文章</a>引用）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-17.gif" alt="迴力鏢斬擊特效的四個構成元素" loading="lazy">
+      <figcaption>《殤之谷》迴力鏢斬擊特效的四個構成元素。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+  </div>
+  <p>麻桑為《殤之谷》做的斬擊特效拆成四層，可以當成做命中特效時的清單：</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:110px">元素</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><b>核心</b></td><td>顯示攻擊的接觸點。</td></tr>
+      <tr><td><b>光斑</b></td><td>強化武器本身的屬性。</td></tr>
+      <tr><td><b>斬線</b></td><td>呈現武器的攻擊方式與軌跡。</td></tr>
+      <tr><td><b>細線</b></td><td>增加細節與視覺豐富度。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">延伸影片：<a href="https://www.youtube.com/watch?v=0wEvAV_R2Rw&amp;list=PLZTG_UoH3Tm1sGiSEWfcb4qNRnZ42KSe8" target="_blank" rel="noopener">Zeng Ryan：遊戲特效視覺設計 Shape</a>、<a href="https://www.youtube.com/watch?v=8vC8EIcWOpU&amp;t=40s" target="_blank" rel="noopener">TipTut：Intro to Shape Theory</a>、<a href="https://www.youtube.com/watch?v=6Ten8xjkXhw" target="_blank" rel="noopener">Lindsay Marsh：The Psychology of Color in Design</a>。</p>
+
+  <h3 id="camera">5-3 鏡頭：晃動的種類與分寸</h3>
+  <p>鏡頭晃動可以分成三類，其中平行晃動最常見：</p>
+  <div class="grid">
+    <div class="card"><h3>平行晃動</h3><p>鏡頭上下左右平移。</p></div>
+    <div class="card"><h3>前後晃動</h3><p>沿景深方向前後移動。</p></div>
+    <div class="card"><h3>旋轉晃動</h3><p>旋轉相機本身。</p></div>
+  </div>
+  <div class="figs" style="margin-top:14px">
+    <figure>
+      <img src="assets/baha-19.gif" alt="三種不同的鏡頭晃動方式" loading="lazy">
+      <figcaption>三種不同的鏡頭晃動方式。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-20.gif" alt="不同頻率與幅度的鏡頭晃動" loading="lazy">
+      <figcaption>不同頻率、幅度會影響自然程度。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-18.gif" alt="適度的鏡頭晃動增加打擊感" loading="lazy">
+      <figcaption>適度的鏡頭晃動可以增加打擊感。（圖：<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑〈打擊感(上)〉，巴哈姆特</a>）</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/baha-21.gif" alt="GDC 演講片段：沒有晃動與過多晃動的對比" loading="lazy">
+      <figcaption>沒有鏡頭晃動或是過多都不太好。（片段出自 <a href="https://www.youtube.com/watch?v=tu-Qe66AvtY" target="_blank" rel="noopener">GDC：Juicing Your Cameras With Math</a>，經<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">麻桑文章</a>引用）</figcaption>
+    </figure>
+  </div>
+  <ul>
+    <li><b>配合攻擊方向：</b>斬擊順著斬線角度做平面晃動；直拳搭配一點前後晃動。</li>
+    <li><b>配合攻擊輕重：</b>力道越大，時間、頻率、幅度都可以加強；電擊、燃燒這類連續攻擊用高頻率、小幅度。</li>
+    <li><b>幅度上限：</b>以角色為中心，大約一顆頭以內的距離比較保險。</li>
+    <li><b>不要三種同時用到滿：</b>至少讓其中一種晃動明顯大於另外兩種，否則畫面糊成一團，連遊戲都玩不下去。</li>
+  </ul>
+
+  <p><b>震動強度怎麼算？</b>Squirrel Eiserloh 在 GDC 的演講提供了一套很實用的做法：</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=tu-Qe66AvtY" data-yt="tu-Qe66AvtY" target="_blank" rel="noopener" aria-label="播放：Math for Game Programmers: Juicing Your Cameras With Math"><img src="assets/yt-tu-Qe66AvtY.jpg" alt="Math for Game Programmers: Juicing Your Cameras With Math 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=tu-Qe66AvtY" target="_blank" rel="noopener">Math for Game Programmers: Juicing Your Cameras With Math</a>，Squirrel Eiserloh，GDC。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>用一個「創傷值」來管理震動</b>（<a class="ts" href="https://www.youtube.com/watch?v=tu-Qe66AvtY&amp;t=233s" target="_blank" rel="noopener">3:53</a>）。創傷值介於 0 到 1，每次受到衝擊就加一點（重擊加 0.5、小衝擊加 0.1 到 0.2），並隨時間等速下降。</li>
+        <li><b>震動量 = 創傷值的平方或立方</b>（<a class="ts" href="https://www.youtube.com/watch?v=tu-Qe66AvtY&amp;t=258s" target="_blank" rel="noopener">4:18</a>），不是線性關係。這樣小衝擊只有輕微震動，連續受擊或重擊才會明顯晃動，輕重差距自然拉開。</li>
+        <li><b>2D 用平移、3D 以旋轉為主</b>（<a class="ts" href="https://www.youtube.com/watch?v=tu-Qe66AvtY&amp;t=497s" target="_blank" rel="noopener">8:17</a>）。在 3D 裡平移震動感覺不對，還可能把相機推進牆壁裡；只做旋轉就沒有這個問題。前面說「平行晃動最常見」，指的多半是 2D 或固定視角的遊戲；做 3D 自由視角時請以這一條為準。</li>
+        <li><b>用 Perlin noise 取代純亂數</b>（<a class="ts" href="https://www.youtube.com/watch?v=tu-Qe66AvtY&amp;t=707s" target="_blank" rel="noopener">11:47</a>）。亂數每一影格都在跳，平滑的雜訊才是連續的晃動，慢動作或暫停時也不會出錯。</li>
+      </ul>
+    </div>
+  </div>
+<pre><code>// 每個影格
+Trauma = FMath::Max(0.f, Trauma - DecayPerSecond * DeltaTime);
+const float Shake = Trauma * Trauma;                     // 平方或立方
+const float Yaw   = MaxYaw   * Shake * FMath::PerlinNoise1D(Time * Frequency);
+const float Pitch = MaxPitch * Shake * FMath::PerlinNoise1D(Time * Frequency + 100.f);</code></pre>
+
+  <h3 id="sound">5-4 音效：打擊感的靈魂</h3>
+  <p>音效讓玩家「聽見」攻擊的重量、速度與衝擊力。好的打擊音效有四個特色：</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:110px">特色</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td><b>層次感</b></td><td>一個動作的音效由多種聲音疊成。以斬擊為例：揮動聲、命中聲、角色語音，重疊並調整先後順序。</td></tr>
+      <tr><td><b>材質區別</b></td><td>不同的打擊對象有不同回饋：打肉體是濕潤、沉重的聲音，敲金屬是清脆的高頻。想做出某種材質的聲音，不一定要錄那個材質，例如骨頭碎裂可以用芹菜、法國麵包。</td></tr>
+      <tr><td><b>重量差異</b></td><td>輕武器速度快，音調高而短促；重武器音調低沉而緩慢。不要讓每種攻擊聽起來都一樣。</td></tr>
+      <tr><td><b>空間感</b></td><td>狹窄空間回音多，開闊空間回音少，但要注意與環境音之間的平衡，避免混在一起。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>另外兩個常用的小技巧（Game Maker's Toolkit，<a class="ts" href="https://www.youtube.com/watch?v=216_5nu4aVQ&amp;t=212s" target="_blank" rel="noopener">3:32</a>）：同一種音效準備幾個變化、<b>隨機播放</b>，避免聽膩；連段時讓<b>音調逐次升高</b>，強化連續命中的快感。Vlambeer 的建議更直接：打擊音效的低音要夠重。</p>
+  <p class="meta">延伸影片：<a href="https://www.youtube.com/watch?v=vGM7dFFfmJ4" target="_blank" rel="noopener">Marshall McGee：Making a powerful punch sound from scratch</a>、<a href="https://www.youtube.com/watch?v=_J56n496u6k" target="_blank" rel="noopener">Matt Gault：How I Design Awesome Gun Sounds</a>、<a href="https://www.youtube.com/watch?v=ml5B79roLm0" target="_blank" rel="noopener">Woochia：Everything about REVERB explained very FAST</a>。</p>
+
+  <h3 id="others">5-5 其餘四項：介面、物理、控制回饋、NPC AI</h3>
+  <p>這四項比較依賴遊戲類型，這裡只列出常見做法，當成檢查清單即可。</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:110px">元素</th><th>常見做法</th></tr></thead>
+    <tbody>
+      <tr><td><b>介面</b></td><td>傷害數字、命中標記、連段計數；血條先扣一截、殘影再慢慢追上，讓玩家看得出「這一下扣了多少」。</td></tr>
+      <tr><td><b>物理運算</b></td><td>擊退、擊飛、倒地，力的方向要跟攻擊方向一致；場景物件被波及而晃動或碎裂。</td></tr>
+      <tr><td><b>控制回饋</b></td><td>手把震動，輕重攻擊的強度與長度不同；輸入要跟手，按下去到角色開始動作之間不能有明顯延遲。</td></tr>
+      <tr><td><b>NPC AI</b></td><td>敵人被打要有反應：動作被打斷、踉蹌、後退、轉向攻擊者。挨打卻照常走路的敵人，再多特效也像在打沙包。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="hitstop">
+  <h2>6. 命中瞬間：從受擊到頓幀</h2>
+  <p>知道有哪些元素之後，實際上要在「命中那一瞬間」做哪些事？下面這支影片用一個 Unity 動作 RPG 專案逐項示範，每一項都有「關閉／開啟」的對比畫面，有繁體中文 CC 字幕。引擎不同，但做法都能搬到 UE5（見<a href="#ue5">下一節</a>）。</p>
+  <figure class="wide">
+    <a class="yt" href="https://www.youtube.com/watch?v=HxqkY8uUJW4" data-yt="HxqkY8uUJW4" target="_blank" rel="noopener" aria-label="播放：About the hit stop in my project">
+      <img src="assets/yt-HxqkY8uUJW4.jpg" alt="About the hit stop in my project 影片縮圖">
+    </a>
+    <figcaption>影片：<a href="https://www.youtube.com/watch?v=HxqkY8uUJW4" target="_blank" rel="noopener">About the hit stop in my project (CC Subtitle) | [Unity] Action RPG Tutorial</a>，OZ33 Lab，2024-06-01。</figcaption>
+  </figure>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:80px">影片時間</th><th style="width:200px">技巧</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=26s" target="_blank" rel="noopener">0:26</a></td><td><b>成品示範</b></td><td>全部做完之後的戰鬥畫面，先看成品的手感。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=59s" target="_blank" rel="noopener">0:59</a></td><td><b>受擊動作不混接</b></td><td>動作之間通常要平滑過渡，但<b>受擊動作例外</b>。受擊動作設了 Transition Duration，力道會被吃掉；設為 0 力道就回來了（對比：<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=84s" target="_blank" rel="noopener">1:24</a> 有過渡、<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=104s" target="_blank" rel="noopener">1:44</a> 設為 0）。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=120s" target="_blank" rel="noopener">2:00</a></td><td><b>受擊抖動 Hit Shake</b></td><td>被擊中的物體自己抖動。模型與邏輯物件分開的話，只抖模型即可，不影響判定（對比：<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=139s" target="_blank" rel="noopener">2:19</a> 關閉、<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=160s" target="_blank" rel="noopener">2:40</a> 開啟）。可再細緻到只抖受擊部位。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=175s" target="_blank" rel="noopener">2:55</a></td><td><b>命中特效</b></td><td>最簡單是擊中時把特效生成到指定的掛點上。更細緻的做法：檢查實際碰觸的位置，生成在那一點，並依受擊位置調整特效的旋轉與方向。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=195s" target="_blank" rel="noopener">3:15</a></td><td><b>鏡頭震動</b></td><td>給定時間、力道、方向來產生震動（影片用的是 Cinemachine Impulse）。不同技能可以給不同方向的震動。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=220s" target="_blank" rel="noopener">3:40</a></td><td><b>鏡頭運動</b></td><td>出招時鏡頭也要跟著動。用曲線控制鏡頭的 Zoom In／Out，擊中的感覺會大幅提升；還可以再加上下左右的移動。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=257s" target="_blank" rel="noopener">4:17</a></td><td><b>補幀碰撞</b></td><td>判定是跟著動畫影格走的，所以要在<b>上一影格到目前影格之間</b>補做碰撞檢查（補幀碰撞），才能知道碰撞確切發生在什麼時候。</td></tr>
+      <tr><td><a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=291s" target="_blank" rel="noopener">4:51</a></td><td><b>頓幀／卡肉 Hit Stop</b></td><td>碰撞發生時，依一條<b>曲線</b>修改動畫的播放速度，特效系統的播放速度也要一起改（對比：<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=327s" target="_blank" rel="noopener">5:27</a> 關閉、<a class="ts" href="https://www.youtube.com/watch?v=HxqkY8uUJW4&amp;t=342s" target="_blank" rel="noopener">5:42</a> 開啟）。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><b>順序很重要：</b>做完受擊動作、受擊抖動、特效、鏡頭震動與鏡頭運動後，就已經有一定程度的打擊感；頓幀是在這之上的再強化，而且它需要先有準確的命中時間點。</div>
+  <h3>為什麼「停一下」有用</h3>
+  <p>頓幀是命中時讓畫面短暫停住的做法，歷史很久，用途也不限於動作遊戲。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=OdVkEOzdCPw" data-yt="OdVkEOzdCPw" target="_blank" rel="noopener" aria-label="播放：Stop for Big Moments! [Design Specifics]"><img src="assets/yt-OdVkEOzdCPw.jpg" alt="Stop for Big Moments! [Design Specifics] 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=OdVkEOzdCPw" target="_blank" rel="noopener">Stop for Big Moments! [Design Specifics]</a>，Masahiro Sakurai on Creating Games。日語發音、英文字幕。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>有沒有頓幀，手感差非常多</b>（<a class="ts" href="https://www.youtube.com/watch?v=OdVkEOzdCPw&amp;t=32s" target="_blank" rel="noopener">0:32</a>）。櫻井政博認為這是很重要的規格，而且不分類型，到處都該用。</li>
+        <li><b>不只是打中敵人</b>（<a class="ts" href="https://www.youtube.com/watch?v=OdVkEOzdCPw&amp;t=62s" target="_blank" rel="noopener">1:02</a>）。打倒頭目的瞬間讓畫面閃光並停住，他從紅白機的《星之卡比 夢之泉物語》就這麼做了；主角被打倒時也會暫停。</li>
+        <li><b>射擊遊戲也適用</b>（<a class="ts" href="https://www.youtube.com/watch?v=OdVkEOzdCPw&amp;t=112s" target="_blank" rel="noopener">1:52</a>）。在捲軸射擊遊戲裡常常「不知不覺就死了」；1986 年的《Fantasy Zone》在中彈瞬間讓畫面停一下，玩家能清楚看到是哪一顆子彈打中自己。</li>
+        <li><b>大腦需要時間</b>。Vlambeer 的 Jan Willem Nijman 的說法是（<a class="ts" href="https://www.youtube.com/watch?v=AJdEqssNZ-U&amp;t=1082s" target="_blank" rel="noopener">18:02</a>）：命中時暫停約 20 毫秒，玩家不會察覺遊戲停了，但大腦多了一點時間處理剛才發生的事，這一下的印象就更深。</li>
+        <li><b>格鬥遊戲的老傳統</b>（<a class="ts" href="https://www.youtube.com/watch?v=216_5nu4aVQ&amp;t=175s" target="_blank" rel="noopener">2:55</a>）。《快打旋風》的拳腳命中時畫面會頓一下，《戰神》和多數《薩爾達傳說》也都這麼做。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>頓幀要停多久</h3>
+  <p>下面這支短片把「沒有頓幀」和「6 個影格的頓幀」上下並排，後半段還用 0.25 倍速重播，差別很容易看出來。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt sq" href="https://www.facebook.com/reel/1207302928304995" data-fb="https://www.facebook.com/reel/1207302928304995" target="_blank" rel="noopener" aria-label="播放：用 Hitstop 來強化打擊感"><img src="assets/fb-hitstop.jpg" alt="用 Hitstop 來強化打擊感 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.facebook.com/reel/1207302928304995" target="_blank" rel="noopener">熱愛跑步的遊戲學家 Avix〈用 Hitstop（命中停頓）來強化打擊感〉，Facebook，2026-12-22</a>；原始影片出自 X 的 @harperlindq。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>換算方式：</b>命中時雙方角色都凍結 100 毫秒，在 60 FPS 下就是擊中瞬間多停留 6 個影格。</li>
+        <li><b>好處：</b>武器揮擊看起來更有重量。</li>
+        <li><b>副作用：</b>如果遊戲裡揮擊很頻繁，每一下都停，遲滯感會很明顯，玩家會覺得遊戲不夠流暢。</li>
+        <li><b>補救：</b>在命中後的動作裡抽掉幾個影格，把停頓的時間補回來，整體節奏就不會被拖慢。</li>
+        <li><b>結論：</b>沒有標準答案，要看自己遊戲的特性來決定用多少。前面 Vlambeer 的射擊遊戲只停約 20 毫秒，這支短片的重劈砍停 100 毫秒，兩者都合理。</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+<section id="ue5">
+  <h2>7. 對應到 UE5</h2>
+  <p>前面每個技巧在 UE5 都有對應的做法。程式碼是示意，類別與變數名稱請換成專案裡實際的名字。</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:170px">技巧</th><th>UE5 的做法</th></tr></thead>
+    <tbody>
+      <tr><td><b>受擊動作不混接</b></td><td>受擊用的 Anim Montage 把 <code>Blend In</code> 時間設為 0（或非常短），命中當下直接切到受擊的關鍵姿勢。</td></tr>
+      <tr><td><b>頓幀 Hit Stop</b></td><td>把攻擊方與受擊方的 <code>CustomTimeDilation</code> 暫時設成接近 0，用 Timer 在一小段時間後設回 1。只影響這兩個 Actor，不會讓整個世界停下來。</td></tr>
+      <tr><td><b>受擊抖動 Hit Shake</b></td><td>頓幀期間只對 Mesh 的相對位置加一點隨機位移，結束時歸位。碰撞膠囊不動，所以不影響判定。</td></tr>
+      <tr><td><b>命中特效</b></td><td>用命中結果的 <code>ImpactPoint</code> 與 <code>ImpactNormal</code>，呼叫 <code>UNiagaraFunctionLibrary::SpawnSystemAtLocation</code> 生成在真正打到的位置並帶上方向。</td></tr>
+      <tr><td><b>鏡頭震動</b></td><td>做一個 <code>UCameraShakeBase</code> 的子類別（藍圖即可），命中時呼叫 <code>PlayerController-&gt;ClientStartCameraShake(ShakeClass, Scale)</code>，用 <code>Scale</code> 區分輕重攻擊。</td></tr>
+      <tr><td><b>鏡頭推近</b></td><td>用 Timeline 或 Curve 驅動 Spring Arm 的 <code>TargetArmLength</code> 或相機的 FOV。</td></tr>
+      <tr><td><b>音效</b></td><td><code>UGameplayStatics::PlaySoundAtLocation</code>，揮空與命中分開，輕重攻擊用不同的 Sound Cue／MetaSound。</td></tr>
+      <tr><td><b>手把震動</b></td><td><code>PlayerController-&gt;ClientPlayForceFeedback(ForceFeedbackEffect)</code>，對應八元素裡的「控制回饋」。</td></tr>
+      <tr><td><b>補幀碰撞</b></td><td>每個 Tick 記下武器或拳頭 Socket 的位置，從上一個位置到目前位置做 <code>SweepMultiByChannel</code>，避免揮太快穿過去。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>骨架：頓幀</h3>
+<pre><code>// 命中當下，攻擊方與受擊方各呼叫一次
+void AFighterCharacter::StartHitStop(float Duration)
+{
+    CustomTimeDilation = 0.01f;   // 只凍結這個 Actor
+    GetWorldTimerManager().SetTimer(
+        HitStopTimer, this, &amp;AFighterCharacter::EndHitStop, Duration, false);
+}
+
+void AFighterCharacter::EndHitStop()
+{
+    CustomTimeDilation = 1.f;
+}</code></pre>
+  <h3>骨架：命中回饋集中在一個地方</h3>
+<pre><code>void AFighterCharacter::PlayHitFeedback(const FHitResult&amp; Hit, float Strength)
+{
+    UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+        this, HitEffect, Hit.ImpactPoint, Hit.ImpactNormal.Rotation());
+    UGameplayStatics::PlaySoundAtLocation(this, HitSound, Hit.ImpactPoint);
+
+    // 對戰雙方共用一個鏡頭，所以不論誰打中誰，都通知本機玩家
+    if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+    {
+        PC-&gt;ClientStartCameraShake(HitShakeClass, Strength);
+        PC-&gt;ClientPlayForceFeedback(HitForceFeedback);
+    }
+    StartHitStop(HitStopDuration * Strength);
+}</code></pre>
+  <div class="warn"><b>常見陷阱：</b>用 <code>UGameplayStatics::SetGlobalTimeDilation</code> 做頓幀會讓整個世界一起變慢，Timer 也跟著變慢，原本設定的恢復時間會被拉長；用 <code>CustomTimeDilation</code> 只影響指定的 Actor，World Timer 不受影響，比較好控制。另外，沒有附著在角色身上、直接生成在場景裡的特效不會跟著停，需要另外處理，否則人停住了、特效還在跑。</div>
+  <div class="callout"><b>格鬥遊戲的用語提醒：</b><b>頓幀（Hit Stop）</b>是命中瞬間雙方一起停住的那幾個影格；<b>硬直（Hit Stun）</b>是受擊方之後不能行動的時間。兩者是不同的東西，前者是演出與手感，後者會影響連段與攻防。課程在 <a href="../../index.html#week-10">week-10</a> 做的是硬直，week-08 已經做過命中推拉與鏡頭震動。</div>
+</section>
+
+<section id="practice">
+  <h2>8. 想一想、動手做</h2>
+  <h3>想一想</h3>
+  <ol class="check">
+    <li>看第 3 節的 BEFORE／AFTER：如果只能加一層，你會先加哪一層？為什麼？</li>
+    <li>在第 4 節的示範裡，只開「頓幀」不開其他項目，感覺如何？這說明了什麼？</li>
+    <li>拿一款自己玩過的遊戲，用八個元素檢查：它用了哪幾個？哪一個最突出？</li>
+    <li>輕攻擊和重攻擊的回饋應該差在哪些參數上？（頓幀長度、震動幅度、音調、擊退距離……）</li>
+  </ol>
+  <h3>回到專案的檢查清單</h3>
+  <ul class="check">
+    <li>受擊 Montage 的 Blend In 是不是 0 或接近 0？</li>
+    <li>命中當下，攻擊方和受擊方有沒有短暫停住？輕重攻擊的長度有沒有不同？</li>
+    <li>命中特效是生成在實際打到的位置，還是固定的掛點？</li>
+    <li>鏡頭震動的方向與幅度有沒有配合攻擊？有沒有晃過頭？</li>
+    <li>揮空與命中的音效是不是分開的？</li>
+    <li>把所有回饋都關掉再打一次，確認差別來自回饋，而不是攻擊邏輯。</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>9. 來源與延伸閱讀</h2>
+  <h3>引用來源</h3>
+  <ul class="src">
+    <li>André Cardoso（@andre_mc），〈how to improve your game feel!!〉，X，2026-06-08。<a href="https://x.com/andre_mc/status/2064038529949180259" target="_blank" rel="noopener">https://x.com/andre_mc/status/2064038529949180259</a></li>
+    <li>麻桑（z16734860），〈【 殤之谷 | Drift Vale 】Vol.14 - 來聊聊遊戲中那個玄乎的元素－打擊感(上)〉，巴哈姆特小屋，2025-04-10。<a href="https://home.gamer.com.tw/artwork.php?sn=6123797" target="_blank" rel="noopener">https://home.gamer.com.tw/artwork.php?sn=6123797</a></li>
+    <li>OZ33 Lab，〈About the hit stop in my project (CC Subtitle) | [Unity] Action RPG Tutorial〉，YouTube，2024-06-01。<a href="https://www.youtube.com/watch?v=HxqkY8uUJW4" target="_blank" rel="noopener">https://www.youtube.com/watch?v=HxqkY8uUJW4</a></li>
+    <li>巴哈姆特電玩瘋，〈看得到摸不著？爽快的「打擊感」是如何創造出來的？〉。<a href="https://www.youtube.com/watch?v=vBY17KxmGnk" target="_blank" rel="noopener">https://www.youtube.com/watch?v=vBY17KxmGnk</a></li>
+    <li>熱愛跑步的遊戲學家 Avix，〈Gameplay 很重要，但 Gameplay 也需要火力支援〉，Facebook，2026-11-06。<a href="https://www.facebook.com/reel/1514617864204228" target="_blank" rel="noopener">https://www.facebook.com/reel/1514617864204228</a></li>
+    <li>熱愛跑步的遊戲學家 Avix，〈用 Hitstop（命中停頓）來強化打擊感〉，Facebook，2026-12-22（原始影片：X @harperlindq）。<a href="https://www.facebook.com/reel/1207302928304995" target="_blank" rel="noopener">https://www.facebook.com/reel/1207302928304995</a></li>
+    <li>Masahiro Sakurai on Creating Games，〈Breaking Down Attack Animations [Animation]〉。<a href="https://www.youtube.com/watch?v=LewXWM7HDd8" target="_blank" rel="noopener">https://www.youtube.com/watch?v=LewXWM7HDd8</a></li>
+    <li>Masahiro Sakurai on Creating Games，〈Stop for Big Moments! [Design Specifics]〉。<a href="https://www.youtube.com/watch?v=OdVkEOzdCPw" target="_blank" rel="noopener">https://www.youtube.com/watch?v=OdVkEOzdCPw</a></li>
+    <li>Game Maker's Toolkit，〈Secrets of Game Feel and Juice〉。<a href="https://www.youtube.com/watch?v=216_5nu4aVQ" target="_blank" rel="noopener">https://www.youtube.com/watch?v=216_5nu4aVQ</a></li>
+    <li>Jan Willem Nijman（Vlambeer），〈The art of screenshake〉，INDIGO Classes 2013。<a href="https://www.youtube.com/watch?v=AJdEqssNZ-U" target="_blank" rel="noopener">https://www.youtube.com/watch?v=AJdEqssNZ-U</a></li>
+    <li>Martin Jonasson &amp; Petri Purho，〈Juice it or lose it〉。<a href="https://www.youtube.com/watch?v=Fy0aCDmgnxg" target="_blank" rel="noopener">https://www.youtube.com/watch?v=Fy0aCDmgnxg</a></li>
+    <li>Squirrel Eiserloh，〈Math for Game Programmers: Juicing Your Cameras With Math〉，GDC。<a href="https://www.youtube.com/watch?v=tu-Qe66AvtY" target="_blank" rel="noopener">https://www.youtube.com/watch?v=tu-Qe66AvtY</a></li>
+    <li>New Frame Plus，〈Tracer &amp; Pose Design 101 - The Animation of Overwatch〉。<a href="https://www.youtube.com/watch?v=1EJSAm6OFOs" target="_blank" rel="noopener">https://www.youtube.com/watch?v=1EJSAm6OFOs</a></li>
+  </ul>
+  <p class="meta">想更深入，可以讀 Steve Swink 的《Game Feel: A Game Designer's Guide to Virtual Sensation》。</p>
+</section>
+
+<footer>TNDA 補充教材 · 打擊感入門</footer>
+</main>
+</div>
+<script>
+// 深淺色偏好只存在本機瀏覽器；儲存失敗時照常顯示
+(function(){
+  var root=document.documentElement,key='tnda-wiki-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+})();
+</script>
+<script>
+// 影片：短片跳轉；YouTube 縮圖在 http(s) 下改為頁內播放
+(function(){
+  var v=document.getElementById('xvid');
+  document.querySelectorAll('button[data-seek]').forEach(function(b){
+    b.addEventListener('click',function(){
+      v.currentTime=parseFloat(b.dataset.seek);
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+      v.scrollIntoView({block:'center',behavior:'smooth'});
+    });
+  });
+  // YouTube：以 http(s) 開啟時在頁面內播放，時間標籤直接跳到該秒數
+  if(/^https?:$/.test(location.protocol)){
+    var src=function(id,start){
+      return 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&cc_load_policy=1'+(start?'&start='+start:'');
+    };
+    var playIn=function(holder,id,start,label){
+      var f=holder.querySelector('iframe');
+      if(!f){
+        f=document.createElement('iframe');
+        f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen=true;
+        f.referrerPolicy='strict-origin-when-cross-origin';
+        f.title=label||'YouTube';
+        holder.removeAttribute('href');holder.classList.add('playing');
+        holder.querySelectorAll('img').forEach(function(n){n.remove();});
+        holder.appendChild(f);
+      }
+      f.src=holder.dataset.fb?'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href='+encodeURIComponent(holder.dataset.fb):src(id,start);
+    };
+    document.querySelectorAll('a.yt').forEach(function(a){
+      a.addEventListener('click',function(e){
+        if(a.querySelector('iframe'))return;
+        e.preventDefault();playIn(a,a.dataset.yt,0,a.getAttribute('aria-label'));
+      });
+    });
+    // 浮動播放器：影片卡片不在同一節時使用
+    var fl=document.createElement('div');fl.className='yt-float';fl.hidden=true;
+    fl.innerHTML='<button type="button" aria-label="關閉影片">✕ 關閉</button><div class="yt playing"></div>';
+    document.body.appendChild(fl);
+    var flBox=fl.querySelector('.yt');
+    fl.querySelector('button').addEventListener('click',function(){flBox.replaceChildren();fl.hidden=true;});
+    document.querySelectorAll('a.ts').forEach(function(a){
+      var m=/[?&]v=([\w-]+)/.exec(a.href);if(!m)return;
+      var t=/[?&]t=(\d+)/.exec(a.href),id=m[1],start=t?+t[1]:0;
+      a.addEventListener('click',function(e){
+        e.preventDefault();
+        var card=document.querySelector('.yt[data-yt="'+id+'"]');
+        if(card&&card.closest('section')===a.closest('section')){
+          flBox.replaceChildren();fl.hidden=true;
+          playIn(card,id,start,card.getAttribute('aria-label'));
+          card.scrollIntoView({block:'nearest',behavior:'smooth'});
+        }else{
+          fl.hidden=false;playIn(flBox,id,start,'YouTube');
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+// 互動示範
+(function(){
+  var cv=document.getElementById('demoCanvas'),ctx=cv.getContext('2d');
+  var W=720,H=300,dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;
+  var boxes=[].slice.call(document.querySelectorAll('#demoOpts input')),opt={};
+  function readOpts(){boxes.forEach(function(c){opt[c.dataset.k]=c.checked;});}
+  boxes.forEach(function(c){c.addEventListener('change',readOpts);});
+  function setAll(on){boxes.forEach(function(c){c.checked=on;});readOpts();}
+  document.getElementById('demoNone').addEventListener('click',function(){setAll(false);});
+  document.getElementById('demoAll').addEventListener('click',function(){setAll(true);});
+  var stopIn=document.getElementById('demoStopMs'),stopLabel=document.getElementById('demoStopLabel');
+  stopIn.addEventListener('input',function(){stopLabel.textContent=stopIn.value+' ms';});
+  var autoBox=document.getElementById('demoAuto');
+  readOpts();
+
+  var WIND=150,STRIKE=90,REC=300,TOTAL=WIND+STRIKE+REC,HIT_AT=WIND+STRIKE*0.66;
+  var PX=250,PY=205,EX=418,GROUND=240;
+  var atk=-1,hitDone=false,stop=0,trauma=0,zoom=0,flash=0,idle=0;
+  var ek=0,ev=0,parts=[],nums=[],arc=0,last=performance.now();
+
+  var ac=null;
+  function audio(){
+    if(ac)return ac;
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}
+    return ac;
+  }
+  function noise(dur,freq,type,vol){
+    var a=audio();if(!a)return;
+    var n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=buf;f.type=type;f.frequency.value=freq;g.gain.value=vol;
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();
+  }
+  function thump(){
+    var a=audio();if(!a)return;
+    var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+    o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.16);
+    g.gain.setValueAtTime(0.7,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.22);
+  }
+
+  function attack(){
+    if(atk>=0)return;
+    atk=0;hitDone=false;
+    if(opt.sfx){var a=audio();if(a&&a.state==='suspended')a.resume();noise(0.14,1800,'highpass',0.12);}
+  }
+  function hit(){
+    if(opt.react)ev=520;
+    if(opt.flash)flash=110;
+    if(opt.fx){
+      arc=1;
+      for(var i=0;i<16;i++){
+        var an=-Math.PI*0.45+Math.random()*Math.PI*0.9,sp=160+Math.random()*340;
+        parts.push({x:EX-22,y:PY-58,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-80,life:1,max:0.25+Math.random()*0.3});
+      }
+    }
+    if(opt.stop)stop=+stopIn.value;
+    if(opt.cam)trauma=1;
+    if(opt.zoom)zoom=1;
+    if(opt.ui)nums.push({x:EX+6,y:PY-120,t:0,v:Math.floor(80+Math.random()*40)});
+    if(opt.sfx){thump();noise(0.09,900,'lowpass',0.35);}
+  }
+  function ease(t){return t*t*(3-2*t);}
+  function swordAngle(){
+    var rest=-0.95,back=-2.35,end=0.75;
+    if(atk<0)return rest;
+    if(atk<WIND)return rest+(back-rest)*ease(atk/WIND);
+    if(atk<WIND+STRIKE)return back+(end-back)*((atk-WIND)/STRIKE);
+    return end+(rest-end)*ease((atk-WIND-STRIKE)/REC);
+  }
+  function lean(){
+    if(atk<0)return 0;
+    if(atk<WIND)return -8*ease(atk/WIND);
+    if(atk<WIND+STRIKE)return -8+26*((atk-WIND)/STRIKE);
+    return 18*(1-ease((atk-WIND-STRIKE)/REC));
+  }
+  function capsule(x,y,w,h,fill){
+    ctx.fillStyle=fill;ctx.beginPath();
+    var r=w/2;
+    ctx.moveTo(x-r,y-h+r);ctx.arc(x,y-h+r,r,Math.PI,0);ctx.lineTo(x+r,y-r);ctx.arc(x,y-r,r,0,Math.PI);ctx.closePath();ctx.fill();
+  }
+  function frame(now){
+    var dt=Math.min(50,now-last);last=now;
+    var sdt=dt;
+    if(stop>0){stop-=dt;sdt=0;}
+    var s=sdt/1000;
+    if(atk>=0){
+      atk+=sdt;
+      if(!hitDone&&atk>=HIT_AT){hitDone=true;hit();}
+      if(atk>=TOTAL){atk=-1;idle=0;}
+    }else if(autoBox.checked){idle+=dt;if(idle>450)attack();}
+    // 敵人擊退：彈簧拉回原位
+    ev+=(-ek*38-ev*9)*s;ek+=ev*s;
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];p.x+=p.vx*s;p.y+=p.vy*s;p.vy+=900*s;p.life-=s/p.max;
+      if(p.life<=0)parts.splice(i,1);
+    }
+    arc=Math.max(0,arc-s*5);
+    for(i=nums.length-1;i>=0;i--){nums[i].t+=dt/700;if(nums[i].t>=1)nums.splice(i,1);}
+    trauma=Math.max(0,trauma-dt/280);
+    zoom=Math.max(0,zoom-dt/320);
+    flash=Math.max(0,flash-dt);
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#1b2530';ctx.fillRect(0,0,W,H);
+    ctx.save();
+    var z=1+0.09*zoom*zoom,sh=trauma*trauma*14;
+    ctx.translate(W/2,H/2);ctx.scale(z,z);
+    ctx.translate(-W/2+(Math.random()*2-1)*sh-18*zoom,-H/2+(Math.random()*2-1)*sh*0.7);
+    // 地面
+    ctx.fillStyle='#24313d';ctx.fillRect(-100,GROUND,W+200,H);
+    ctx.strokeStyle='#3a4b5a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-100,GROUND);ctx.lineTo(W+100,GROUND);ctx.stroke();
+    // 敵人
+    var ex=EX+ek,ey=GROUND;
+    if(opt.hshake&&stop>0){ex+=(Math.random()*2-1)*6;ey+=(Math.random()*2-1)*3;}
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(ex,GROUND+4,30,7,0,0,Math.PI*2);ctx.fill();
+    capsule(ex,ey,52,112,flash>0?'#ffffff':'#e0605d');
+    capsule(ex-6,ey-70,14,22,flash>0?'#ffffff':'#f1908c');
+    // 玩家
+    var px=PX+lean();
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(px,GROUND+4,28,7,0,0,Math.PI*2);ctx.fill();
+    capsule(px,GROUND,48,104,'#3f8fe0');
+    // 劍
+    var ang=swordAngle();
+    ctx.save();ctx.translate(px+14,PY-58);ctx.rotate(ang);
+    ctx.fillStyle='#8a97a3';ctx.fillRect(-6,-5,22,10);
+    ctx.fillStyle='#eef3f7';ctx.fillRect(16,-4,128,8);
+    ctx.restore();
+    // 斬擊弧線
+    if(arc>0){
+      ctx.strokeStyle='rgba(255,214,140,'+arc+')';ctx.lineWidth=5+6*arc;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(px+14,PY-58,150,-1.25,0.5);ctx.stroke();
+    }
+    // 粒子
+    for(i=0;i<parts.length;i++){
+      p=parts[i];ctx.fillStyle='rgba(255,'+Math.floor(170+70*p.life)+',90,'+Math.max(0,p.life)+')';
+      ctx.fillRect(p.x-3,p.y-3,6,6);
+    }
+    // 傷害數字
+    ctx.textAlign='center';ctx.font='bold 26px Segoe UI,Microsoft JhengHei,sans-serif';
+    for(i=0;i<nums.length;i++){
+      var n=nums[i],pop=1+0.5*Math.max(0,1-n.t*6);
+      ctx.save();ctx.translate(n.x,n.y-46*n.t);ctx.scale(pop,pop);
+      ctx.globalAlpha=1-n.t*n.t;ctx.lineWidth=4;ctx.strokeStyle='#1b2530';ctx.strokeText(n.v,0,0);
+      ctx.fillStyle='#ffd866';ctx.fillText(n.v,0,0);ctx.restore();
+    }
+    ctx.restore();
+    // 階段色條（不受鏡頭影響）
+    var bx=20,by=H-22,bw=W-40,bh=8,segs=[[WIND,'#5b8def','蓄力'],[STRIKE,'#f06a5d','攻擊'],[REC,'#59b88a','緩衝']],x=bx;
+    ctx.font='12px Segoe UI,Microsoft JhengHei,sans-serif';ctx.textAlign='left';
+    for(i=0;i<3;i++){
+      var w=bw*segs[i][0]/TOTAL;
+      ctx.globalAlpha=0.85;ctx.fillStyle=segs[i][1];ctx.fillRect(x,by,w-2,bh);
+      ctx.globalAlpha=1;ctx.fillStyle='#c9d6df';ctx.fillText(segs[i][2],x,by-5);x+=w;
+    }
+    if(atk>=0){ctx.fillStyle='#fff';ctx.fillRect(bx+bw*atk/TOTAL-1.5,by-4,3,bh+8);}
+    if(stop>0){ctx.fillStyle='#ffd866';ctx.textAlign='right';ctx.fillText('頓幀中',W-20,by-5);}
+    requestAnimationFrame(frame);
+  }
+  document.getElementById('demoAttack').addEventListener('click',attack);
+  cv.addEventListener('click',attack);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script id="reading-navigation">
+(() => {
+  const article=document.querySelector('article.paper,main');
+  const nav=document.querySelector('.quick-nav,nav.toc');
+  if(!article||!nav)return;
+  if(nav.matches('nav.toc'))nav.classList.add('quick-nav','sidebar');
+  const bar=document.createElement('div');bar.className='reading-bar';
+  bar.innerHTML='<span class="reading-label">整體閱讀進度</span><progress max="100" value="0" aria-label="整體閱讀進度"></progress><span class="reading-percent">0%</span>';
+  document.body.prepend(bar);
+  const progress=bar.querySelector('progress'),percent=bar.querySelector('.reading-percent');
+  const list=document.createElement('ul');list.className='nav-tree';
+  const nodes=[],headingPath=[];let headingLevel=2;
+  function makeAnchor(key){
+    let hash=2166136261;
+    for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+    const base='reading-'+hash.toString(16);let id=base,suffix=1;
+    while(document.getElementById(id))id=base+'-'+(++suffix);
+    return id;
+  }
+  for(const el of article.querySelectorAll('h2,h3,h4,h5,p,summary')){
+    if(el.closest('figure,pre,blockquote,.card'))continue;
+    const tag=el.tagName.toLowerCase();let level;
+    if(/^h[2-5]$/.test(tag)){level=+tag[1];headingLevel=level;headingPath.length=level;headingPath[level]=el.textContent.trim();}
+    else if(tag==='summary')level=Math.min(headingLevel+2,6);
+    else{
+      if(el.children.length!==1||el.firstElementChild.tagName!=='STRONG'||el.textContent.trim()!==el.firstElementChild.textContent.trim()||el.textContent.trim().length>85)continue;
+      if(el.closest('details'))continue;
+      level=Math.min(headingLevel+1,6);
+    }
+    if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+el.textContent.trim());
+    nodes.push({el,level,text:el.textContent.trim(),parents:[]});
+  }
+  const stack=[];
+  for(const node of nodes){
+    while(stack.length&&stack.at(-1).level>=node.level)stack.pop();
+    const parent=stack.at(-1);let container=list;
+    if(parent){
+      if(!parent.children){parent.children=document.createElement('ul');parent.children.id='reading-children-'+nodes.indexOf(parent);parent.li.append(parent.children);}
+      container=parent.children;node.parents=[...parent.parents,parent];
+    }
+    const li=document.createElement('li'),row=document.createElement('div'),link=document.createElement('a');
+    row.className='nav-row';link.href='#'+node.el.id;link.textContent=node.text;row.append(link);li.append(row);container.append(li);
+    Object.assign(node,{li,row,link});stack.push(node);
+  }
+  function expand(node,open){if(!node.children)return;node.children.hidden=!open;node.button.setAttribute('aria-expanded',String(open));node.button.textContent=open?'▾':'▸';}
+  for(const node of nodes){
+    if(node.children){
+      const button=document.createElement('button');button.type='button';button.className='nav-toggle';button.setAttribute('aria-label','展開或收合：'+node.text);button.setAttribute('aria-controls',node.children.id);node.button=button;node.row.prepend(button);
+      expand(node,node.level===2);button.addEventListener('click',()=>expand(node,node.children.hidden));
+    }else{const spacer=document.createElement('span');spacer.className='nav-spacer';spacer.setAttribute('aria-hidden','true');node.row.prepend(spacer);}
+  }
+  nav.replaceChildren();const title=document.createElement('p');title.className='quick-nav-title';title.textContent='本頁導覽';nav.append(title,list);
+  function reveal(target){
+    for(let p=target.parentElement;p&&p!==article;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+    if(target.tagName==='SUMMARY')target.parentElement.open=true;
+  }
+  for(const node of nodes)node.link.addEventListener('click',event=>{
+    event.preventDefault();reveal(node.el);node.parents.forEach(p=>expand(p,true));
+    history.pushState(null,'','#'+node.el.id);node.el.scrollIntoView({block:'start'});update();
+  });
+  let active=null,pending=false;
+  function update(){
+    pending=false;
+    const rect=article.getBoundingClientRect(),start=rect.top+scrollY,end=rect.bottom+scrollY-innerHeight;
+    const value=end<=start?100:Math.round(Math.max(0,Math.min(1,(scrollY-start)/(end-start)))*100);
+    progress.value=value;percent.textContent=value+'%';
+    let current=nodes[0];
+    for(const node of nodes){if(node.el.getClientRects().length&&node.el.getBoundingClientRect().top<=110)current=node;}
+    if(current&&current!==active){
+      if(active)active.link.removeAttribute('aria-current');active=current;current.link.setAttribute('aria-current','location');current.parents.forEach(p=>expand(p,true));
+      const sidebar=nav.closest('.sidebar'),r=current.link.getBoundingClientRect(),s=sidebar.getBoundingClientRect();
+      if(r.top<s.top||r.bottom>s.bottom)sidebar.scrollTop+=r.top-s.top-sidebar.clientHeight/3;
+    }
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+  function followHash(){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target&&article.contains(target)){reveal(target);requestAnimationFrame(()=>{target.scrollIntoView({block:'start'});update();});}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('hashchange',followHash);article.addEventListener('toggle',schedule,true);
+  new ResizeObserver(schedule).observe(article);update();if(location.hash)followHash();
+})();
+</script></body>
+</html>
