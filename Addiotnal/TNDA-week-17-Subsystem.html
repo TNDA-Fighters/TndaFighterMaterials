@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TNDA Week 17 補充教材｜UE5 Subsystem</title>
+<style>
+:root{--bg:#f2f0e9;--paper:#fffdf8;--ink:#172f39;--muted:#50626a;--navy:#163f50;--teal:#106c65;--mint:#dff0e9;--line:#ccd8d5;--gold:#ffd382;--rust:#a3482e;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);font:17px/1.82 "Segoe UI","Microsoft JhengHei",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.wrap{width:min(1090px,92%);margin:auto}
+header,.row,nav .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:18px 0;font-size:15px;font-weight:700}
+.brand{display:inline-flex;align-items:center;gap:12px}
+.brand b{font:900 21px/1 "Segoe UI",sans-serif;letter-spacing:.04em;color:var(--navy);border-right:1px solid #a7b8b6;padding-right:13px}
+button,summary{cursor:pointer;font:inherit;color:var(--teal);font-weight:700}
+button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:15px}
+button:hover,summary:hover{background:var(--mint)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d78e22;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:4px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#102f40;color:#fffdf8;border-radius:18px;display:flex;align-items:center}
+.hero svg{position:absolute;right:0;height:100%;width:53%;z-index:-1}
+.intro{width:59%;padding:38px 0 39px 4.6%}
+.tag,.num,.caption{font:700 14px/1.5 var(--mono);letter-spacing:.1em}
+.tag{color:var(--gold)}
+h1,h2,h3,p,figure,pre{margin:0}
+h1{font-size:clamp(36px,5.1vw,66px);line-height:1.19;letter-spacing:-.035em;margin:12px 0 14px}
+h1 span{color:#89e1c9}
+.intro p{font-size:18px;color:#e6f2f1;max-width:29em;line-height:1.75}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{display:block;text-decoration:none;padding:15px 0 12px;font-size:16px;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}
+nav a[aria-current],nav a:hover{border-color:var(--teal);color:var(--teal)}
+nav b{font:700 14px var(--mono);padding-right:8px}
+section{padding:38px 4.7% 42px;margin:24px 0;background:var(--paper);border-radius:16px;border:1px solid #dadfd8}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.4;letter-spacing:-.018em;margin-bottom:13px}
+.num{display:block;margin-bottom:9px;color:var(--teal)}
+h3{font-size:21px;line-height:1.5;margin:26px 0 8px}
+p+p{margin-top:10px}
+strong{color:var(--teal)}
+code,.path{font: .95em/1.55 var(--mono);color:#155d59;background:#eaf2ed;border-radius:4px;padding:.06em .23em}
+small,.note,.path,figcaption{font-size:15px;line-height:1.62;color:var(--muted)}
+.path{display:block;background:none;padding:0;margin-top:6px}
+.demo{background:#f4f7f3;border:1px solid var(--line);margin:22px 0;border-radius:12px;padding:22px 25px}
+.caption{color:var(--teal);letter-spacing:.05em}
+.timeline{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:8px;align-items:stretch;margin:18px 0}
+.timeline>span,.timeline>button{display:grid;align-content:center;text-align:center;border-radius:7px;padding:9px 4px;line-height:1.5}
+.timeline>button{background:var(--paper);color:var(--ink);border-color:#9fbab4;font-size:16px}
+.timeline>button[aria-pressed=true],.timeline>button:hover{color:white;background:var(--navy);border-color:var(--navy)}
+.timeline>button[aria-pressed=true]::before{content:"●";color:var(--gold);font-size:10px;position:absolute;top:50%;left:10%;transform:translateY(-50%)}
+.timeline>button{position:relative}
+.timeline .label{text-align:left;font:700 16px/1.25 var(--mono)}
+.timeline .label small{font:14px/1.5 "Microsoft JhengHei",sans-serif}
+.track{grid-column:2/-1;background:var(--teal);color:white;font-weight:bold}
+.world{background:#e1ebe9;color:var(--navy);font-weight:600}
+.world.active{background:#ffe6b3;color:#6d4316;box-shadow:inset 0 0 0 1px #e1b458}
+#result{border-top:1px solid var(--line);padding-top:14px}
+aside{padding:14px 20px;background:#fff3d8;border-left:4px solid #d1983b;margin-top:18px;border-radius:0 8px 8px 0}
+aside strong{color:#88501d}
+table{border-collapse:collapse;width:100%;text-align:left;line-height:1.62;font-size:16px;margin:18px 0}
+th,td{border-bottom:1px solid var(--line);padding:13px 14px;vertical-align:top}
+th{background:#e6eeec;color:var(--navy)}
+td:first-child{font-weight:650}
+td code{background:none;padding:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.cols>div{background:#eef4f0;padding:18px 20px;border-radius:10px}
+.cols h3{margin:0 0 6px;font-size:18px;color:var(--teal)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;background:#112f3d;padding:18px 22px;margin:14px 0}
+pre code{color:#f3f5ee;background:none;padding:0;font-size:16px}
+pre b{color:#8ce3ce}
+pre i{font-style:normal;color:#ffda92}
+ol{margin:8px 0 0;padding-left:1.5em}
+li{margin:5px 0;padding-left:4px}
+li::marker{font-weight:bold;color:var(--teal)}
+.sequence{padding:18px 0 6px}
+.sequence svg{width:100%;display:block;max-width:830px;margin:auto}
+.sequence figcaption{text-align:center;margin-top:6px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{padding:10px 6px}
+details p{padding:0 8px 12px}
+.question{margin-top:19px}
+.question b{color:var(--rust);margin-right:9px}
+.refs{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:15px}
+footer{padding:0 0 28px;font-size:14px;color:var(--muted)}
+@media screen and (min-width:681px) and (max-width:980px){
+ .hero svg{width:51%;height:auto;bottom:0}.intro{width:56%;padding-block:26px}.intro p{font-size:16px}
+}
+@media screen and (max-width:840px){
+ .intro{width:55%}
+ .timeline>button[aria-pressed=true]::before{display:none}
+ nav .wrap{gap:4px}nav a{font-size:14px}nav b{padding-right:4px}
+ .timeline .label{font-size:14px}section{padding:28px 4%}
+}
+@media screen and (max-width:680px){
+ body{font-size:16px}.wrap{width:94%}header{padding:12px 0;gap:5px;font-size:13px}.brand{gap:7px}.brand b{font-size:17px;padding-right:8px}
+ header button{font-size:13px;padding:5px 9px}.hero{display:block}.intro{width:auto;padding:22px 6% 0}.intro p{max-width:none}
+ .hero svg{position:relative;display:block;width:100%;height:auto;margin-top:-4px}h1{font-size:clamp(31px,8.8vw,47px);margin:6px 0 8px}
+ nav b{display:none}nav a{font-size:13px;padding:12px 0 10px}
+ section{margin:14px 0;padding:23px 5%}h3{font-size:19px}html{scroll-padding-top:57px}
+ .demo{padding:13px;margin:16px 0}.row{display:block}.row small{display:block;margin-top:4px}
+ .timeline{grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}.timeline .label{grid-column:1/-1;display:flex;align-items:center;gap:9px}.timeline>span,.timeline>button{font-size:14px;padding:7px 2px}
+ .timeline .empty{display:none}.track{grid-column:1/-1}.cols{grid-template-columns:1fr;gap:10px}
+ table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tr{padding:10px 0;border-top:1px solid var(--line)}td{padding:2px;border:0}td:first-child{color:var(--teal)}
+ td:nth-child(2){font-weight:600}pre{padding:14px}pre code{font-size:14px}aside{padding:12px}
+ .sequence svg{width:640px}.sequence figcaption{text-align:left}.sequence{padding-top:10px}
+ .diagram{overflow-x:auto}.sequence figcaption::before{content:"左右滑動查看循序圖。";font-weight:700}
+}
+.concept{margin:20px 0 15px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8faf6}
+.graph{overflow-x:auto}
+.graph svg{display:block;width:100%;min-width:790px;fill:var(--ink);font:19px "Segoe UI","Microsoft JhengHei",sans-serif}
+.graph .heading{font-weight:700;font-size:21px}
+.graph .type,.graph .fn{font:700 19px var(--mono),"Microsoft JhengHei",sans-serif}
+.graph .fn{font-weight:400}
+.concept figcaption{margin:10px 8px 0}
+#split h3{font-size:clamp(24px,2.8vw,31px);margin-top:36px}
+#split{scroll-margin-top:12px}
+#box-answer h3{margin:10px 0 6px}
+#box-answer .cols{margin:4px 0 22px}
+#box-answer .cols h3{margin:0 0 6px;color:var(--navy)}
+#box-answer p{padding-inline:0}
+#box-answer aside{margin:4px 0 18px}
+@page{size:A4;margin:12mm 14mm}
+@media print{
+ #split,#scope,#box-answer+.question{break-before:page}
+ #box-answer{break-inside:auto;font-size:10.2pt;line-height:1.48}
+ #box-answer h3{margin:6px 0 4px}
+ #box-answer aside{margin:4px 0}
+ .box-example{break-inside:avoid}
+ #box-answer .cols{margin:6px 0}
+ #box-answer .cols h3{font-size:11pt}
+ #life{break-before:auto;padding-top:0}
+ #split h3,#scope{margin:0 0 5px;font-size:17pt}
+ .concept{margin:6px 0;padding:4px 8px;break-inside:avoid;print-color-adjust:exact}
+ .concept figcaption{margin:3px;font-size:9.5pt;line-height:1.35}
+ .graph svg{min-width:0;max-width:164mm;margin:auto}
+ #split p,#life>p:first-of-type,#life>.concept+p{font-size:10pt;line-height:1.45}
+ body{background:white;font-size:10.8pt;line-height:1.55;color:#132f38}
+ .wrap{width:100%}nav,header button,footer,.hero svg,.demo .row small,#result,summary{display:none}
+ header{padding:0 0 8px}.hero{display:block;background:white;border-radius:0;border-block:1px solid #91a5a7}
+ .intro{width:auto;padding:12px 0}.intro p{max-width:none;font-size:11pt}.hero,.intro p,.tag,h1 span{color:var(--navy)}h1{font-size:25pt;margin:4px 0}
+ section{margin:0;padding:14px 0;border:0;border-radius:0}section+section{break-before:page}
+ h2{font-size:19pt}h3{font-size:13pt;margin:14px 0 4px}h2,h3{break-after:avoid}
+ .demo,.cols,aside,table,pre,.sequence,.question,details{break-inside:avoid}
+ table,pre code,.path,small,.note,figcaption,.refs{font-size:10pt}th,td{padding:8px}
+ .demo,aside,pre,.cols>div{padding:10px 13px;margin:10px 0}
+ .timeline{margin:8px 0;gap:5px}.timeline span,.timeline button,.timeline button[aria-pressed=true]{color:var(--ink);background:white;border:1px solid #a1b6b6}
+ .timeline .empty,.timeline .label{border:none}.timeline button[aria-pressed=true]::before{display:none}
+ pre{background:white;border:1px solid var(--line);line-height:1.32}
+ pre code,pre b,pre i{color:#142d36;line-height:1.32}
+ .sequence svg{max-width:147mm}.question{margin-top:11px}details p{padding:4px 0 8px}
+ .cols,.cols>div,table{margin:6px 0}.cols>div{padding:6px 10px}
+ .timeline>span,.timeline>button{padding:4px}.timeline .label{font-size:10pt}
+ h2{margin-bottom:6px}h3{margin-top:10px}.num{margin-bottom:3px}th,td{padding:6px}
+ .sequence{padding-top:6px}.path{margin-top:2px;font-size:9pt}.cols h3{font-size:11pt}
+ #flow .note,#flow .cols{font-size:10pt}#flow .cols{line-height:1.45}
+ #cpp{font-size:10pt;line-height:1.38;zoom:.94;padding-block:0}#cpp pre{padding:6px 10px;margin:5px 0;line-height:1.16}
+ #cpp pre code{font-size:9.5pt;line-height:1.16}#cpp h3{font-size:11pt;margin:6px 0 2px}
+ #cpp details,#cpp details p{padding:2px 0}#cpp summary{display:block;font-size:10pt}
+ #cpp .note{font-size:9.5pt;line-height:1.35}#cpp p{line-height:1.35}
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+  <div class="brand"><b>TNDA</b>第 17 週　補充教材</div>
+  <button type="button" onclick="window.print()">列印教材</button>
+</header>
+<main>
+<div class="hero wrap">
+  <div class="intro">
+    <div class="tag">UE 5.8　 /　單機 3D 格鬥實作</div>
+    <h1>UE5 <span>Subsystem</span></h1>
+    <p>換了地圖，遊戲怎麼記得你選了誰？<br>跟著選角資料，認識子系統的生命週期。</p>
+  </div>
+  <svg viewBox="0 0 530 290" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102f40"/><stop offset=".45" stop-color="#26787a"/><stop offset=".85" stop-color="#ffd38c"/></linearGradient>
+      <linearGradient id="fog"><stop stop-color="#102f40"/><stop offset="1" stop-color="#102f40" stop-opacity="0"/></linearGradient>
+      <pattern id="scan" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H4" stroke="#072733" opacity=".18"/></pattern>
+      <g id="fighter" fill="#0c2636" stroke-linejoin="round">
+        <path d="M-10-116l-4-10 6-12 17-3 9 8-1 6 3 6-4 2-1 9-7 1-2 9-18-3z"/>
+        <path d="M-10-109l-13 5-8 14 5 25-6 11 5 7 33 1-3-17 11-19-2-16z"/>
+        <path d="M-25-99l-13 17 7 12 22 4 4-10-16-6 10-12M6-99l14 11 12-14 8 5-12 23-12 2-16-9"/>
+        <path d="M29-101l3-10 10-2 6 6-2 9-10 2M-10-79l11-5 7 3 1 8-11 5-7-2"/>
+        <path d="M-28-58l-10 26-20 21 1 10 22 1 2-4-10-6 22-13 10-14 23 9 9 20-1 8h30l-2-4-13-5-7-31-27-17z"/>
+        <path fill="currentColor" d="M-14-126l32-6-2 6-30 4-24-8-10-1 14-2zM-26-62l30 3 1 6-35-3-19 10-18 2 18-7zM29-102l10 5-2 5-10-6zM-9-79l5 10-6 1-4-9z"/>
+        <path fill="currentColor" opacity=".75" d="M-22-103l14-5-11 8-13 13zM5-96l10 10-5 10-2-10zM-39-30l7-19 6-1-9 20-18 15zM6-50l20 12 5 24-9-22z"/>
+      </g>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h530v290H0z"/>
+    <circle cx="303" cy="147" r="92" fill="#ffdb91"/>
+    <path fill="#f1a963" d="M213 159h180v3H213zM215 171h176v4H215zM222 184h163v6H222z"/>
+    <path fill="#c6e5cf" opacity=".48" d="M89 101h109l-40 4H67zM349 87h124l-32 3H331zM388 69h94l-53 3z"/>
+    <path fill="#467d7b" d="M0 179l82-43 60 22 39-10 107 48 53-22 19 3 103-60 67 34v105H0z"/>
+    <path fill="#22515b" d="M0 178l105-34 56 32 53 10 85 35 77-31 58-8 96-46v130H0z"/>
+    <path fill="#143845" d="M0 218l109-34 84 27 61 7 67 10 119-29 90-35v110H0z"/>
+    <path fill="url(#scan)" d="M0 0h530v250H0z"/>
+    <path fill="#0c2636" d="M0 249h530v41H0zM0 226h530v4H0zM64 204h7v47h-7zM474 204h7v47h-7z"/>
+    <path stroke="#548489" stroke-width="2" d="M0 249h530M0 257h530M0 275h530M135 249l-66 41m147-41-33 41m117-41v41m85-41 33 41m46-41 65 41"/>
+    <use href="#fighter" transform="translate(205 250) scale(1.13)" color="#69ead1"/>
+    <use href="#fighter" transform="translate(401 250) scale(-1.13 1.13)" color="#ff9563"/>
+    <path fill="#79e1c8" d="M72 31h190l8 9H72z"/><path fill="#ff9b70" d="M338 31h157v9H330z"/>
+    <text text-anchor="middle" x="300" y="43" font-family="Consolas,monospace" font-weight="bold" font-size="22" fill="#fff3d8">VS</text>
+    <path fill="url(#fog)" d="M0 0h155v290H0z"/>
+  </svg>
+</div>
+<nav aria-label="教材章節"><div class="wrap">
+  <a href="#start"><b>01</b>選角實驗</a>
+  <a href="#life"><b>02</b>生命週期</a>
+  <a href="#cpp"><b>03</b>C++ 實作</a>
+  <a href="#flow"><b>04</b>專案追蹤</a>
+  <a href="#check"><b>05</b>自我檢測</a>
+</div></nav>
+<div class="wrap">
+<section id="start">
+  <span class="num">01　/　選角實驗</span>
+  <h2>換了地圖，選角資料放哪裡？</h2>
+  <p><strong>Subsystem（子系統）是 UE 自動建立、管理生命週期的功能物件。</strong>你負責寫它要做的事，並選擇它跟著誰存活。其他物件需要這項功能時，就向它所屬的物件取得這個子系統。</p>
+  <p>假設玩家一選了角色 3，玩家二選了角色 7。選角畫面關閉後，對戰場景才要生成這兩位角色。你會把這兩個 ID 存在哪裡？</p>
+  <figure class="demo">
+    <div class="row"><span class="caption">教學模擬　/　跨地圖選角</span><small>點選地圖，比較兩種存法</small></div>
+    <div class="timeline">
+      <span class="empty"></span>
+      <button type="button" aria-pressed="true">① 選角</button>
+      <button type="button" aria-pressed="false">② 載入</button>
+      <button type="button" aria-pressed="false">③ 對戰</button>
+      <span class="label">GameInstance<small>同一次遊戲</small></span>
+      <span class="track">同一個選角子系統　·　P1 = 3　 P2 = 7</span>
+      <span class="label">World<small>目前的遊戲世界</small></span>
+      <span class="world active">世界 A</span><span class="world">世界 B</span><span class="world">世界 C</span>
+      <span class="label">GameMode<small>各世界的規則物件</small></span>
+      <span class="world active">寫入 3、7</span><span class="world">沒有舊資料</span><span class="world">沒有舊資料</span>
+    </div>
+    <figcaption id="result" aria-live="polite"><strong>選角時</strong>　把 3 和 7 同時寫進選角子系統與選角地圖的 GameMode。兩邊現在都讀得到。</figcaption>
+  </figure>
+  <p>這裡用 <code>OpenLevel</code> 整張換圖。選角的 Widget（畫面元件）可能隨介面關閉而移除，場景裡的 Actor 和 GameMode 也會隨舊世界結束。<strong>同一次遊戲的 GameInstance 仍在，放在它身上的選角子系統就能繼續提供資料。</strong></p>
+  <aside><strong>換圖和重開遊戲有什麼差別？</strong>　關閉這次遊戲，GameInstance 也會結束。若下次啟動還要記得角色，就得把 ID 寫入存檔，並在下次啟動時讀回。</aside>
+  <div id="split">
+    <h3>當 GameInstance 越來越肥</h3>
+    <p>直接把兩個角色 ID 存進 GameInstance 當然可以。接著，音樂要跨地圖播放，存檔、查表和對戰流程也要跨地圖使用。每多一項功能，就往同一個類別加幾個函式。最後，改音樂和改傷害表的人都得打開同一個檔案。</p>
+    <figure class="concept">
+      <div class="graph">
+        <svg viewBox="0 0 980 338" role="img" aria-labelledby="split-title">
+          <title id="split-title">拆分前，五種功能都寫在 GameInstance 裡。拆分後，五個子系統各自負責一項工作，都跟著同一個 GameInstance 存活。</title>
+          <text x="18" y="28" class="heading" fill="#9b402b">拆分前　全部寫在一起</text>
+          <text x="500" y="28" class="heading" fill="#106c65">拆分後　使用 Subsystem 拆分責任</text>
+          <rect x="18" y="50" width="360" height="274" rx="12" fill="#fff2e5" stroke="#cf896a"/>
+          <text x="198" y="84" text-anchor="middle" class="type">GameInstance</text>
+          <path d="M18 101H378 M40 145H356 M40 189H356 M40 233H356 M40 277H356" stroke="#e0b7a3"/>
+          <path d="M402 187H467M454 174L467 187 454 200" stroke="#647c7d" stroke-width="4" fill="none"/>
+          <rect x="498" y="50" width="246" height="45" rx="9" fill="#173f50"/>
+          <text x="621" y="79" text-anchor="middle" class="type" fill="white">GameInstance</text>
+          <path d="M524 95V306M524 122H559M524 168H559M524 214H559M524 260H559M524 306H559" stroke="#237b73" stroke-width="2.5" fill="none"/>
+          <text x="46" y="130">選角</text><text x="124" y="130" class="fn">SelectCharacter()</text>
+          <rect x="559" y="103" width="405" height="38" rx="7" fill="#def0e9" stroke="#96c4b9"/>
+          <text x="578" y="129" class="type" fill="#10645d">SelectionSubsystem</text><text x="898" y="129">選角</text>
+          <text x="46" y="174">音樂</text><text x="124" y="174" class="fn">PlayBGM()</text>
+          <rect x="559" y="149" width="405" height="38" rx="7" fill="#def0e9" stroke="#96c4b9"/>
+          <text x="578" y="175" class="type" fill="#10645d">AudioSubsystem</text><text x="898" y="175">音樂</text>
+          <text x="46" y="218">存檔</text><text x="124" y="218" class="fn">SaveGameData()</text>
+          <rect x="559" y="195" width="405" height="38" rx="7" fill="#def0e9" stroke="#96c4b9"/>
+          <text x="578" y="221" class="type" fill="#10645d">SaveSubsystem</text><text x="898" y="221">存檔</text>
+          <text x="46" y="262">查表</text><text x="124" y="262" class="fn">FindDamageData()</text>
+          <rect x="559" y="241" width="405" height="38" rx="7" fill="#def0e9" stroke="#96c4b9"/>
+          <text x="578" y="267" class="type" fill="#10645d">DataTableSubsystem</text><text x="898" y="267">查表</text>
+          <text x="46" y="306">流程</text><text x="124" y="306" class="fn">StartMatch()</text>
+          <rect x="559" y="287" width="405" height="38" rx="7" fill="#def0e9" stroke="#96c4b9"/>
+          <text x="578" y="313" class="type" fill="#10645d">GameFlowSubsystem</text><text x="898" y="313">流程</text>
+        </svg>
+      </div>
+      <figcaption>設計範例。左圖把五種工作放進一個類別，右圖讓每個子系統各管一件事。</figcaption>
+    </figure>
+    <p><strong>假設要讓背景音樂淡出，你會改哪裡？</strong> 拆分後，只要編輯 <code>AudioSubsystem</code>。選角和查表的程式碼都可以保持原樣。五個子系統仍跟著同一個 GameInstance 跨過換圖。</p>
+  </div>
+</section>
+
+<section id="life">
+  <span class="num">02　/　生命週期</span>
+  <h2>Subsystem 最重要的觀念是生命週期</h2>
+  <p>從物件建立到結束的這段時間，就叫做<strong>生命週期</strong>。假設遊戲從主選單進入對戰，打完再回到主選單。沿著圖上的兩條虛線往下看，哪些物件換了一份？</p>
+  <figure class="concept">
+    <div class="graph">
+      <svg viewBox="0 0 980 502" role="img" aria-labelledby="life-title life-desc">
+        <title id="life-title">從啟動到關閉遊戲的八列生命週期時間軸</title>
+        <desc id="life-desc">GameInstance 和選角子系統跨越兩次換圖。玩家一全程都在，因此同一個 LocalPlayer 和他的 UI 子系統也跨越兩次換圖。兩次換圖都會換掉 World、GameMode 和 WorldSubsystem。戰鬥角色只在對戰期間存在。</desc>
+        <text x="12" y="28" class="heading">時間</text>
+        <path d="M75 21H965L953 14M965 21L953 28" fill="none" stroke="#173f50" stroke-width="2.5"/>
+        <g text-anchor="middle" font-weight="700">
+          <text x="265" y="53">啟動</text><text x="490" y="53">進入對戰</text><text x="715" y="53">返回選單</text><text x="940" y="53">關閉</text>
+        </g>
+        <path d="M265 63V494M940 63V494" stroke="#95aba9" stroke-width="2"/>
+        <path d="M490 63V494M715 63V494" stroke="#a3482e" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M5 329H968" stroke="#bfcfce"/>
+        <text x="12" y="101" class="type">GameInstance</text>
+        <rect x="265" y="77" width="675" height="37" rx="6" fill="#106c65"/>
+        <text x="602.5" y="102" text-anchor="middle" font-weight="600" fill="#fff">同一個 GameInstance</text>
+        <text x="12" y="151" class="type">LocalPlayer</text>
+        <rect x="265" y="127" width="675" height="37" rx="6" fill="#45588c"/>
+        <text x="602.5" y="152" text-anchor="middle" font-weight="600" fill="#fff">玩家一的 LocalPlayer</text>
+        <text x="12" y="201" class="type">World</text>
+        <rect x="271" y="177" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="377.5" y="202" text-anchor="middle" font-weight="600">主選單 A</text>
+        <rect x="496" y="177" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="602.5" y="202" text-anchor="middle" font-weight="600">對戰場景 B</text>
+        <rect x="721" y="177" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="827.5" y="202" text-anchor="middle" font-weight="600">主選單 C</text>
+        <text x="12" y="251" class="type">GameMode</text>
+        <rect x="271" y="227" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="377.5" y="252" text-anchor="middle" font-weight="600">EntryMode A</text>
+        <rect x="496" y="227" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="602.5" y="252" text-anchor="middle" font-weight="600">FightingMode B</text>
+        <rect x="721" y="227" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="827.5" y="252" text-anchor="middle" font-weight="600">EntryMode C</text>
+        <text x="12" y="301" class="type">戰鬥角色</text>
+        <rect x="496" y="277" width="213" height="37" rx="6" fill="#ffda90"/>
+        <text x="602.5" y="302" text-anchor="middle" font-weight="600">生成 → 離場</text>
+        <text x="12" y="362" class="type">GameInstanceSubsystem</text>
+        <rect x="265" y="338" width="675" height="37" rx="6" fill="#106c65"/>
+        <text x="602.5" y="363" text-anchor="middle" font-weight="600" fill="#fff">同一個選角子系統</text>
+        <text x="12" y="412" class="type">LocalPlayerSubsystem</text>
+        <rect x="265" y="388" width="675" height="37" rx="6" fill="#45588c"/>
+        <text x="602.5" y="413" text-anchor="middle" font-weight="600" fill="#fff">玩家一的 UI 子系統</text>
+        <text x="12" y="462" class="type">WorldSubsystem</text>
+        <rect x="271" y="438" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="377.5" y="463" text-anchor="middle" font-weight="600">實例 A</text>
+        <rect x="496" y="438" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="602.5" y="463" text-anchor="middle" font-weight="600">實例 B</text>
+        <rect x="721" y="438" width="213" height="37" rx="6" fill="#dce9ee"/>
+        <text x="827.5" y="463" text-anchor="middle" font-weight="600">實例 C</text>
+      </svg>
+    </div>
+    <figcaption>假設玩家一全程都在，遊戲用 OpenLevel 整張換圖，圖中省略載入過程。每段色條代表一個實例，A、B、C 代表先後建立的不同實例。</figcaption>
+  </figure>
+  <p><strong>回到同一張主選單，還是原來的物件嗎？</strong> 前後都叫 EntryMode，第一次是 A，回來時已經是 C。看最後三列，WorldSubsystem 也跟著 World 換了兩次。</p>
+  <p><strong>另外兩條都能跨圖，差在哪裡？</strong> 選角子系統由這次遊戲的玩家共用，UI 子系統則跟著各自的 LocalPlayer。若玩家二中途加入，遊戲為他建立第二個 LocalPlayer 時，他才會有自己的一份 UI 子系統。</p>
+  <h3 id="scope">誰共用這份資料？什麼時候可以清掉？</h3>
+  <p>選擇繼承哪一種 Subsystem，就決定這個功能跟著誰存活。</p>
+  <table>
+    <thead><tr><th>服務範圍</th><th>繼承的基底類別</th><th>格鬥遊戲中的例子</th></tr></thead>
+    <tbody>
+      <tr><td>同一次遊戲</td><td><code>UGameInstanceSubsystem</code></td><td>跨地圖的選角資料、進入對戰的請求。</td></tr>
+      <tr><td>一個遊戲世界</td><td><code>UWorldSubsystem</code></td><td>追蹤這個世界還剩多少可破壞的木箱。</td></tr>
+      <tr><td>一位本機玩家</td><td><code>ULocalPlayerSubsystem</code></td><td>管理這位玩家的操作配置和 UI。</td></tr>
+      <tr><td>整個引擎</td><td><code>UEngineSubsystem</code></td><td>記錄引擎執行期間的效能統計。</td></tr>
+      <tr><td>編輯器</td><td><code>UEditorSubsystem</code></td><td>批次檢查角色資產的編輯器工具。</td></tr>
+    </tbody>
+  </table>
+  <p>這週先掌握前三種。若只是在同一個 World 重開回合，World 並沒有換掉。需要重新計算的箱子數量，仍要由遊戲在回合開始時重設。</p>
+  <h3>同一種子系統，整個程式只有一份嗎？</h3>
+  <p>傳統的 Singleton（單例）常用來讓整個程式共用一個物件。Subsystem 的數量要看<strong>有幾個所屬物件</strong>。假設同一場遊戲真的建立了兩個 LocalPlayer，每一位本機玩家就能取得自己那一份輸入服務。</p>
+  <div class="cols">
+    <div><h3>一個 GameInstance</h3>兩位玩家讀到同一個 GameFlow。遊戲只需要處理一筆進場請求。</div>
+    <div><h3>兩個 LocalPlayer</h3>玩家一和玩家二各有一個輸入子系統。各自調整按鍵時，可以分開管理。</div>
+  </div>
+  <p class="note">兩名場上角色不一定代表兩個 LocalPlayer。玩家對 CPU 時，電腦控制的對手不需要第二位本機玩家。編輯器同時執行多個遊戲實例時，每個實例也有自己的 GameInstance。</p>
+  <h3>角色的血量也交給 Subsystem 嗎？</h3>
+  <table>
+    <thead><tr><th>物件類型</th><th>誰擁有狀態</th><th>怎麼分工</th></tr></thead>
+    <tbody>
+      <tr><td>Actor</td><td>世界裡的個別物件</td><td>在擂台上生成兩名戰鬥角色，各有自己的位置。</td></tr>
+      <tr><td>ActorComponent</td><td>附在某個 Actor 上的元件</td><td>每位角色可各有一個血量元件，分別記錄 100 和 80 點生命值。</td></tr>
+      <tr><td>Subsystem</td><td>所屬範圍內的共用服務</td><td>兩名角色同時查詢招式傷害時，都能使用同一份表格服務。</td></tr>
+    </tbody>
+  </table>
+  <aside><strong>實作提醒</strong>　Actor 可以放進關卡，元件可附在 Actor 上。Subsystem 由 UE 建立，無須放進場景。一般 Subsystem 也不會自動每幀執行 Tick。</aside>
+</section>
+
+<section id="cpp">
+  <span class="num">03　/　C++ 實作</span>
+  <h2>寫一次選角資料，在另一張地圖讀回</h2>
+  <p>以下是獨立的教學範例。假設已備妥選角和對戰地圖，兩邊的 GameMode 都能取得有效的 GameInstance。角色 ID 用整數表示，<code>-1</code> 表示還沒選。</p>
+  <h3>第一步　宣告選角子系統</h3>
+  <p>在遊戲模組中建立 <code>FighterSelectionSubsystem.h</code>。留意繼承的類別，它讓選角資料能跟著 GameInstance 留下來。</p>
+  <pre><code class="language-cpp">#pragma once
+#include "CoreMinimal.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "FighterSelectionSubsystem.generated.h"
+
+UCLASS()
+class UFighterSelectionSubsystem : public <b>UGameInstanceSubsystem</b>
+{
+    GENERATED_BODY()
+
+public:
+    <i>int32</i> Player1CharacterId = -1;
+    <i>int32</i> Player2CharacterId = -1;
+};</code></pre>
+  <p>UE 會自動建立符合條件的子系統，不必自己呼叫 <code>NewObject</code>。需要在啟用時做準備或結束時清理，可分別覆寫 <code>Initialize()</code> 與 <code>Deinitialize()</code>。</p>
+  <h3>第二步　在選角地圖確認角色，再切換地圖</h3>
+  <p class="note">下列片段放在 GameMode 的成員函式裡。使用時引入選角子系統的標頭、<code>Engine/GameInstance.h</code> 與 <code>Kismet/GameplayStatics.h</code>。</p>
+  <pre><code class="language-cpp">UGameInstance* GI = GetGameInstance();
+auto* Selection = GI-&gt;<b>GetSubsystem&lt;UFighterSelectionSubsystem&gt;()</b>;
+if (Selection)
+{
+    Selection-&gt;Player1CharacterId = <i>3</i>;
+    Selection-&gt;Player2CharacterId = <i>7</i>;
+    UGameplayStatics::OpenLevel(this, TEXT("Stage1"));
+}</code></pre>
+  <p><code>GetGameInstance()</code> 先找到這次遊戲的管理物件。<code>GetSubsystem&lt;T&gt;()</code> 再依尖括號內的型別查詢既有物件。<code>auto*</code> 讓編譯器推導指標型別，<code>if</code> 確認取得物件後才使用它。</p>
+  <h3>第三步　在對戰地圖的 BeginPlay 讀回</h3>
+  <pre><code class="language-cpp">auto* Selection = GetGameInstance()
+    -&gt;<b>GetSubsystem&lt;UFighterSelectionSubsystem&gt;()</b>;
+if (Selection)
+{
+    UE_LOG(LogTemp, Display, TEXT("P1=%d P2=%d"),
+        Selection-&gt;Player1CharacterId, Selection-&gt;Player2CharacterId);
+}</code></pre>
+  <p><strong>預期在 Output Log 看到 <code>P1=3 P2=7</code>。</strong> 如果從全新遊戲直接開啟對戰地圖，沒有執行第二步，預期讀到 <code>P1=-1 P2=-1</code>。這個對照能幫你檢查寫入時機。</p>
+  <details><summary>為什麼前面有載入地圖，程式卻直接進入 Stage1？</summary><p>範例把流程縮成兩張地圖，方便檢查一次寫入與一次讀取。中間再插入載入地圖，只要沿用同一個 GameInstance，兩邊取得的選角子系統仍是同一個物件。</p></details>
+  <details><summary>可以在 Blueprint 裡操作嗎？</summary><p>可以。在兩個 ID 欄位前各加上 <code>UPROPERTY(BlueprintReadWrite, Category="Selection")</code>。編譯後，在藍圖事件圖搜尋 <code>Fighter Selection Subsystem</code>，從取得的物件拉線，設定或讀取角色 ID。原範例的普通 C++ 欄位只供 C++ 使用。</p></details>
+</section>
+
+<section id="flow">
+  <span class="num">04　/　專案追蹤</span>
+  <h2>主選單結束了，誰還記得對戰請求？</h2>
+  <p>回到 TndaFighter 的 <code>week-17</code> 版本。實際流程是主選單（entry）→ 載入（loading）→ 對戰（stage1）→ 主選單。這次跨地圖傳遞的是<strong>進入對戰的請求</strong>。</p>
+  <figure class="sequence">
+    <div class="diagram" tabindex="0" role="region" aria-label="對戰請求循序圖">
+    <svg viewBox="0 0 816 290" role="img" aria-labelledby="seq-title">
+      <title id="seq-title">主選單向 GameFlow 發起請求。換圖後載入關卡向同一個 GameFlow 確認請求，收到 true 後開始準備。</title>
+      <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#126c65"/></marker></defs>
+      <g fill="#e2ece9"><rect x="8" width="168" height="42" rx="8"/><rect x="640" width="168" height="42" rx="8"/></g>
+      <rect x="319" width="178" height="42" fill="#126c65" rx="8"/>
+      <g stroke="#7f999c" stroke-width="2" stroke-dasharray="5 5"><path d="M92 42V117M724 139V281"/></g>
+      <path stroke="#126c65" stroke-width="3" d="M408 42V281"/>
+      <g font-family="Segoe UI,Microsoft JhengHei,sans-serif" fill="#173f50" text-anchor="middle" font-size="18">
+        <g font-weight="700"><text x="92" y="28">主選單 GameMode</text><text x="408" y="28" fill="#fff">GameFlow</text><text x="724" y="28">載入 GameMode</text></g>
+        <text x="250" y="75">① BeginMatchFromEntry()</text>
+        <text x="566" y="79" fill="#126c65">bMatchRequestActive = true</text>
+        <rect x="10" y="105" width="796" rx="6" height="35" fill="#ffefcb"/>
+        <text x="408" y="129" fill="#78501a">② OpenLevel 切換到 loading，保留同一個 GameFlow</text>
+        <text x="565" y="169">③ IsMatchRequestActive()</text>
+        <text x="565" y="211">回傳 true</text>
+        <text x="565" y="255">④ BeginLoadingPreparation()</text>
+      </g>
+      <g stroke="#126c65" stroke-width="2" marker-end="url(#arr)">
+        <path d="M92 87H405"/><path d="M724 180H411"/><path stroke-dasharray="6 4" d="M408 222H721"/><path d="M724 266H411"/>
+      </g>
+    </svg>
+    </div>
+    <figcaption>順利進入載入關卡的路徑。兩邊的 GameMode 各自取得同一個 <code>UTndaGameFlowSubsystem</code>。</figcaption>
+  </figure>
+  <ol>
+    <li>在主選單按下「開始對戰」。主選單的 GameMode 呼叫 <code>BeginMatchFromEntry()</code>。
+      <span class="path">GameFlow/EntryGameMode.cpp · 87–88 行</span></li>
+    <li>GameFlow 接受請求，把 <code>bMatchRequestActive</code> 設為 <code>true</code>，接著開啟 loading。
+      <span class="path">GameFlow/TndaGameFlowSubsystem.cpp · 444–457 行</span></li>
+    <li>載入關卡的 GameMode 向同一個 GameInstance 取得 GameFlow，呼叫 <code>IsMatchRequestActive()</code>。
+      <span class="path">GameFlow/LoadingPrototypeGameMode.cpp · 29–43 行</span></li>
+    <li>確認請求有效後開始準備資源。進入 stage1 後，對戰的 GameMode 再向 GameFlow 查詢準備狀態。
+      <span class="path">GameFlow/LoadingPrototypeGameMode.cpp · 46 行　／　Fighting/FightingGameMode.cpp · 426–436 行</span></li>
+  </ol>
+  <aside><strong>反過來試試看</strong>　如果全新啟動時直接開啟 loading，GameFlow 可以存在，卻沒有有效請求。這時載入關卡會呼叫 <code>AbortPreparation()</code>，返回主選單。找得到服務和有沒有資料，是兩件事。</aside>
+  <h3>同一個專案裡，還有哪些子系統？</h3>
+  <div class="cols">
+    <div><h3>UTndaDataTableSubsystem</h3>玩家和 CPU 共用同一個 GameInstance 的查表服務。回主選單時會呼叫 <code>ReleasePreparedTables()</code> 釋放表格快取，服務仍然存在。<span class="path">DataTable/TndaDataTableSubsystem.h · 49 行<br>GameFlow/TndaGameFlowSubsystem.cpp · 1284 行</span></div>
+    <div><h3>UTndaUILayerStack</h3>管理一位本機玩家的 UI 層級。程式透過 <code>LocalPlayer-&gt;GetSubsystem&lt;UTndaUILayerStack&gt;()</code> 取得這位玩家的介面服務。<span class="path">UI/TndaUILayerStack.h · 50 行<br>GameFlow/EntryGameMode.cpp · 61 行</span></div>
+  </div>
+  <p class="note">程式位置從 <code>Source/TndaFighter/</code> 開始。換到其他版本時，可用上面的類別或函式名稱搜尋。</p>
+</section>
+
+<section id="check">
+  <span class="num">05　/　自我檢測</span>
+  <h2>你會把功能交給誰？</h2>
+  <p>先用一句話說出「哪些物件需要共用，到什麼時候可以清掉」，再展開答案。類別名稱想不起來時，可以回到<a href="#life">生命週期對照表</a>。</p>
+  <p class="question"><b>A　跨地圖選角</b>玩家在選角畫面決定角色，進入另一張地圖後，新的 GameMode 要讀出兩個角色 ID。哪一種子系統能保留它們？</p>
+  <details><summary>查看 A 的答案與理由</summary><p><strong>UGameInstanceSubsystem。</strong> 兩張地圖沿用同一個 GameInstance。選角時寫入的 ID 能留到對戰開始，玩家重新選角時再更新。</p></details>
+  <p class="question"><b>B　可破壞的木箱</b>場景中有 20 個木箱。多個物件要查詢剩餘數量，離開這個世界就可以清空。哪一種子系統最合適？</p>
+  <details id="box-answer">
+    <summary>查看 B 的答案與理由</summary>
+    <p>在三種常用子系統裡，我會選 <strong>UWorldSubsystem</strong>。木箱統計只對目前的 World 有意義。換到新的世界就重新統計。如果沿用原世界重開回合，仍要在重建木箱時重設數量。</p>
+    <h3>放在 GameMode 可以嗎？</h3>
+    <p><strong>可以。</strong> 假設這是一場單機挑戰，玩家要在 60 秒內打破全部 20 個木箱。若只需要一個計數器來判定勝負，直接讓 GameMode 記錄剩餘數量就夠了。</p>
+    <div class="cols">
+      <div>
+        <h3>第一層　生命週期</h3>
+        <strong>這份資料要留多久？</strong><br>
+        用 OpenLevel 整張換圖時，舊的 GameMode 和 WorldSubsystem 都會跟著舊世界結束。只看這一層，兩者都符合需求。
+      </div>
+      <div>
+        <h3>第二層　職責歸屬</h3>
+        <strong>誰該負責這件事？</strong><br>
+        限時挑戰的勝負規則歸 GameMode。若 AI 要找最近的箱子、UI 要顯示數量，其他模式也要查詢木箱，就值得把管理工作拆出來。
+      </div>
+    </div>
+    <div class="box-example">
+      <h3>兩者一起用時，誰管木箱，誰判勝負？</h3>
+      <figure class="concept">
+        <div class="graph">
+          <svg viewBox="0 0 980 328" role="img" aria-labelledby="box-title box-desc">
+            <title id="box-title">限時木箱挑戰的 GameMode 與 WorldSubsystem 分工</title>
+            <desc id="box-desc">場景中的木箱向 BoxWorldSubsystem 登記，破壞時從清單移除。BoxChallengeGameMode 向它查詢剩餘數量，再依時間和數量判斷勝負。</desc>
+            <defs>
+              <marker id="box-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#106c65"/></marker>
+              <g id="crate" stroke="#895528" stroke-linejoin="round">
+                <rect width="48" height="48" rx="3" fill="#efbd75" stroke-width="2"/>
+                <path d="M6 6H42V42H6Z M18 6V42 M30 6V42" fill="#d99750" stroke-width="1.5"/>
+                <path d="M6 6L42 42M6 42L42 6" stroke-width="8"/>
+                <path d="M6 6L42 42M6 42L42 6" stroke="#ffdb98" stroke-width="5"/>
+              </g>
+            </defs>
+            <rect x="12" y="12" width="365" height="191" rx="12" fill="#e6eef2" stroke="#94b6c7"/>
+            <rect x="603" y="12" width="365" height="191" rx="12" fill="#dff0e9" stroke="#85b9ac"/>
+            <g text-anchor="middle">
+              <text x="194" y="48" class="type" fill="#173f50">BoxChallengeGameMode</text>
+              <text x="786" y="48" class="type" fill="#106c65">BoxWorldSubsystem</text>
+              <text x="194" y="86" class="heading">管理挑戰規則</text>
+              <text x="786" y="86" class="heading">管理場上的木箱</text>
+              <text x="194" y="120">倒數 60 秒</text>
+              <text x="194" y="151">限時內清空木箱就獲勝</text>
+              <text x="194" y="182">時間到仍有木箱就失敗</text>
+              <text x="786" y="120">登記木箱，移除已破壞的木箱</text>
+              <text x="786" y="151">從清單取得剩餘數量</text>
+              <text x="786" y="182">供 AI 查詢最近的木箱</text>
+              <text x="490" y="66">查詢剩餘數量</text>
+              <text x="490" y="144">回傳數量</text>
+              <text x="192" y="263" class="heading" fill="#88501d">場景中的木箱</text>
+              <text x="192" y="295">以其中 3 個為例</text>
+              <text x="646" y="262">生成時登記，破壞時通知移除</text>
+            </g>
+            <g fill="none" stroke="#106c65" stroke-width="2.6" marker-end="url(#box-arrow)">
+              <path d="M382 80H597"/>
+              <path d="M598 158H383" stroke-dasharray="8 5"/>
+              <path d="M500 280H786V209"/>
+            </g>
+            <use href="#crate" x="312" y="252"/><use href="#crate" x="377" y="252"/><use href="#crate" x="442" y="252"/>
+          </svg>
+        </div>
+        <figcaption>設計範例。木箱清單只保留一份。GameMode 向 WorldSubsystem 查詢數量，就不用再維護第二個計數器。</figcaption>
+      </figure>
+      <p><strong>試著換一條規則。</strong> 還剩 12 秒時，最後一個木箱被打破。WorldSubsystem 回報剩下 0 個，限時挑戰的 GameMode 判定獲勝。換成自由練習模式，同樣剩下 0 個，遊戲卻可以繼續。換了規則，木箱管理的程式碼仍能沿用。</p>
+      <aside>回想前面的 <a href="#split">GameInstance 拆分圖</a>。當 GameMode 也越來越肥，可以把不同模式共用的場景功能拆到 WorldSubsystem。先看哪些工作需要共用，再決定是否多建一個類別。</aside>
+    </div>
+  </details>
+  <p class="question"><b>C　兩位本機玩家</b>遊戲建立了兩個 LocalPlayer。兩人都有自己的按鍵配置和 UI，各自調整時不能互相影響。該向誰取得服務？</p>
+  <details><summary>查看 C 的答案與理由</summary><p><strong>ULocalPlayerSubsystem。</strong> 分別向兩個 LocalPlayer 取得各自的子系統，就能隔開兩人的操作狀態。若要保留到下次啟動，再為玩家保存設定。</p></details>
+  <aside><strong>帶回第 17 週</strong>　假如要在主選單加入「限時血量戰」，試著拆開兩件事。哪個物件負責把挑戰設定帶進擂台？誰應該在每回合開始時重新設定倒數？</aside>
+  <details><summary>查看挑戰題的分工建議</summary><p>可以由 GameInstance 的子系統保留本次挑戰設定，讓新的 GameMode 在進場時讀取。每回合還剩幾秒、何時判定勝負，交給管理回合規則的 GameMode。離開挑戰時記得清除設定，避免下一場誤用。</p></details>
+  <h3>延伸閱讀</h3>
+  <p class="note">以下連結通往 Epic 官方文件，需連網開啟。教材內的圖解與練習可離線使用。</p>
+  <div class="refs">
+    <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-subsystems-in-unreal-engine?application_version=5.8">Subsystem 的建立與取用</a>
+    <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/USubsystem?application_version=5.8">USubsystem 類型</a>
+    <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UGameInstanceSubsystem?application_version=5.8">GameInstance</a>
+    <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UWorldSubsystem?application_version=5.8">World</a>
+    <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/game-mode-and-game-state-in-unreal-engine?application_version=5.8">GameMode 與遊戲規則</a>
+    <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ULocalPlayerSubsystem?application_version=5.8">LocalPlayer</a>
+    <a href="https://dev.epicgames.com/documentation/unreal-engine/saving-and-loading-your-game-in-unreal-engine?application_version=5.8">存檔與讀檔</a>
+  </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>TNDA　/　第 17 週　·　UE 5.8</span><a href="#top">回到頁首 ↑</a></div></footer>
+<script>
+const maps = document.querySelectorAll('.timeline button');
+const output = document.querySelector('#result');
+const descriptions = [
+  output.innerHTML,
+  '<strong>載入時</strong>　世界 A 結束，新的 GameMode 找不到上一張地圖的欄位值。GameInstance 仍在，選角子系統還記得 3 和 7。',
+  '<strong>對戰時</strong>　世界 C 的 GameMode 取得同一個選角子系統，讀回 P1 = 3、P2 = 7，便能依照兩個 ID 生成角色。'
+];
+maps.forEach((button, index) => button.addEventListener('click', () => {
+  maps.forEach((item, i) => item.setAttribute('aria-pressed', i === index));
+  document.querySelectorAll('.world').forEach((item, i) => item.classList.toggle('active', i % 3 === index));
+  output.innerHTML = descriptions[index];
+}));
+const links = document.querySelectorAll('nav a');
+const sections = [...document.querySelectorAll('section')];
+function markSection() {
+  const atEnd = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const current = atEnd ? sections.at(-1) : sections.filter(section => section.getBoundingClientRect().top <= 110).at(-1) || sections[0];
+  links.forEach(link => {
+    if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll', markSection, {passive:true});
+window.addEventListener('resize', markSection);
+markSection();
+let closed = [];
+window.addEventListener('beforeprint', () => {
+  closed = [...document.querySelectorAll('details:not([open])')];
+  closed.forEach(detail => detail.open = true);
+});
+window.addEventListener('afterprint', () => closed.forEach(detail => detail.open = false));
+</script>
+</body>
+</html>
