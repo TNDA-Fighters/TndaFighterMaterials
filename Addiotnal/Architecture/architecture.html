@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>探討程式架構──耦合、內聚與 Design Pattern 入門</title>
+<style>
+:root{
+  --bg:#eef2f5;--paper:#fff;--ink:#19364e;--muted:#526b7b;--line:#d5e0e6;
+  --accent:#087f8c;--accent-soft:#e0f0ed;--warn:#b25d00;--warn-soft:#fff3d8;
+  --code-bg:#f5f8fa;--chip:#e7f1f4;
+  font-family:'Microsoft JhengHei','Segoe UI',sans-serif;color:var(--ink);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a22;--paper:#16242e;--ink:#dce7ee;--muted:#9bb0bd;--line:#2a3d4a;
+  --accent:#3fc1cc;--accent-soft:#163a3d;--warn:#f0a64a;--warn-soft:#3a2c14;
+  --code-bg:#0f1c25;--chip:#1d3340;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1a22;--paper:#16242e;--ink:#dce7ee;--muted:#9bb0bd;--line:#2a3d4a;
+  --accent:#3fc1cc;--accent-soft:#163a3d;--warn:#f0a64a;--warn-soft:#3a2c14;
+  --code-bg:#0f1c25;--chip:#1d3340;color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.75;font-size:16px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ca880c;outline-offset:2px}
+.layout{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+nav.toc{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;max-height:calc(100vh - 32px);overflow:auto}
+nav.toc b{display:block;color:var(--accent);margin-bottom:6px}
+nav.toc ol{margin:0;padding-left:20px}
+nav.toc li{margin:3px 0}
+nav.toc a{text-decoration:none;color:var(--ink)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+header.hero{background:var(--paper);border-top:5px solid var(--accent);border-radius:10px;padding:24px 28px;margin-bottom:22px}
+header.hero h1{margin:0 0 6px;font-size:30px;line-height:1.35}
+.meta{color:var(--muted);font-size:14px}
+.meta span{display:inline-block;margin-right:14px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px 28px;margin-bottom:22px}
+h2{margin:0 0 12px;font-size:23px;border-left:5px solid var(--accent);padding-left:12px}
+h3{font-size:18px;margin:20px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:700}
+.tbl{overflow-x:auto}
+a.ts,button.ts{display:inline-block;font-family:Consolas,monospace;font-size:13px;background:var(--chip);border-radius:5px;padding:1px 7px;text-decoration:none;white-space:nowrap;color:var(--accent);border:0;cursor:pointer}
+a.ts:hover,button.ts:hover{background:var(--accent);color:#fff}
+.callout{background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:6px;padding:12px 16px;margin:12px 0}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:6px;padding:12px 16px;margin:12px 0}
+.warn b:first-child{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;font-size:15px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:14px/1.55 Consolas,'Microsoft JhengHei',monospace}
+code{font-family:Consolas,monospace;font-size:.92em;background:var(--chip);border-radius:4px;padding:0 4px}
+pre code{background:none;padding:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.flow span{background:var(--chip);border-radius:6px;padding:4px 10px;font-size:14px}
+.flow i{font-style:normal;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;margin-left:4px;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+footer{color:var(--muted);font-size:13px;text-align:center}
+.theme-btn{float:right;font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+
+/* 圖片、影片 */
+figure{margin:14px 0}
+figure img,figure video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#000}
+figure img{background:var(--code-bg)}
+figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.figs figure{margin:0}
+.figs>figure:only-child{max-width:480px}
+.yt{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000}
+.yt img{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0}
+.yt::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:rgba(20,20,20,.82);color:#fff;font-size:22px;line-height:48px;text-align:center}
+.yt:hover::after{background:#c00}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt.playing::after{display:none}
+.yt.sq{aspect-ratio:1/1;max-width:420px}
+.wide{max-width:760px}
+.yt-float{position:fixed;right:16px;bottom:16px;z-index:60;width:min(440px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.yt-float[hidden]{display:none}
+.yt-float button{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:2px 10px;margin-bottom:6px;cursor:pointer;float:right}
+.yt-float .yt{clear:both}
+
+/* 互動示範 */
+.demo{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--code-bg)}
+.demo canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer;touch-action:manipulation}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.demo-row label{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;user-select:none}
+.demo-row input[type=range]{width:160px}
+.btn{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.check li{margin:5px 0}
+.src li{margin:6px 0}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;max-height:none}
+  section,header.hero{padding:18px 16px}
+  header.hero h1{font-size:24px}
+}
+
+/* reading-navigation:start */
+body{padding-top:52px}
+.reading-bar{position:fixed;inset:0 0 auto;z-index:50;height:52px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--paper);border-bottom:1px solid var(--line);box-sizing:border-box}
+.reading-label{font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap}
+.reading-percent{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;color:var(--navy)}
+.reading-bar progress{appearance:none;flex:1;min-width:0;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+.reading-bar progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.reading-bar progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.reading-bar progress::-moz-progress-bar{background:var(--teal)}
+.sidebar{top:68px;max-height:calc(100vh - 84px)}
+.quick-nav{display:block;padding:16px 10px}
+.nav-tree,.nav-tree ul{list-style:none;margin:0;padding:0}
+.nav-tree ul{margin-left:12px;padding-left:9px;border-left:1px solid var(--line)}
+.nav-tree [hidden]{display:none}
+.nav-tree li{margin:3px 0}
+.nav-row{display:flex;align-items:flex-start;gap:2px}
+.nav-toggle{flex:none;width:24px;min-height:36px;padding:5px 0;border:0;background:transparent;color:var(--navy);font-size:16px;cursor:pointer}
+.nav-spacer{flex:none;width:24px}
+.quick-nav .nav-row a{flex:1;min-width:0;min-height:0;padding:7px 6px;border:0;border-radius:5px;background:transparent;font-size:16px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.nav-tree>li>.nav-row a{font-weight:750}
+.quick-nav .nav-row a:hover,.quick-nav .nav-row a:focus-visible{background:var(--teal-soft)}
+.quick-nav .nav-row a[aria-current="location"]{background:var(--teal-soft);color:var(--navy);font-weight:750;box-shadow:inset 3px 0 var(--teal)}
+.nav-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+html:has(nav.toc){--navy:var(--ink);--teal:var(--accent);--teal-soft:var(--accent-soft)}
+html:has(nav.toc) .layout{max-width:1496px;grid-template-columns:288px minmax(0,1fr);gap:24px}
+nav.toc.sidebar{top:68px;max-height:calc(100vh - 84px);font-size:16px}
+nav.toc.sidebar .nav-tree{padding-left:0}
+html:has(nav.toc) main [id]{scroll-margin-top:76px}
+html:has(nav.toc) :is(.meta,table,a.ts,button.ts,.card p,pre,code,.flow span,.tag,footer,.theme-btn,figcaption){font-size:16px}
+html:has(nav.toc) pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{body{padding-top:0}.reading-bar{display:none}}
+/* reading-navigation:end */
+h4{margin:20px 0 8px;font-size:1rem}
+img.on-white{background:#fff;padding:10px;border-radius:6px}
+.demo-out{margin:10px 0 0;padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:2.6em}
+.demo-out b.bad{color:var(--warn)}
+.demo-row:first-child{margin-top:0}
+.ripple-svg{display:block;width:100%;height:auto;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.rp-node{cursor:pointer}
+.rp-node rect{fill:var(--chip);stroke:var(--line);stroke-width:1.5;transition:fill .15s}
+.rp-node text{fill:var(--ink);font-size:14px;font-weight:700;pointer-events:none}
+.rp-node text.sub{font-size:10.5px;font-weight:400;fill:var(--muted)}
+.rp-node:hover rect{stroke:var(--accent)}
+.rp-node.sel rect{fill:var(--accent);stroke:var(--accent)}
+.rp-node.sel text,.rp-node.sel text.sub{fill:#fff}
+.rp-node.hit rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2.5}
+.rp-edge{stroke:var(--muted);stroke-width:1.4;fill:none;opacity:.55}
+.rp-edge.hot{stroke:var(--warn);stroke-width:2.6;opacity:1}
+.rp-head{fill:var(--muted)}
+.rp-head-hot{fill:var(--warn)}
+.coh-area{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.coh-box{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;transition:opacity .2s}
+.coh-box.dim{opacity:.38}
+.coh-box.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.coh-box h5{margin:0 0 6px;font-size:.92rem;font-family:Consolas,Menlo,monospace}
+.coh-fns{display:flex;flex-wrap:wrap;gap:5px}
+.coh-fn{font-family:Consolas,Menlo,monospace;font-size:.8rem;padding:2px 7px;border-radius:5px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+.coh-fn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.obs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;margin-top:10px;align-items:stretch}
+@media(max-width:760px){.obs-grid{grid-template-columns:1fr}}
+.obs-stage{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.obs-char{align-self:center;text-align:center;font-weight:700;background:var(--accent-soft);border:2px solid var(--accent);border-radius:10px;padding:8px 22px;transition:transform .08s}
+.obs-char.shake{transform:translateX(6px) rotate(2deg);border-color:var(--warn);background:var(--warn-soft)}
+.obs-char small{font-weight:400}
+.obs-wires{display:flex;flex-direction:column;gap:6px}
+.obs-l{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--chip);font-size:.9rem;transition:background .15s}
+.obs-l .arrow{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.obs-l .say{color:var(--muted);text-align:right}
+.obs-l.fire{background:var(--warn-soft);border-color:var(--warn)}
+.obs-l.fire .say{color:var(--ink);font-weight:700}
+.obs-empty{color:var(--muted);font-size:.9rem;text-align:center;padding:6px}
+pre.obs-code{margin:0;font-size:.8rem;line-height:1.5;max-height:340px;overflow:auto}
+pre.obs-code .add{background:var(--warn-soft);display:inline-block;width:100%}
+.st-view{margin-top:10px;display:grid;gap:10px}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px}
+.st-chip{padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);font-family:Consolas,Menlo,monospace;font-size:.88rem}
+.st-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.st-chip.bad{background:var(--warn-soft);border-color:var(--warn);color:var(--ink);font-weight:700}
+.st-note{margin:0;font-size:.9rem;color:var(--muted)}
+.st-log{margin:0;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:Consolas,Menlo,monospace;font-size:.8rem;line-height:1.55;max-height:150px;overflow:auto;white-space:pre-wrap}
+.fw-svg{display:block;width:100%;height:auto}
+.fw-box{stroke:var(--line);stroke-width:1.5}
+.fw-a{fill:var(--code-bg)}
+.fw-b{fill:var(--paper)}
+.fw-chip{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.fw-node{fill:var(--chip);stroke:var(--line);stroke-width:1.2}
+.fw-t{fill:var(--ink);font-size:14px;font-weight:700}
+.fw-s{fill:var(--ink);font-size:12.5px}
+.fw-n{fill:var(--muted);font-size:11.5px}
+.fw-arrow{stroke:var(--muted);stroke-width:1.5;fill:none}
+.figs>figure.cover{max-width:250px}
+.figs>figure.cover img{border-radius:6px}
+.figs.book{grid-template-columns:minmax(0,250px) minmax(0,1fr)}
+@media(max-width:760px){.figs.book{grid-template-columns:1fr}}
+.fw-dash{stroke-dasharray:5 4}
+.uml-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.uml-hollow{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.uml-solid{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}
+.uml-open{fill:none;stroke:var(--ink);stroke-width:1.4}
+.br-dot{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.demo-right{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo-count{color:var(--muted);font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.rp-node.new rect{stroke:var(--accent);stroke-width:2.6}
+.rp-edge.new{stroke:var(--accent);stroke-width:2.4;opacity:1}
+.rp-head-new{fill:var(--accent)}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+  <b>目錄</b>
+  <ol>
+    <li><a href="#tldr">一分鐘結論</a></li>
+    <li><a href="#why">為什麼要談架構</a></li>
+    <li><a href="#coupling">耦合</a></li>
+    <li><a href="#cohesion">內聚</a></li>
+    <li><a href="#patterns">Design Pattern 是什麼</a></li>
+    <li><a href="#common">遊戲裡最常見的幾個模式</a></li>
+    <li><a href="#framework">UE 的 Gameplay Framework</a></li>
+    <li><a href="#project">回到我們的格鬥專案</a></li>
+    <li><a href="#ai">有了 AI Agent，架構還重要嗎？</a></li>
+    <li><a href="#se">軟體工程與《人月神話》</a></li>
+    <li><a href="#practice">想一想、動手做</a></li>
+    <li><a href="#sources">來源與延伸閱讀</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <button class="theme-btn" type="button" id="themeBtn">切換深淺色</button>
+  <h1>探討程式架構──耦合、內聚與 Design Pattern 入門</h1>
+  <div class="meta">
+    <span>TNDA UE5 程式設計 · 補充教材</span>
+    <span>整理日期：2026-12-31</span>
+  </div>
+  <p class="meta">引用的文章、圖片與影片，都附了原始出處的連結，完整清單在<a href="#sources">最後一節</a>。文中的時間標籤點下去，影片會從該秒數開始播放。頁面裡有五個可以操作的小示範，建議邊讀邊玩。</p>
+</header>
+
+<section id="tldr">
+  <h2>1. 一分鐘結論</h2>
+  <ul>
+    <li><b>架構是為了「改」。</b>程式寫完第一版不難，難的是之後要加功能、修 bug 的時候，不必把整個專案重讀一遍。</li>
+    <li><b>目標是低耦合、高內聚。</b>耦合看的是兩段程式有多「綁在一起」：改 A 就得跟著改 B，耦合就高。內聚看的是一個類別裡的東西是不是「屬於同一件事」。</li>
+    <li><b>Design Pattern 是前人整理好的常見解法，也是共通語言。</b>你們其實已經用過了：Delegate、DataTable、StateTree、Component、Subsystem，都是模式在 UE 裡的樣子。</li>
+    <li><b>不要為了用模式而用模式。</b>每多一層抽象都有成本。先讓遊戲動起來，在真的會變動的地方再解耦。</li>
+    <li><b>生命週期也是架構的一部分。</b>要找別人等 BeginPlay，訂閱了就要在 EndPlay 取消，跨地圖的資料放在活得夠久的地方。</li>
+    <li><b>有了 AI Agent，架構一樣重要。</b>AI 讓「寫」變便宜，但它也要先讀懂才能改；耦合高的程式，AI 一樣容易改壞。</li>
+  </ul>
+</section>
+
+<section id="why">
+  <h2>2. 為什麼要談架構</h2>
+  <p>專案的功能越多，「加一個新東西」花的時間越長，而且時間大多不是花在寫，而是花在<b>找</b>和<b>讀</b>：要改哪裡、改了會不會弄壞別的地方。</p>
+  <p>《Game Programming Patterns》的作者 Robert Nystrom 對「好架構」的描述是：</p>
+  <div class="callout">「對我來說，好的設計是：當我要做一個修改時，整個程式就像是早就為了這個修改而準備好的一樣。」<br><span class="meta">Robert Nystrom，<a href="https://gameprogrammingpatterns.com/architecture-performance-and-games.html" target="_blank" rel="noopener">Game Programming Patterns：Architecture, Performance, and Games</a>（本頁譯文為自行翻譯）</span></div>
+  <p>他接著把這句話拆開：</p>
+  <ul>
+    <li><b>架構談的是變動。</b>如果程式永遠不用再改，它的設計好不好根本不重要。衡量設計的方式，是看它多容易接受修改。</li>
+    <li><b>改程式之前要先讀懂程式。</b>這一步常常最花時間。所以架構的一大目標，是<b>減少你動手之前必須先放進腦袋裡的東西</b>。</li>
+    <li><b>解耦就是為了這件事。</b>兩段程式如果耦合，你就無法只理解其中一段；把它們解開，就能各自獨立思考。</li>
+  </ul>
+
+  <h3>架構也有成本</h3>
+  <p>同一篇文章也提醒了另一面，這一點和「學會模式」同樣重要：</p>
+  <ul>
+    <li><b>每一層抽象都是在賭未來。</b>你加了介面、加了擴充點，是在猜之後會需要這個彈性。猜對了省時間，猜錯了就是多出一堆要維護的程式碼。</li>
+    <li><b>過度設計一樣難讀。</b>到處都是介面和抽象類別時，要找到「真正做事的那一行」反而更久。</li>
+    <li><b>原型可以亂寫，但要丟得掉。</b>只是想試試某個玩法好不好玩，不需要先設計得很漂亮；但如果這段程式之後會留下來，就要回頭整理。</li>
+  </ul>
+  <div class="warn"><b>先記住這句：</b>Nystrom 的經驗是「把好玩的遊戲變快，比把快的遊戲變好玩容易」。架構是為了讓你能快速嘗試，不是目的本身。</div>
+
+  <h3 id="demo-ripple-title">動手試試：耦合是怎麼長出來的</h3>
+  <p>沒有人一開始就想把程式寫成一團。耦合是<b>一個功能一個功能加上去</b>的時候，每次都選了「當下最方便的寫法」累積出來的。下面用同一個專案、同樣的功能順序，比較兩種寫法。箭頭「A → B」代表 A 的程式碼裡直接用到了 B。</p>
+  <div class="demo" id="demoRipple">
+    <div class="demo-row">
+      <label><input type="radio" name="rippleMode" value="tight" checked> 互相直接呼叫</label>
+      <label><input type="radio" name="rippleMode" value="loose"> 透過事件與介面</label>
+      <span class="demo-right"><span class="demo-count" id="rippleCount"></span><button class="btn primary" type="button" id="rippleNext">＋ 加下一個功能</button><button class="btn" type="button" id="rippleReset">重來</button></span>
+    </div>
+    <svg viewBox="0 0 720 320" role="img" aria-label="類別相依關係圖" class="ripple-svg"></svg>
+    <p class="demo-out" id="rippleOut"></p>
+  </div>
+  <ul>
+    <li>按右上角的「加下一個功能」，一次加一個類別或一條線，就像專案一週一週長大。每一步都看起來很合理，沒有哪一步是「寫錯」的。</li>
+    <li>加到一半時切換兩種寫法比較：同一個功能，線是從哪裡指向哪裡？</li>
+    <li>全部加完後，在「互相直接呼叫」的版本裡點「血條 UI」：明明只是改介面，卻有一大片要跟著檢查。</li>
+    <li>切到「透過事件與介面」再點一次「血條 UI」：沒有人認識它，改它不會影響任何人。</li>
+    <li>注意第二個版本<b>不是沒有箭頭</b>。解耦不是讓類別彼此完全不認識，而是讓箭頭<b>只指向一個方向</b>，而且指向比較穩定、不常改的東西。</li>
+  </ul>
+  <div class="callout"><b>耦合就是這樣產生的。</b>回頭看「互相直接呼叫」的每一步：角色受傷時順手更新血條、順手播音效、趕時間直接去改顏色，沒有哪一步是錯的，每一步都只多一兩行。但線只會增加、不會自己消失，等到發現「改一個地方要檢查一大片」的時候，已經是八步之後了。所以要看的是<b>每加一個功能時，線是從誰指向誰</b>。</div>
+</section>
+
+<section id="coupling">
+  <h2>3. 耦合（Coupling）</h2>
+  <p><b>耦合是兩段程式互相依賴的程度。</b>Nystrom 給了兩個很好用的判斷方式：</p>
+  <div class="grid">
+    <div class="card"><h3>讀的時候</h3><p>不先看懂 B，就看不懂 A，那 A 和 B 就是耦合的。</p></div>
+    <div class="card"><h3>改的時候</h3><p>改了 A，B 也必須跟著改，那 A 和 B 就是耦合的。</p></div>
+  </div>
+  <p style="margin-top:14px">耦合不可能是零，完全不相依的程式什麼事都做不了。問題在於<b>不必要的</b>耦合：兩個本來沒關係的東西被綁在一起。</p>
+
+  <h3>最常見的錯誤：敵人直接去改 UI</h3>
+  <p>Ali Elzoheiry 的這支影片用一個很典型的情境開場（<a class="ts" href="https://www.youtube.com/watch?v=YFtLd-bKl-U&amp;t=51s" target="_blank" rel="noopener">0:51</a>）：畫面上要顯示「剩餘敵人數」，敵人死掉時數字要減一。最直覺的寫法是在敵人的死亡函式裡，直接取得 UI 的參考然後改數字。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=YFtLd-bKl-U" data-yt="YFtLd-bKl-U" target="_blank" rel="noopener" aria-label="播放：The Most Common Mistake Beginners Make in Unreal Engine"><img src="assets/yt-YFtLd-bKl-U.jpg" alt="UE5 Observer Pattern 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=YFtLd-bKl-U" target="_blank" rel="noopener">The Most Common Mistake Beginners Make in Unreal Engine | UE5 Observer Pattern</a>，Ali Elzoheiry。英文，以 Blueprint 示範。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>這就是耦合</b>（<a class="ts" href="https://www.youtube.com/watch?v=YFtLd-bKl-U&amp;t=65s" target="_blank" rel="noopener">1:05</a>）。敵人的類別裡出現了 UI 的邏輯。之後想改 UI，就得連敵人一起改，反過來也是。</li>
+        <li><b>相依會累積</b>（<a class="ts" href="https://www.youtube.com/watch?v=YFtLd-bKl-U&amp;t=86s" target="_blank" rel="noopener">1:26</a>）。這種寫法越來越多之後，一個簡單的修改就可能要重寫一大塊遊戲。</li>
+        <li><b>用 Tick 一直檢查也不是好辦法</b>（<a class="ts" href="https://www.youtube.com/watch?v=YFtLd-bKl-U&amp;t=276s" target="_blank" rel="noopener">4:36</a>）。每秒檢查 60 次一個幾秒才變一次的數字，是浪費效能。</li>
+        <li><b>解法是 Observer</b>（<a class="ts" href="https://www.youtube.com/watch?v=YFtLd-bKl-U&amp;t=100s" target="_blank" rel="noopener">1:40</a>），見<a href="#observer">第 6 節</a>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>在 UE 的 C++ 裡，耦合長什麼樣子</h3>
+  <p>看到下面這些寫法時，可以停下來想一下「這兩個類別真的需要互相認識嗎」。它們不一定是錯的，但每一個都是一條相依。</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:250px">寫法</th><th>代表什麼</th></tr></thead>
+    <tbody>
+      <tr><td><code>#include "另一個類別.h"</code></td><td>這個檔案要認識對方才能編譯。對方的標頭檔一改，這個檔案也要重新編譯。</td></tr>
+      <tr><td><code>Cast&lt;AConcreteClass&gt;(Actor)</code></td><td>我假設對方「一定是這個具體類別」。換一種敵人、換一種 HUD，這行就失效。</td></tr>
+      <tr><td><code>GetAllActorsOfClass(...)</code></td><td>我不知道對方在哪，只好全場搜尋。兩邊其實沒有清楚的關係。</td></tr>
+      <tr><td>直接讀寫別人的成員變數</td><td>我依賴對方「內部怎麼存資料」，對方連改個變數名稱都會影響我。</td></tr>
+      <tr><td>藍圖或 C++ 裡的硬參照資產</td><td>載入我，就得連對方引用的資產一起載入。這是資產層面的耦合，week-17 的 Soft Reference 就是在解它。</td></tr>
+    </tbody>
+  </table>
+  </div>
+<pre><code>// 耦合高：角色受傷時，自己去找 HUD、播音效、晃鏡頭
+void AFighterCharacter::ApplyDamage(float Damage)
+{
+    Health -= Damage;
+
+    AFightHUD* HUD = Cast&lt;AFightHUD&gt;(GetWorld()-&gt;GetFirstPlayerController()-&gt;GetHUD());
+    HUD-&gt;UpdateHealthBar(this, Health);           // 角色認識 HUD
+    UGameplayStatics::PlaySound2D(this, HitSound); // 角色管音效
+    CameraManager-&gt;StartCameraShake(HitShake);     // 角色管鏡頭
+}</code></pre>
+  <p>這段程式碼能動。問題是：之後想加「受傷時手把震動」，要改角色；想換一套 HUD，要改角色；想做沒有 HUD 的訓練模式，還是要改角色。<b>角色變成每個功能都要回來改的地方。</b></p>
+  <p class="meta">想聽中文的說明，可以看 ExplainThis 的<a href="https://www.youtube.com/watch?v=vNO2arWYzi0" target="_blank" rel="noopener">〈透過「低耦合」讓程式碼更容易修改〉</a>。</p>
+</section>
+
+<section id="cohesion">
+  <h2>4. 內聚（Cohesion）</h2>
+  <p><b>內聚是一個模組（類別、元件、檔案）內部的東西，彼此有多相關。</b>一個類別裡的函式和變數都是為了同一件事存在，內聚就高；什麼都往裡面塞，內聚就低。</p>
+  <p>耦合看的是模組<b>之間</b>，內聚看的是模組<b>裡面</b>。這兩個詞是 Larry Constantine 在 1960 年代末提出的，到今天仍是評估設計最基本的兩把尺。</p>
+  <figure class="wide">
+    <img class="on-white" src="assets/wiki-coupling-vs-cohesion.svg" alt="耦合與內聚示意圖：左邊模組內部連結緊密、模組之間連結少；右邊相反" loading="lazy">
+    <figcaption>左：高內聚、低耦合（模組內部連結多，模組之間連結少）。右：低內聚、高耦合。（圖：<a href="https://commons.wikimedia.org/wiki/File:CouplingVsCohesion.svg" target="_blank" rel="noopener">Евгений Мирошниченко，Wikimedia Commons，CC0</a>）</figcaption>
+  </figure>
+
+  <h3>一個類別，一個改它的理由</h3>
+  <p>判斷內聚最實用的問法，來自 Robert C. Martin 的「單一職責原則」：<b>一個類別應該只有一個改變的理由。</b>如果「調整血條樣式」和「修改連段規則」都要打開同一個檔案，那個檔案就負責太多事了。</p>
+  <p>內聚低到極端，就是所謂的 <b>God class</b>：一個幾千行、什麼都管的類別。在 UE 專案裡，它通常是 Character 或 GameMode。</p>
+
+  <h3 id="demo-cohesion-title">動手試試：把什麼都管的角色拆開</h3>
+  <p>下面的角色類別有 12 個函式。先選一件你想修改的事，看看要讀多少函式才找得到；再按「依職責拆開」，同一件事變成只要看一小塊。</p>
+  <div class="demo" id="demoCohesion">
+    <div class="demo-row">
+      <span>我想修改：</span>
+      <label><input type="radio" name="cohTask" value="ui" checked> 血條顯示</label>
+      <label><input type="radio" name="cohTask" value="combat"> 連段規則</label>
+      <label><input type="radio" name="cohTask" value="audio"> 受擊音效</label>
+      <label><input type="radio" name="cohTask" value="move"> 移動手感</label>
+      <button class="btn primary" type="button" id="cohToggle">依職責拆開</button>
+    </div>
+    <div class="coh-area" id="cohArea"></div>
+    <p class="demo-out" id="cohOut"></p>
+  </div>
+
+  <h3>內聚和耦合是一體兩面</h3>
+  <p>「搞笑談軟工」的 Teddy 在這支短片裡提醒了一個常被忽略的觀念（<a class="ts" href="https://www.youtube.com/watch?v=CKewO09THko&amp;t=165s" target="_blank" rel="noopener">2:45</a>）：<b>內聚就是一種向心力。</b>高內聚的模組，裡面的每個物件彼此關係都很緊密，也就是模組<b>內部</b>的耦合很高。</p>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=CKewO09THko" data-yt="CKewO09THko" target="_blank" rel="noopener" aria-label="播放：內聚與耦合"><img src="assets/yt-CKewO09THko.jpg" alt="內聚與耦合 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=CKewO09THko" target="_blank" rel="noopener">內聚與耦合</a>，搞笑談軟工。中文，有字幕。</figcaption>
+    </figure>
+    <div>
+      <ul>
+        <li><b>用家庭來比喻</b>（<a class="ts" href="https://www.youtube.com/watch?v=CKewO09THko&amp;t=175s" target="_blank" rel="noopener">2:55</a>）：一家人彼此關係緊密，所以家庭的內聚力高。範圍擴大到二等親、三等親，你不可能認識每一個親戚，內聚力就下降了。</li>
+        <li><b>耦合會傳遞</b>（<a class="ts" href="https://www.youtube.com/watch?v=CKewO09THko&amp;t=127s" target="_blank" rel="noopener">2:07</a>）：樹狀結構裡，根節點一變，後面每個節點都可能受影響，這就是漣漪效應。</li>
+        <li><b>結論</b>（<a class="ts" href="https://www.youtube.com/watch?v=CKewO09THko&amp;t=349s" target="_blank" rel="noopener">5:49</a>）：耦合與內聚是一體的兩面。該緊密的東西放在一起，不該緊密的東西隔開。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>所以「高內聚、低耦合」其實是同一件事：</b>把關係緊密的東西收進同一個模組（高內聚），模組和模組之間自然就只剩少數幾條線（低耦合）。</div>
+  <p class="meta">延伸影片：ExplainThis 的<a href="https://www.youtube.com/watch?v=ZRw7taEHF58" target="_blank" rel="noopener">〈透過「高內聚」讓改動範圍降低〉</a>。</p>
+</section>
+
+<section id="patterns">
+  <h2>5. Design Pattern 是什麼</h2>
+  <p><b>Design Pattern（設計模式）是「常見問題的常見解法」。</b>它不是一段可以複製貼上的程式碼，而是一種安排類別與物件的方式。同一個模式在不同語言、不同引擎裡，寫出來的程式碼會不一樣，但想解決的問題相同。</p>
+  <p>這個詞因為 1994 年的《Design Patterns: Elements of Reusable Object-Oriented Software》而普及，四位作者常被稱為 GoF（Gang of Four）。書裡整理了 23 個模式，分成三類：</p>
+  <div class="grid">
+    <div class="card"><h3>建立型</h3><p>物件要怎麼被產生。例：Singleton、Factory、Prototype、Builder。</p></div>
+    <div class="card"><h3>結構型</h3><p>物件之間怎麼組合。例：Facade、Proxy、Adapter、Flyweight。</p></div>
+    <div class="card"><h3>行為型</h3><p>物件之間怎麼溝通、分工。例：Observer、State、Command、Iterator。</p></div>
+  </div>
+  <div class="figs" style="margin-top:14px">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=tv-_1er1mWI" data-yt="tv-_1er1mWI" target="_blank" rel="noopener" aria-label="播放：10 Design Patterns Explained in 10 Minutes"><img src="assets/yt-tv-_1er1mWI.jpg" alt="10 Design Patterns Explained in 10 Minutes 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=tv-_1er1mWI" target="_blank" rel="noopener">10 Design Patterns Explained in 10 Minutes</a>，Fireship。英文，範例是 JavaScript／TypeScript。</figcaption>
+    </figure>
+    <div>
+      <p>這支影片用 10 分鐘快速走過十個模式，適合先建立整體印象：</p>
+      <div class="flow">
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=93s" target="_blank" rel="noopener">1:33</a><span>Singleton</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=144s" target="_blank" rel="noopener">2:24</a><span>Prototype</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=226s" target="_blank" rel="noopener">3:46</a><span>Builder</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=263s" target="_blank" rel="noopener">4:23</a><span>Factory</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=295s" target="_blank" rel="noopener">4:55</a><span>Facade</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=347s" target="_blank" rel="noopener">5:47</a><span>Proxy</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=405s" target="_blank" rel="noopener">6:45</a><span>Iterator</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=477s" target="_blank" rel="noopener">7:57</a><span>Observer</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=538s" target="_blank" rel="noopener">8:58</a><span>Mediator</span>
+        <a class="ts" href="https://www.youtube.com/watch?v=tv-_1er1mWI&amp;t=589s" target="_blank" rel="noopener">9:49</a><span>State</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>模式有什麼用</h3>
+  <ul>
+    <li><b>不必重新發明。</b>「很多物件要知道某件事發生了」這種問題，前人已經解過無數次。</li>
+    <li><b>共通語言。</b>跟隊友說「這裡用 Observer」比解釋十分鐘快，讀別人的程式碼時也更容易認出結構。</li>
+    <li><b>看懂引擎。</b>UE 的 Delegate、Subsystem、Component、StateTree 都是模式的實作。認得模式，就看得懂引擎為什麼這樣設計。</li>
+  </ul>
+  <div class="warn"><b>模式是工具，不是成績。</b>學了模式之後最常見的錯誤，是到處找地方套用。先問「這裡之後會不會變、會不會有第二個、第三個」，答案是會，再考慮模式。</div>
+  <h3 id="uml">先學會看圖：UML 類別圖</h3>
+  <p>討論架構時，光用講的很難說清楚「誰認識誰」，所以工程師習慣畫圖。<b>UML</b>（Unified Modeling Language，統一塑模語言）是一套大家約定好的畫法，由 OMG 這個組織維護。設計模式的書和文章幾乎都用 UML 類別圖來說明，學會看它，等於拿到讀這些資料的鑰匙。</p>
+  <p>入門只需要認得兩件事：一個方塊代表一個類別，以及方塊之間的線各自代表什麼關係。</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 770 290" role="img" aria-label="UML 類別圖的類別方塊與六種關係線"><defs><marker id="uTri" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M0.6 0.8L11.4 6L0.6 11.2z" class="uml-hollow"/></marker><marker id="uOpen" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11.4 6L1 11" class="uml-open"/></marker><marker id="uDia" markerUnits="userSpaceOnUse" viewBox="0 0 18 12" refX="0.6" refY="6" markerWidth="18" markerHeight="12" orient="auto"><path d="M0.6 6L9 1L17.4 6L9 11z" class="uml-hollow"/></marker><marker id="uDiaF" markerUnits="userSpaceOnUse" viewBox="0 0 18 12" refX="0.6" refY="6" markerWidth="18" markerHeight="12" orient="auto"><path d="M0.6 6L9 1L17.4 6L9 11z" class="uml-solid"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="762" height="282" rx="10"/><text class="fw-t" x="130" y="30" text-anchor="middle">一個類別</text><rect class="fw-box fw-b" x="24" y="44" width="212" height="150" rx="4"/><line class="uml-line" x1="24" y1="74" x2="236" y2="74"/><line class="uml-line" x1="24" y1="124" x2="236" y2="124"/><text class="fw-t" x="130" y="64" text-anchor="middle">AFighter</text><text class="fw-s" x="36" y="94" text-anchor="start">- Health : int32</text><text class="fw-s" x="36" y="112" text-anchor="start">- State : ECombatState</text><text class="fw-s" x="36" y="144" text-anchor="start">+ ApplyDamage(Damage)</text><text class="fw-s" x="36" y="162" text-anchor="start">+ GetHealth() : int32</text><text class="fw-s" x="36" y="180" text-anchor="start"># OnKnockedOut()</text><text class="fw-n" x="24" y="216" text-anchor="start">上：類別名稱　中：成員變數　下：函式</text><text class="fw-n" x="24" y="236" text-anchor="start">+ public　- private　# protected</text><text class="fw-t" x="500" y="30" text-anchor="middle">類別之間的六種線</text><rect class="fw-node" x="266" y="48" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="66" text-anchor="middle">玩家角色</text><rect class="fw-node" x="428" y="48" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="66" text-anchor="middle">角色</text><line class="uml-line" x1="358" y1="62" x2="428" y2="62" marker-end="url(#uTri)"/><text class="fw-t" x="538" y="59" text-anchor="start">繼承</text><text class="fw-n" x="538" y="75" text-anchor="start">B 是父類別，A「是一種」B</text><rect class="fw-node" x="266" y="86" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="104" text-anchor="middle">木箱</text><rect class="fw-node" x="428" y="86" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="104" text-anchor="middle">IDamageable</text><line class="uml-line fw-dash" x1="358" y1="100" x2="428" y2="100" marker-end="url(#uTri)"/><text class="fw-t" x="538" y="97" text-anchor="start">實作</text><text class="fw-n" x="538" y="113" text-anchor="start">A 實作了 B 這個介面</text><rect class="fw-node" x="266" y="124" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="142" text-anchor="middle">Controller</text><rect class="fw-node" x="428" y="124" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="142" text-anchor="middle">HUD</text><line class="uml-line" x1="358" y1="138" x2="428" y2="138" marker-end="url(#uOpen)"/><text class="fw-t" x="538" y="135" text-anchor="start">關聯</text><text class="fw-n" x="538" y="151" text-anchor="start">A 長期持有 B 的參考</text><rect class="fw-node" x="266" y="162" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="180" text-anchor="middle">Hitbox</text><rect class="fw-node" x="428" y="162" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="180" text-anchor="middle">IDamageable</text><line class="uml-line fw-dash" x1="358" y1="176" x2="428" y2="176" marker-end="url(#uOpen)"/><text class="fw-t" x="538" y="173" text-anchor="start">相依</text><text class="fw-n" x="538" y="189" text-anchor="start">A 只是暫時用到 B</text><rect class="fw-node" x="266" y="200" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="218" text-anchor="middle">隊伍</text><rect class="fw-node" x="428" y="200" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="218" text-anchor="middle">角色</text><line class="uml-line" x1="358" y1="214" x2="428" y2="214" marker-start="url(#uDia)"/><text class="fw-t" x="538" y="211" text-anchor="start">聚合</text><text class="fw-n" x="538" y="227" text-anchor="start">A 有 B，但 B 可以獨立存在</text><rect class="fw-node" x="266" y="238" width="92" height="28" rx="6"/><text class="fw-s" x="312" y="256" text-anchor="middle">角色</text><rect class="fw-node" x="428" y="238" width="96" height="28" rx="6"/><text class="fw-s" x="476" y="256" text-anchor="middle">血量元件</text><line class="uml-line" x1="358" y1="252" x2="428" y2="252" marker-start="url(#uDiaF)"/><text class="fw-t" x="538" y="249" text-anchor="start">組合</text><text class="fw-n" x="538" y="265" text-anchor="start">A 有 B，而且 B 跟著 A 消失</text></svg>
+    <figcaption>UML 類別圖的基本記號（本頁自繪）。完整規格見 <a href="https://www.omg.org/spec/UML/" target="_blank" rel="noopener">OMG：UML 規格</a>。</figcaption>
+  </figure>
+  <ul>
+    <li><b>箭頭指向「被認識的那一方」。</b>A 指向 B，表示 A 的程式碼裡出現了 B。這和<a href="#demoRipple">第 2 節示範</a>的箭頭是同一個意思，所以一張類別圖畫出來，耦合有多高一眼就看得到。</li>
+    <li><b>實線比虛線「綁得緊」。</b>繼承和組合是最強的關係，相依最弱。想降低耦合，常見的做法就是把實線換成虛線，例如把「持有某個具體類別」改成「只依賴一個介面」。</li>
+    <li><b>不用畫得很完整。</b>UML 的規格很厚，實務上很少有人全部照做。畫圖是為了溝通，把這次要討論的幾個類別和關係畫出來就夠了。本頁自己畫的示意圖也是簡化過的。</li>
+  </ul>
+  <p>看懂之後，可以拿 <a href="#observer">6-1 Observer</a> 那張 UML 圖練習：找出哪條線是繼承、哪條是關聯，再對照文字說明。除了類別圖，另一種常見的是<b>循序圖</b>（Sequence Diagram），畫的是「誰在什麼時候呼叫誰」，<a href="../TNDA-week-17-Subsystem.html">week-17 補充教材</a>裡主選單、GameFlow、載入關卡之間的那張圖就是。</p>
+  <p class="meta">想自己畫：<a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noopener">Mermaid</a>和 <a href="https://plantuml.com/class-diagram" target="_blank" rel="noopener">PlantUML</a> 用文字就能產生類別圖，可以放進 Git 一起版本控制；<a href="https://www.drawio.com/" target="_blank" rel="noopener">draw.io</a> 則是用拖拉的方式畫。</p>
+  <h3 id="book">推薦一本中文書：《設計模式與遊戲開發的完美結合》</h3>
+  <div class="figs book">
+    <figure class="cover">
+      <img src="assets/book-design-patterns-game-dev.png" alt="《設計模式與遊戲開發的完美結合》書封" loading="lazy">
+      <figcaption>《設計模式與遊戲開發的完美結合》，蔡昇達 著，博碩文化，2016。（書封與書籍資料：<a href="https://www.kingstone.com.tw/basic/2013120365971/" target="_blank" rel="noopener">金石堂商品頁</a>）</figcaption>
+    </figure>
+    <div>
+      <p>如果想找一本中文、而且從頭到尾用遊戲當例子的設計模式書，這本很適合。作者蔡昇達在台灣遊戲業做了十年，他設計了一個叫「P級陣地」的小遊戲，把 GoF 的模式一個一個套進同一個專案裡。</p>
+      <p><b>它用的是 Unity 和 C#，不是 UE。</b>但模式談的是「類別之間怎麼分工」，和引擎無關。讀的時候把 <code>MonoBehaviour</code> 想成 Actor 或 Component、把 C# 的 <code>event</code> 想成 Delegate，內容幾乎都能直接搬過來。</p>
+      <p>這本書最值得學的是它每一章的寫法。依出版社的介紹，每個模式都照同樣的順序講：</p>
+      <ol>
+        <li>先「土法煉鋼」把遊戲需求做出來</li>
+        <li>介紹可以採用的模式，用生活實例解釋 GoF 的定義</li>
+        <li>用這個模式重構程式</li>
+        <li>用團隊對話的方式，討論日後需求變了要怎麼調整</li>
+        <li>討論它能和哪些模式搭配，以及優缺點</li>
+        <li>討論它還能用在遊戲的哪些地方</li>
+      </ol>
+      <p>先看沒有模式的寫法哪裡痛，再看模式怎麼解決，這個順序和本頁的互動示範是同一個想法。</p>
+    </div>
+  </div>
+  <p>它的目錄本身就是一張「遊戲的哪個功能適合哪個模式」的對照表。下表節錄自目錄，最右欄是你在 UE 或課程專案裡會遇到的對應情境：</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>書中章節</th><th>模式</th><th>在 UE／我們專案裡的對應</th></tr></thead>
+      <tbody>
+        <tr><td>第 3 章 遊戲場景的轉換</td><td>State 狀態</td><td>主選單、載入、對戰之間的流程切換（<a href="#state">6-2</a>）</td></tr>
+        <tr><td>第 5 章 取得遊戲服務的唯一物件</td><td>Singleton</td><td>Subsystem（<a href="#singleton">6-5</a>）</td></tr>
+        <tr><td>第 12 章 角色 AI</td><td>State 狀態</td><td>CPU 的 StateTree</td></tr>
+        <tr><td>第 16 章 遊戲數值管理功能</td><td>Flyweight 享元</td><td>多個角色共用同一份 DataTable 資料</td></tr>
+        <tr><td>第 19 章 兵營訓練單位</td><td>Command 命令</td><td>把「出哪一招」變成一筆資料（<a href="#command">6-3</a>）</td></tr>
+        <tr><td>第 21 章 成就系統</td><td>Observer 觀察者</td><td>Delegate 廣播血量、回合狀態（<a href="#observer">6-1</a>）</td></tr>
+        <tr><td>第 26 章 載入速度的最佳化</td><td>Proxy 代理</td><td>Soft Reference：先拿到「代號」，要用時才真的載入</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta">全書共 28 章，另外還涵蓋 Facade、Mediator、Bridge、Strategy、Template Method、Factory Method、Builder、Composite、Chain of Responsibility、Memento、Visitor、Decorator、Adapter 等模式。範例專案的原始碼公開在 <a href="https://github.com/sttsai/PBaseDefense_Unity3D" target="_blank" rel="noopener">GitHub：sttsai/PBaseDefense_Unity3D</a>；書籍資料與目錄可見<a href="https://www.books.com.tw/products/0010836933" target="_blank" rel="noopener">博客來</a>與<a href="https://www.kingstone.com.tw/basic/2013120365971/" target="_blank" rel="noopener">金石堂</a>的商品頁。</p>
+</section>
+
+<section id="common">
+  <h2>6. 遊戲裡最常見的幾個模式</h2>
+  <p>23 個模式不需要全背。下面這幾個在遊戲開發裡出現的頻率最高，而且課程專案裡都已經用到了。每一個都依「問題 → 做法 → 在 UE 裡的樣子」來看。</p>
+
+  <h3 id="observer">6-1 Observer（觀察者）：發生了一件事，誰想知道就自己來聽</h3>
+  <p><b>問題：</b>角色受傷時，血條要更新、要播音效、鏡頭要晃、連段數要加一。如果這些都由角色自己去呼叫，角色就得認識所有人（第 3 節的例子）。</p>
+  <p><b>做法：</b>角色只負責「廣播」一個事件：我的血量變了。誰關心這件事，誰就自己來「訂閱」。角色不知道、也不在乎有誰在聽。</p>
+  <p><b>在 UE 裡：</b>C++ 用 <b>Delegate</b>，Blueprint 用 <b>Event Dispatcher</b>，兩者是同一個東西。</p>
+<pre><code>// 角色：宣告事件，在血量改變時廣播
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChanged, float, NewHealth, float, MaxHealth);
+
+UPROPERTY(BlueprintAssignable)
+FOnHealthChanged OnHealthChanged;
+
+void AFighterCharacter::ApplyDamage(float Damage)
+{
+    Health -= Damage;
+    OnHealthChanged.Broadcast(Health, MaxHealth);   // 只說「我變了」，不管誰在聽
+}
+
+// 血條：自己來訂閱
+Fighter-&gt;OnHealthChanged.AddDynamic(this, &amp;UHealthBarWidget::HandleHealthChanged);</code></pre>
+
+  <h4 id="demo-observer-title">動手試試：加一個新功能，要改誰</h4>
+  <p>勾選想要的受擊回饋，按「受到攻擊」。然後切換兩種寫法，看右邊角色的程式碼怎麼變。</p>
+  <div class="demo" id="demoObserver">
+    <div class="demo-row">
+      <label><input type="radio" name="obsMode" value="direct" checked> 角色直接呼叫</label>
+      <label><input type="radio" name="obsMode" value="event"> 角色廣播事件</label>
+      <button class="btn primary" type="button" id="obsHit">受到攻擊</button>
+      <button class="btn" type="button" id="obsReset">補滿血</button>
+    </div>
+    <div class="demo-row" id="obsListeners">
+      <label><input type="checkbox" data-k="bar" checked> 血條 UI</label>
+      <label><input type="checkbox" data-k="sfx" checked> 受擊音效</label>
+      <label><input type="checkbox" data-k="cam"> 鏡頭震動</label>
+      <label><input type="checkbox" data-k="combo"> 連段計數</label>
+      <label><input type="checkbox" data-k="pad"> 手把震動</label>
+    </div>
+    <div class="obs-grid">
+      <div class="obs-stage">
+        <div class="obs-char" id="obsChar">角色<br><small id="obsHp">HP 100</small></div>
+        <div class="obs-wires" id="obsWires"></div>
+      </div>
+      <pre class="obs-code"><code id="obsCode"></code></pre>
+    </div>
+    <p class="demo-out" id="obsOut"></p>
+  </div>
+  <ul>
+    <li>「直接呼叫」時，每勾一個功能，角色的程式碼就多一行、多認識一個類別。</li>
+    <li>「廣播事件」時，不管勾幾個，角色的程式碼都不變。新功能寫在新功能自己的類別裡。</li>
+  </ul>
+  <div class="figs">
+    <figure>
+      <img class="on-white" src="assets/wiki-observer-uml.svg" alt="Observer 模式的 UML 類別圖" loading="lazy">
+      <figcaption>Observer 模式的 UML 類別圖：Subject 持有一串 Observer，狀態改變時逐一通知。（圖：<a href="https://commons.wikimedia.org/wiki/File:Observer_w_update.svg" target="_blank" rel="noopener">Gregorybleiker，Wikimedia Commons，CC BY-SA 4.0</a>）</figcaption>
+    </figure>
+    <div>
+      <p><b>要注意的地方：</b></p>
+      <ul>
+        <li>訂閱之後記得在物件銷毀前取消訂閱，否則事件會廣播到已經不存在的物件。</li>
+        <li>事件太多時，「這個函式到底是誰觸發的」會變得難追。Observer 適合用在兩邊<b>本來就不該互相認識</b>的地方，例如遊戲邏輯和 UI。</li>
+        <li>延伸閱讀：<a href="https://gameprogrammingpatterns.com/observer.html" target="_blank" rel="noopener">Game Programming Patterns：Observer</a>（以成就系統為例）、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/delegates-and-lambda-functions-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Delegates</a>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 id="state">6-2 State（狀態）：同一時間只會處在一個狀態</h3>
+  <p><b>問題：</b>角色可以待機、攻擊、防禦、硬直。最直覺的做法是每種狀況放一個 <code>bool</code>：<code>bIsAttacking</code>、<code>bIsBlocking</code>、<code>bIsHitStun</code>。但三個 <code>bool</code> 有八種組合，其中大部分根本不該存在（正在攻擊又同時在硬直？）。每個輸入都要寫一長串 <code>if</code> 來排除不合理的組合，漏掉一個就是 bug。</p>
+  <p><b>做法：</b>明確列出「有哪些狀態」和「哪個狀態遇到什麼事會轉到哪個狀態」。角色同一時間只會在其中一個狀態裡，不合理的組合從根本上不存在。這就是<b>有限狀態機（FSM）</b>。</p>
+<pre><code>UENUM()
+enum class EFighterState : uint8 { Idle, Attacking, Blocking, HitStun };
+
+bool AFighterCharacter::CanStartAttack() const
+{
+    return State == EFighterState::Idle;   // 一行就說清楚了
+}</code></pre>
+
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 226" role="img" aria-label="四個狀態與它們之間的轉換"><defs><marker id="mkS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="752" height="218" rx="10"/><rect class="fw-node" x="68" y="89" width="124" height="42" rx="8"/><text class="fw-t" x="130" y="106" text-anchor="middle">Neutral</text><text class="fw-n" x="130" y="122" text-anchor="middle">待機</text><rect class="fw-node" x="318" y="24" width="124" height="42" rx="8"/><text class="fw-t" x="380" y="41" text-anchor="middle">Attacking</text><text class="fw-n" x="380" y="57" text-anchor="middle">攻擊中</text><rect class="fw-node" x="318" y="154" width="124" height="42" rx="8"/><text class="fw-t" x="380" y="171" text-anchor="middle">Blocking</text><text class="fw-n" x="380" y="187" text-anchor="middle">防禦中</text><rect class="fw-node" x="568" y="89" width="124" height="42" rx="8"/><text class="fw-t" x="630" y="106" text-anchor="middle">Hitstun</text><text class="fw-n" x="630" y="122" text-anchor="middle">受擊硬直</text><line class="fw-arrow" x1="170" y1="88" x2="317" y2="42" marker-end="url(#mkS)"/><text class="fw-s" x="232" y="52" text-anchor="end">按下攻擊</text><line class="fw-arrow" x1="317" y1="58" x2="193" y2="100" marker-end="url(#mkS)"/><text class="fw-s" x="272" y="96" text-anchor="start">動作結束</text><line class="fw-arrow" x1="170" y1="132" x2="317" y2="178" marker-end="url(#mkS)"/><text class="fw-s" x="232" y="176" text-anchor="end">按住防禦</text><line class="fw-arrow" x1="317" y1="162" x2="193" y2="120" marker-end="url(#mkS)"/><text class="fw-s" x="272" y="134" text-anchor="start">放開防禦</text><line class="fw-arrow" x1="193" y1="106" x2="567" y2="106" marker-end="url(#mkS)"/><text class="fw-s" x="486" y="99" text-anchor="middle">被打中</text><line class="fw-arrow" x1="567" y1="116" x2="193" y2="116" marker-end="url(#mkS)"/><text class="fw-s" x="486" y="132" text-anchor="middle">硬直結束</text><line class="fw-arrow" x1="443" y1="50" x2="590" y2="88" marker-end="url(#mkS)"/><text class="fw-s" x="528" y="58" text-anchor="start">被打中</text><text class="fw-n" x="380" y="212" text-anchor="middle">Blocking 被打中：防住了，留在原狀態</text></svg>
+    <figcaption>格鬥角色的狀態圖（本頁自繪）。圖上沒有畫的箭頭就是不允許的轉換，例如 Hitstun 沒有通往 Attacking 的箭頭，所以硬直中不能出招。下面的示範用的就是這張圖。</figcaption>
+  </figure>
+  <h4 id="demo-state-title">動手試試：旗標與狀態機</h4>
+  <p>先用「三個 bool」模式，依序按「按下攻擊」「被打中」，看看角色變成什麼樣子。再切到「狀態機」做一樣的事。</p>
+  <div class="demo" id="demoState">
+    <div class="demo-row">
+      <label><input type="radio" name="stMode" value="flags" checked> 三個 bool</label>
+      <label><input type="radio" name="stMode" value="fsm"> 狀態機</label>
+    </div>
+    <div class="demo-row">
+      <button class="btn" type="button" data-ev="attack">按下攻擊</button>
+      <button class="btn" type="button" data-ev="block">按住防禦</button>
+      <button class="btn" type="button" data-ev="release">放開防禦</button>
+      <button class="btn" type="button" data-ev="hit">被打中</button>
+      <button class="btn" type="button" data-ev="end">動作結束</button>
+      <button class="btn" type="button" data-ev="reset">重來</button>
+    </div>
+    <div class="st-view" id="stView"></div>
+    <p class="demo-out" id="stOut"></p>
+  </div>
+  <p><b>在 UE 裡：</b>角色的動畫狀態機（Animation Blueprint 的 State Machine）、week-09 用來做 CPU AI 的 <b>StateTree</b>、week-10 的集中式戰鬥狀態，都是這個模式。</p>
+  <p class="meta">延伸閱讀：<a href="https://gameprogrammingpatterns.com/state.html" target="_blank" rel="noopener">Game Programming Patterns：State</a>，它一開始舉的例子正是「用一堆 bool 控制角色，結果 bug 越修越多」。</p>
+
+  <h3 id="command">6-3 Command 與資料驅動：把「要做什麼」變成一筆資料</h3>
+  <p><b>問題：</b>每一招都寫成一個函式（<code>DoPunch()</code>、<code>DoKick()</code>、<code>DoUppercut()</code>）的話，加一招就要改程式、重新編譯，企劃想調傷害或影格數也得找程式。</p>
+  <p><b>做法：</b>把「一個動作」包成一個物件或一筆資料，裡面寫著這個動作需要的所有資訊。程式只有一套「讀資料、照著執行」的流程。原本的「呼叫函式」變成了「傳遞資料」，於是動作可以被排隊、被記錄、被重播，也可以由不同來源產生。</p>
+<pre><code>// 一招 = DataTable 裡的一列
+USTRUCT(BlueprintType)
+struct FMoveRow : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere) TObjectPtr&lt;UAnimMontage&gt; Montage;
+    UPROPERTY(EditAnywhere) int32 StartupFrames = 0;
+    UPROPERTY(EditAnywhere) int32 ActiveFrames = 0;
+    UPROPERTY(EditAnywhere) int32 RecoveryFrames = 0;
+    UPROPERTY(EditAnywhere) float Damage = 0.f;
+};</code></pre>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 230" role="img" aria-label="指令從不同來源產生，經過同一個入口執行"><defs><marker id="mkC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="752" height="222" rx="10"/><rect class="fw-node" x="25" y="38" width="130" height="44" rx="8"/><text class="fw-t" x="90" y="56" text-anchor="middle">玩家按鍵</text><text class="fw-n" x="90" y="72" text-anchor="middle">PlayerController</text><rect class="fw-node" x="25" y="118" width="130" height="44" rx="8"/><text class="fw-t" x="90" y="136" text-anchor="middle">CPU 決策</text><text class="fw-n" x="90" y="152" text-anchor="middle">AIController</text><rect class="fw-chip" x="220" y="72" width="140" height="56" rx="8"/><text class="fw-t" x="290" y="96" text-anchor="middle">一筆指令</text><text class="fw-n" x="290" y="112" text-anchor="middle">招式 ID ＋ 方向</text><rect class="fw-node" x="420" y="72" width="140" height="56" rx="8"/><text class="fw-t" x="490" y="96" text-anchor="middle">同一個入口</text><text class="fw-n" x="490" y="112" text-anchor="middle">檢查、排隊、執行</text><rect class="fw-node" x="620" y="72" width="120" height="56" rx="8"/><text class="fw-t" x="680" y="96" text-anchor="middle">結果</text><text class="fw-n" x="680" y="112" text-anchor="middle">動畫、判定、傷害</text><rect class="fw-chip" x="410" y="176" width="160" height="40" rx="8"/><text class="fw-t" x="490" y="192" text-anchor="middle">招式資料表</text><text class="fw-n" x="490" y="208" text-anchor="middle">DataTable：一列一招</text><line class="fw-arrow" x1="156" y1="64" x2="219" y2="92" marker-end="url(#mkC)"/><line class="fw-arrow" x1="156" y1="136" x2="219" y2="108" marker-end="url(#mkC)"/><line class="fw-arrow" x1="361" y1="100" x2="419" y2="100" marker-end="url(#mkC)"/><line class="fw-arrow" x1="561" y1="100" x2="619" y2="100" marker-end="url(#mkC)"/><line class="fw-arrow" x1="490" y1="175" x2="490" y2="129" marker-end="url(#mkC)"/><text class="fw-n" x="188" y="44" text-anchor="middle">產生</text><text class="fw-n" x="390" y="92" text-anchor="middle">送出</text><text class="fw-n" x="590" y="92" text-anchor="middle">執行</text><text class="fw-n" x="497" y="156" text-anchor="start">查表</text></svg>
+    <figcaption>Command 與資料驅動（本頁自繪）。誰產生指令、指令怎麼執行，被中間那筆「資料」隔開了：換一個來源，或在表格加一招，執行流程都不用改。</figcaption>
+  </figure>
+  <ul>
+    <li><b>玩家和 AI 可以共用同一條路。</b>玩家按鍵產生「我要出這一招」，AI 決策也產生「我要出這一招」，後面的執行流程完全相同。week-09 讓玩家與 CPU 共用同一個出招入口（<code>SubmitCommand</code>），就是這個好處。</li>
+    <li><b>輸入緩衝、重播、連段表</b>都建立在「動作是資料」這件事上。</li>
+    <li>延伸閱讀：<a href="https://gameprogrammingpatterns.com/command.html" target="_blank" rel="noopener">Game Programming Patterns：Command</a>（從按鍵設定講到復原與重播）、<a href="https://gameprogrammingpatterns.com/type-object.html" target="_blank" rel="noopener">Type Object</a>（用資料定義「種類」）。</li>
+  </ul>
+
+  <h3 id="component">6-4 Component（元件）：用組合代替繼承</h3>
+  <p><b>問題：</b>用繼承來共用功能，很快會卡住。「會受傷的東西」有角色、木箱、訓練假人；「會攻擊的東西」有角色、陷阱。木箱會受傷但不會攻擊，陷阱會攻擊但不會受傷，繼承樹怎麼畫都不對。</p>
+  <p><b>做法：</b>把每一種能力做成獨立的元件，需要哪些能力就掛哪些元件。物件是「由元件組成的」，而不是「繼承自某個父類別」。每個元件只管一件事，所以內聚高；元件之間不必互相認識，所以耦合低。</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 222" role="img" aria-label="三種物件由不同的元件組合而成"><defs><marker id="mkP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="752" height="214" rx="10"/><rect class="fw-box fw-b" x="24" y="34" width="220" height="150" rx="9"/><text class="fw-t" x="134" y="58" text-anchor="middle">角色</text><rect class="fw-chip" x="38" y="73" width="192" height="26" rx="8"/><text class="fw-s" x="134" y="90" text-anchor="middle">血量元件</text><rect class="fw-node" x="38" y="107" width="192" height="26" rx="8"/><text class="fw-s" x="134" y="124" text-anchor="middle">攻擊元件</text><rect class="fw-node" x="38" y="141" width="192" height="26" rx="8"/><text class="fw-s" x="134" y="158" text-anchor="middle">移動元件</text><rect class="fw-box fw-b" x="270" y="34" width="220" height="150" rx="9"/><text class="fw-t" x="380" y="58" text-anchor="middle">木箱</text><rect class="fw-chip" x="284" y="73" width="192" height="26" rx="8"/><text class="fw-s" x="380" y="90" text-anchor="middle">血量元件</text><rect class="fw-box fw-b" x="516" y="34" width="220" height="150" rx="9"/><text class="fw-t" x="626" y="58" text-anchor="middle">陷阱</text><rect class="fw-node" x="530" y="73" width="192" height="26" rx="8"/><text class="fw-s" x="626" y="90" text-anchor="middle">攻擊元件</text><text class="fw-n" x="380" y="206" text-anchor="middle">同一個「血量元件」裝在角色和木箱上；木箱不需要攻擊，就不裝攻擊元件</text></svg>
+    <figcaption>Component（本頁自繪）。物件是「裝了哪些元件」決定的，不是「繼承自誰」決定的。要做會移動的陷阱，再裝一個移動元件就好。</figcaption>
+  </figure>
+  <p><b>在 UE 裡：</b><code>UActorComponent</code> 就是這個模式。你們用過的 <code>CharacterMovementComponent</code>、<code>CapsuleComponent</code>、<code>SkeletalMeshComponent</code> 都是，移動的邏輯有上千行，但它不在你的角色類別裡。</p>
+  <p class="meta">延伸閱讀：<a href="https://gameprogrammingpatterns.com/component.html" target="_blank" rel="noopener">Game Programming Patterns：Component</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/components-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Components</a>。</p>
+
+  <h3 id="singleton">6-5 Singleton 與 Subsystem：全場只有一個，大家都找得到</h3>
+  <p><b>問題：</b>有些東西全遊戲只需要一份，而且很多地方都要用，例如「這一場選了哪兩個角色」。</p>
+  <p><b>做法：</b>Singleton 保證某個類別只有一個實例，並提供一個全域的取得方式。它是最容易學、也最容易被濫用的模式：因為哪裡都拿得到，很快每個類別都依賴它，它就變成另一種形式的全域變數，耦合反而更高。</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 244" role="img" aria-label="Singleton 與 Subsystem 的比較"><defs><marker id="mkG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="752" height="236" rx="10"/><text class="fw-t" x="190" y="30" text-anchor="middle">Singleton：誰都拿得到</text><rect class="fw-chip" x="125" y="98" width="130" height="44" rx="8"/><text class="fw-t" x="190" y="116" text-anchor="middle">GameManager</text><text class="fw-n" x="190" y="132" text-anchor="middle">全域唯一</text><rect class="fw-node" x="28" y="47" width="84" height="30" rx="8"/><text class="fw-s" x="70" y="66" text-anchor="middle">角色</text><rect class="fw-node" x="268" y="47" width="84" height="30" rx="8"/><text class="fw-s" x="310" y="66" text-anchor="middle">UI</text><rect class="fw-node" x="18" y="163" width="84" height="30" rx="8"/><text class="fw-s" x="60" y="182" text-anchor="middle">AI</text><rect class="fw-node" x="278" y="163" width="84" height="30" rx="8"/><text class="fw-s" x="320" y="182" text-anchor="middle">音效</text><rect class="fw-node" x="148" y="190" width="84" height="30" rx="8"/><text class="fw-s" x="190" y="209" text-anchor="middle">關卡</text><line class="fw-arrow" x1="104" y1="78" x2="140" y2="99" marker-end="url(#mkG)"/><line class="fw-arrow" x1="276" y1="78" x2="240" y2="99" marker-end="url(#mkG)"/><line class="fw-arrow" x1="94" y1="163" x2="128" y2="141" marker-end="url(#mkG)"/><line class="fw-arrow" x1="286" y1="163" x2="252" y2="141" marker-end="url(#mkG)"/><line class="fw-arrow" x1="190" y1="189" x2="190" y2="143" marker-end="url(#mkG)"/><line class="fw-arrow fw-dash" x1="380" y1="20" x2="380" y2="230"/><text class="fw-t" x="570" y="30" text-anchor="middle">Subsystem：跟著擁有者活</text><rect class="fw-box fw-b" x="400" y="44" width="340" height="186" rx="9"/><text class="fw-t" x="414" y="64" text-anchor="start">GameInstance（整場遊戲）</text><rect class="fw-chip" x="415" y="76" width="150" height="28" rx="8"/><text class="fw-s" x="490" y="94" text-anchor="middle">選角 Subsystem</text><rect class="fw-chip" x="577" y="76" width="150" height="28" rx="8"/><text class="fw-s" x="652" y="94" text-anchor="middle">查表 Subsystem</text><rect class="fw-box fw-a" x="416" y="116" width="308" height="102" rx="9"/><text class="fw-t" x="430" y="136" text-anchor="start">World（一張地圖）</text><rect class="fw-chip" x="425" y="148" width="150" height="28" rx="8"/><text class="fw-s" x="500" y="166" text-anchor="middle">木箱 Subsystem</text><text class="fw-n" x="430" y="202" text-anchor="start">換地圖時，這一層連同裡面的 Subsystem 一起重建</text></svg>
+    <figcaption>Singleton 與 Subsystem（本頁自繪）。左邊所有類別都直接依賴同一個全域物件；右邊每個 Subsystem 住在它的擁有者裡，由引擎建立與銷毀，存活多久一看就知道。</figcaption>
+  </figure>
+  <p><b>在 UE 裡：</b>不要自己寫 Singleton，用 <b>Subsystem</b>。引擎會幫你建立、銷毀，而且你可以選擇它跟著誰活。也因此它不一定「全程式只有一份」：跟著 LocalPlayer 的子系統，每位本機玩家各有一份。</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:230px">種類</th><th>生命週期</th><th>適合放什麼</th></tr></thead>
+    <tbody>
+      <tr><td><code>UGameInstanceSubsystem</code></td><td>從遊戲啟動到關閉，換地圖也不會消失</td><td>選角結果、設定、存檔</td></tr>
+      <tr><td><code>UWorldSubsystem</code></td><td>跟著一張地圖，換地圖就重建</td><td>這一場對戰才有意義的管理者</td></tr>
+      <tr><td><code>ULocalPlayerSubsystem</code></td><td>跟著一位本機玩家</td><td>每位玩家各自的輸入設定、UI 狀態</td></tr>
+    </tbody>
+  </table>
+  </div>
+<pre><code>UMatchSetupSubsystem* Setup = GetGameInstance()-&gt;GetSubsystem&lt;UMatchSetupSubsystem&gt;();</code></pre>
+  <p class="meta">延伸閱讀：<a href="https://gameprogrammingpatterns.com/singleton.html" target="_blank" rel="noopener">Game Programming Patterns：Singleton</a>（大半篇幅在講為什麼要少用）、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-subsystems-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Programming Subsystems</a>、本課程的 <a href="../TNDA-week-17-Subsystem.html" target="_blank" rel="noopener">week-17 補充教材：UE5 Subsystem</a>。</p>
+
+  <h3 id="interface">6-6 Interface（介面）：只約定「能做什麼」，不管「你是誰」</h3>
+  <p><b>問題：</b>Hitbox 打到東西時，要讓對方受傷。如果寫 <code>Cast&lt;AFighterCharacter&gt;</code>，就只打得到角色，打不到木箱和假人。</p>
+  <p><b>做法：</b>定義一個介面，只寫「能被打」這個能力。任何類別只要實作這個介面，就能被打；Hitbox 只認識介面，不認識任何具體類別。這也是 SOLID 原則裡「依賴反轉」的意思：<b>依賴抽象的約定，不要依賴具體的類別。</b></p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 222" role="img" aria-label="Hitbox 透過介面呼叫不同類別"><defs><marker id="mkI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="752" height="214" rx="10"/><rect class="fw-node" x="35" y="87" width="130" height="46" rx="8"/><text class="fw-t" x="100" y="106" text-anchor="middle">Hitbox</text><text class="fw-n" x="100" y="122" text-anchor="middle">打到東西了</text><rect class="fw-chip" x="275" y="82" width="170" height="56" rx="8"/><text class="fw-t" x="360" y="106" text-anchor="middle">IDamageable</text><text class="fw-n" x="360" y="122" text-anchor="middle">介面：ReceiveHit()</text><rect class="fw-node" x="585" y="27" width="130" height="36" rx="8"/><text class="fw-s" x="650" y="49" text-anchor="middle">角色</text><rect class="fw-node" x="585" y="92" width="130" height="36" rx="8"/><text class="fw-s" x="650" y="114" text-anchor="middle">木箱</text><rect class="fw-node" x="585" y="157" width="130" height="36" rx="8"/><text class="fw-s" x="650" y="179" text-anchor="middle">訓練假人</text><line class="fw-arrow" x1="166" y1="110" x2="274" y2="110" marker-end="url(#mkI)"/><text class="fw-n" x="220" y="102" text-anchor="middle">只認識介面</text><line class="fw-arrow fw-dash" x1="584" y1="50" x2="446" y2="92" marker-end="url(#mkI)"/><line class="fw-arrow fw-dash" x1="584" y1="110" x2="446" y2="110" marker-end="url(#mkI)"/><line class="fw-arrow fw-dash" x1="584" y1="170" x2="446" y2="128" marker-end="url(#mkI)"/><text class="fw-n" x="520" y="58" text-anchor="middle">實作</text><text class="fw-n" x="360" y="206" text-anchor="middle">Hitbox 的程式碼裡不會出現「角色」「木箱」「訓練假人」任何一個類別名稱</text></svg>
+    <figcaption>Interface（本頁自繪）。虛線箭頭表示「實作這個介面」。之後新增「可破壞的牆」，只要它也實作 <code>IDamageable</code>，Hitbox 一行都不用改。</figcaption>
+  </figure>
+<pre><code>UINTERFACE()
+class UDamageable : public UInterface { GENERATED_BODY() };
+
+class IDamageable
+{
+    GENERATED_BODY()
+public:
+    virtual void ReceiveHit(const FHitData&amp; Hit) = 0;
+};
+
+// Hitbox 不需要知道對方是角色、木箱還是假人
+if (IDamageable* Target = Cast&lt;IDamageable&gt;(OtherActor))
+{
+    Target-&gt;ReceiveHit(Hit);
+}</code></pre>
+  <p class="meta">延伸閱讀：<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/interfaces-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Interfaces</a>。</p>
+
+  <h3>一張表整理</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th style="width:150px">模式</th><th>解決的問題</th><th style="width:250px">在 UE 裡的樣子</th></tr></thead>
+    <tbody>
+      <tr><td><b>Observer</b></td><td>一件事發生，很多人想知道，但發生的人不該認識他們</td><td>Delegate、Event Dispatcher</td></tr>
+      <tr><td><b>State</b></td><td>行為取決於目前狀態，而且狀態之間互斥</td><td>enum 狀態機、StateTree、動畫狀態機</td></tr>
+      <tr><td><b>Command／資料驅動</b></td><td>動作要能被設定、排隊、重播，或由不同來源產生</td><td>DataTable、Data Asset、Enhanced Input 的 Input Action</td></tr>
+      <tr><td><b>Component</b></td><td>不同物件要共用能力，但繼承畫不出來</td><td><code>UActorComponent</code></td></tr>
+      <tr><td><b>Singleton</b></td><td>全場只需要一份，而且很多地方要用</td><td>Subsystem</td></tr>
+      <tr><td><b>Interface</b></td><td>只在乎對方「能做什麼」，不在乎它是哪個類別</td><td><code>UINTERFACE</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="framework">
+  <h2>7. UE 的 Gameplay Framework 本身就是一套架構</h2>
+  <p>UE 在你寫第一行程式之前，就已經幫你把遊戲切成了幾個角色分明的類別。這套切法叫做 <b>Gameplay Framework</b>，它回答的問題是：<b>「這段邏輯該放在哪裡？」</b></p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 760 330" role="img" aria-label="UE Gameplay Framework 各類別的生命週期與職責">
+      <rect class="fw-box fw-a" x="10" y="10" width="740" height="310" rx="10"/>
+      <text class="fw-t" x="26" y="34">GameInstance　遊戲啟動到關閉都在（跨地圖）</text>
+      <rect class="fw-chip" x="500" y="18" width="236" height="26" rx="6"/><text class="fw-s" x="618" y="36" text-anchor="middle">GameInstanceSubsystem</text>
+      <rect class="fw-box fw-b" x="26" y="56" width="708" height="250" rx="10"/>
+      <text class="fw-t" x="42" y="80">World　一張地圖（換地圖就整個重建）</text>
+      <rect class="fw-chip" x="556" y="64" width="164" height="26" rx="6"/><text class="fw-s" x="638" y="82" text-anchor="middle">WorldSubsystem</text>
+      <rect class="fw-node" x="42" y="104" width="210" height="84" rx="8"/><text class="fw-n" x="147" y="128" text-anchor="middle">GameMode</text><text class="fw-s" x="147" y="150" text-anchor="middle">規則：誰贏、回合流程</text><text class="fw-s" x="147" y="170" text-anchor="middle">生成玩家與角色</text>
+      <rect class="fw-node" x="275" y="104" width="210" height="84" rx="8"/><text class="fw-n" x="380" y="128" text-anchor="middle">GameState</text><text class="fw-s" x="380" y="150" text-anchor="middle">這一局的共用狀態</text><text class="fw-s" x="380" y="170" text-anchor="middle">剩餘時間、比分</text>
+      <rect class="fw-node" x="508" y="104" width="210" height="84" rx="8"/><text class="fw-n" x="613" y="128" text-anchor="middle">HUD／Widget</text><text class="fw-s" x="613" y="150" text-anchor="middle">顯示，不做決定</text><text class="fw-s" x="613" y="170" text-anchor="middle">血條、計時、結算</text>
+      <rect class="fw-node" x="42" y="206" width="210" height="84" rx="8"/><text class="fw-n" x="147" y="230" text-anchor="middle">Controller</text><text class="fw-s" x="147" y="252" text-anchor="middle">「誰在操作」</text><text class="fw-s" x="147" y="272" text-anchor="middle">PlayerController／AIController</text>
+      <rect class="fw-node" x="275" y="206" width="210" height="84" rx="8"/><text class="fw-n" x="380" y="230" text-anchor="middle">Pawn／Character</text><text class="fw-s" x="380" y="252" text-anchor="middle">「被操作的身體」</text><text class="fw-s" x="380" y="272" text-anchor="middle">移動、動畫、碰撞</text>
+      <rect class="fw-node" x="508" y="206" width="210" height="84" rx="8"/><text class="fw-n" x="613" y="230" text-anchor="middle">ActorComponent</text><text class="fw-s" x="613" y="252" text-anchor="middle">掛在 Actor 上的一種能力</text><text class="fw-s" x="613" y="272" text-anchor="middle">移動、判定、血量</text>
+      <line class="fw-arrow" x1="252" y1="248" x2="275" y2="248"/><text class="fw-s" x="263" y="240" text-anchor="middle">操作</text>
+      <line class="fw-arrow" x1="485" y1="248" x2="508" y2="248"/><text class="fw-s" x="496" y="240" text-anchor="middle">擁有</text>
+    </svg>
+    <figcaption>Gameplay Framework 的分工與生命週期（本頁自繪）。參考：<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Gameplay Framework</a>。</figcaption>
+  </figure>
+  <ul>
+    <li><b>Controller 和 Pawn 分開</b>，所以同一個角色可以由玩家操作，也可以換成 AI 操作，角色本身不用改。這就是低耦合。</li>
+    <li><b>規則放 GameMode，不放角色</b>，所以同一個角色可以放進對戰模式，也可以放進訓練模式。</li>
+    <li><b>生命週期決定資料放哪裡。</b>換地圖後還要留著的資料（選角結果），不能放在會跟著地圖一起消失的類別裡。week-17 用 GameInstanceSubsystem 就是這個原因。</li>
+  </ul>
+  <div class="figs">
+    <figure>
+      <a class="yt" href="https://www.youtube.com/watch?v=IaU2Hue-ApI" data-yt="IaU2Hue-ApI" target="_blank" rel="noopener" aria-label="播放：The Unreal Engine Game Framework: From int main() to BeginPlay"><img src="assets/yt-IaU2Hue-ApI.jpg" alt="The Unreal Engine Game Framework 影片縮圖" loading="lazy"></a>
+      <figcaption>影片：<a href="https://www.youtube.com/watch?v=IaU2Hue-ApI" target="_blank" rel="noopener">The Unreal Engine Game Framework: From int main() to BeginPlay</a>，Alex Forsythe。英文，有字幕。</figcaption>
+    </figure>
+    <div>
+      <p>這支影片從引擎啟動一路追到 <code>BeginPlay</code>，看完會知道這些類別是誰建立的、順序是什麼：</p>
+      <ul>
+        <li><a class="ts" href="https://www.youtube.com/watch?v=IaU2Hue-ApI&amp;t=454s" target="_blank" rel="noopener">7:34</a>　GameInstance、Viewport、LocalPlayer 的建立</li>
+        <li><a class="ts" href="https://www.youtube.com/watch?v=IaU2Hue-ApI&amp;t=678s" target="_blank" rel="noopener">11:18</a>　載入地圖後，GameMode、GameState 怎麼出現</li>
+        <li><a class="ts" href="https://www.youtube.com/watch?v=IaU2Hue-ApI&amp;t=850s" target="_blank" rel="noopener">14:10</a>　玩家登入：PlayerController、PlayerState</li>
+        <li><a class="ts" href="https://www.youtube.com/watch?v=IaU2Hue-ApI&amp;t=954s" target="_blank" rel="noopener">15:54</a>　生成 Pawn，Controller 接手操作</li>
+        <li><a class="ts" href="https://www.youtube.com/watch?v=IaU2Hue-ApI&amp;t=1123s" target="_blank" rel="noopener">18:43</a>　整段流程的動畫總結</li>
+      </ul>
+    </div>
+  </div>
+  <h3 id="lifecycle">生命週期：每個物件都有出生和消失的時間</h3>
+  <p>架構除了回答「這段邏輯放哪裡」，還要回答<b>「它什麼時候存在」</b>。兩個類別就算設計得再乾淨，如果 A 在 B 還沒出生時就去找 B，或在 B 消失之後還留著它的指標，一樣會出錯。這類 bug 特別難抓，因為它常常「有時候會壞、有時候不會」。</p>
+  <p>生命週期（Lifecycle）就是引擎幫每個物件安排好的時間表：什麼時候建立、什麼時候可以開始和別人互動、什麼時候結束。Unreal 和 Unity 的函式名稱不同，但階段幾乎可以一一對上：</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 770 286" role="img" aria-label="UE Actor 與 Unity MonoBehaviour 的生命週期對照"><defs><marker id="lcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="762" height="278" rx="10"/><text class="fw-t" x="141" y="30" text-anchor="middle">出生</text><text class="fw-t" x="253" y="30" text-anchor="middle">初始化自己</text><text class="fw-t" x="365" y="30" text-anchor="middle">開始</text><text class="fw-t" x="477" y="30" text-anchor="middle">每一幀</text><text class="fw-t" x="589" y="30" text-anchor="middle">結束</text><text class="fw-t" x="701" y="30" text-anchor="middle">消失</text><text class="fw-t" x="14" y="72">Unreal</text><text class="fw-n" x="14" y="90">Actor</text><rect class="fw-chip" x="92" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="141" y="73" text-anchor="middle">建構子</text><text class="fw-s" x="141" y="89" text-anchor="middle">SpawnActor</text><line class="fw-arrow" x1="191" y1="77" x2="203" y2="77" marker-end="url(#lcA)"/><rect class="fw-chip" x="204" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="253" y="73" text-anchor="middle">PostInitialize</text><text class="fw-s" x="253" y="89" text-anchor="middle">Components</text><line class="fw-arrow" x1="303" y1="77" x2="315" y2="77" marker-end="url(#lcA)"/><rect class="fw-chip" x="316" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="365" y="81" text-anchor="middle">BeginPlay</text><line class="fw-arrow" x1="415" y1="77" x2="427" y2="77" marker-end="url(#lcA)"/><rect class="fw-chip" x="428" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="477" y="81" text-anchor="middle">Tick</text><line class="fw-arrow" x1="527" y1="77" x2="539" y2="77" marker-end="url(#lcA)"/><rect class="fw-chip" x="540" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="589" y="81" text-anchor="middle">EndPlay</text><line class="fw-arrow" x1="639" y1="77" x2="651" y2="77" marker-end="url(#lcA)"/><rect class="fw-chip" x="652" y="46" width="98" height="62" rx="7"/><text class="fw-s" x="701" y="73" text-anchor="middle">Destroyed</text><text class="fw-s" x="701" y="89" text-anchor="middle">之後 GC 回收</text><text class="fw-t" x="14" y="150">Unity</text><text class="fw-n" x="12" y="168" style="font-size:10px">MonoBehaviour</text><rect class="fw-node" x="92" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="141" y="151" text-anchor="middle">Instantiate</text><text class="fw-s" x="141" y="167" text-anchor="middle">或場景載入</text><line class="fw-arrow" x1="191" y1="155" x2="203" y2="155" marker-end="url(#lcA)"/><rect class="fw-node" x="204" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="253" y="151" text-anchor="middle">Awake</text><text class="fw-s" x="253" y="167" text-anchor="middle">OnEnable</text><line class="fw-arrow" x1="303" y1="155" x2="315" y2="155" marker-end="url(#lcA)"/><rect class="fw-node" x="316" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="365" y="159" text-anchor="middle">Start</text><line class="fw-arrow" x1="415" y1="155" x2="427" y2="155" marker-end="url(#lcA)"/><rect class="fw-node" x="428" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="477" y="143" text-anchor="middle">FixedUpdate</text><text class="fw-s" x="477" y="159" text-anchor="middle">Update</text><text class="fw-s" x="477" y="175" text-anchor="middle">LateUpdate</text><line class="fw-arrow" x1="527" y1="155" x2="539" y2="155" marker-end="url(#lcA)"/><rect class="fw-node" x="540" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="589" y="159" text-anchor="middle">OnDisable</text><line class="fw-arrow" x1="639" y1="155" x2="651" y2="155" marker-end="url(#lcA)"/><rect class="fw-node" x="652" y="124" width="98" height="62" rx="7"/><text class="fw-s" x="701" y="159" text-anchor="middle">OnDestroy</text><path class="fw-arrow" d="M505 108 C505 123 449 123 449 109" marker-end="url(#lcA)"/><path class="fw-arrow" d="M505 186 C505 201 449 201 449 187" marker-end="url(#lcA)"/><text class="fw-t" x="14" y="234">這時候</text><text class="fw-n" x="14" y="252">適合做什麼</text><text class="fw-s" x="141" y="232" text-anchor="middle">設定預設值</text><text class="fw-n" x="141" y="250" text-anchor="middle">先別找其他物件</text><text class="fw-s" x="253" y="232" text-anchor="middle">自己的元件</text><text class="fw-n" x="253" y="250" text-anchor="middle">都準備好了</text><text class="fw-s" x="365" y="232" text-anchor="middle">世界就緒</text><text class="fw-n" x="365" y="250" text-anchor="middle">找別人、訂閱事件</text><text class="fw-s" x="477" y="232" text-anchor="middle">遊戲邏輯</text><text class="fw-n" x="477" y="250" text-anchor="middle">重複執行</text><text class="fw-s" x="589" y="232" text-anchor="middle">取消訂閱</text><text class="fw-n" x="589" y="250" text-anchor="middle">清掉計時器</text><text class="fw-s" x="701" y="232" text-anchor="middle">不能再使用</text><text class="fw-n" x="701" y="250" text-anchor="middle">別留著指標</text></svg>
+    <figcaption>UE Actor 與 Unity MonoBehaviour 的生命週期對照（本頁自繪的簡化版，省略了部分階段）。完整流程見 <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-actor-lifecycle" target="_blank" rel="noopener">Epic 文件：Actor Lifecycle</a>與 <a href="https://docs.unity3d.com/Manual/execution-order.html" target="_blank" rel="noopener">Unity 文件：Order of execution for event functions</a>。</figcaption>
+  </figure>
+  <div class="grid">
+    <div class="card"><h3>出生時，世界可能還沒準備好</h3><p>UE 的建構子在編輯器裡、載入時都會被呼叫，這時還沒有「遊戲世界」。Unity 的 <code>Awake</code> 也一樣：別的物件可能還沒初始化。這個階段只整理自己。</p></div>
+    <div class="card"><h3>要找別人，等「開始」</h3><p>UE 的 <code>BeginPlay</code>、Unity 的 <code>Start</code> 是第一個可以放心找其他物件、訂閱事件的時間點。但<b>物件之間誰先 BeginPlay／Start 並沒有保證</b>，程式不要依賴這個順序。</p></div>
+    <div class="card"><h3>有開始就要有結束</h3><p>在 <code>BeginPlay</code> 訂閱的事件，在 <code>EndPlay</code> 取消；Unity 則是 <code>OnEnable</code> 配 <code>OnDisable</code>。<a href="#observer">Observer</a> 最常見的 bug 就是聽眾已經消失，事件還在廣播給它。</p></div>
+  </div>
+
+  <h3>誰活得比較久</h3>
+  <p style="margin-top:14px">第二個要問的是「存活範圍」：這個物件會跟著誰一起消失？兩個引擎都是一層包一層，外層活得比內層久。（UE 這邊在換地圖時哪些物件會換一份，<a href="../TNDA-week-17-Subsystem.html">week-17 補充教材：UE5 Subsystem</a> 有一張時間軸可以對照。）</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 770 262" role="img" aria-label="UE 與 Unity 中各層物件的存活範圍"><text class="fw-t" x="10" y="24">Unreal</text><rect class="fw-box fw-a" x="10" y="36" width="356" height="214" rx="9"/><text class="fw-t" x="22" y="56">GameInstance</text><text class="fw-n" x="22" y="73">遊戲啟動到關閉；GameInstanceSubsystem 住在這裡</text><rect class="fw-box fw-b" x="26" y="82" width="324" height="164" rx="9"/><text class="fw-t" x="38" y="102">World（一張地圖）</text><text class="fw-n" x="38" y="119">換地圖就整個重建；GameMode、GameState 住在這裡</text><rect class="fw-box fw-a" x="42" y="128" width="292" height="114" rx="9"/><text class="fw-t" x="54" y="148">Actor</text><text class="fw-n" x="54" y="165">生成到被 Destroy</text><rect class="fw-box fw-b" x="58" y="174" width="260" height="64" rx="9"/><text class="fw-t" x="70" y="194">ActorComponent</text><text class="fw-n" x="70" y="211">跟著擁有它的 Actor</text><text class="fw-t" x="404" y="24">Unity</text><rect class="fw-box fw-a" x="404" y="36" width="356" height="214" rx="9"/><text class="fw-t" x="416" y="56">Application</text><text class="fw-n" x="416" y="73">遊戲啟動到關閉；DontDestroyOnLoad 的物件留在這層</text><rect class="fw-box fw-b" x="420" y="82" width="324" height="164" rx="9"/><text class="fw-t" x="432" y="102">Scene（一個場景）</text><text class="fw-n" x="432" y="119">載入新場景時，舊場景的物件預設全部銷毀</text><rect class="fw-box fw-a" x="436" y="128" width="292" height="114" rx="9"/><text class="fw-t" x="448" y="148">GameObject</text><text class="fw-n" x="448" y="165">Instantiate 到 Destroy</text><rect class="fw-box fw-b" x="452" y="174" width="260" height="64" rx="9"/><text class="fw-t" x="464" y="194">Component（MonoBehaviour）</text><text class="fw-n" x="464" y="211">跟著它掛的 GameObject</text></svg>
+    <figcaption>UE 與 Unity 的存活範圍，外層活得比內層久（本頁自繪）。參考：<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine" target="_blank" rel="noopener">Epic 文件：Gameplay Framework</a>、<a href="https://docs.unity3d.com/ScriptReference/Object.DontDestroyOnLoad.html" target="_blank" rel="noopener">Unity 文件：DontDestroyOnLoad</a>。</figcaption>
+  </figure>
+  <p>由此得到一條很實用的規則：<b>活得久的可以被活得短的認識，反過來要小心。</b></p>
+  <ul>
+    <li>Actor 去拿 GameInstanceSubsystem 很安全，因為 Subsystem 一定活得比它久。</li>
+    <li>Subsystem 如果存了某個 Actor 的指標，換地圖之後那個 Actor 就不在了。要嘛改用事件通知，要嘛用弱參考（UE 的 <code>TWeakObjectPtr</code>）並在使用前檢查。</li>
+    <li>要跨地圖保留的資料（選角結果、設定、進度），必須放在外層。UE 放 GameInstance 或 GameInstanceSubsystem；Unity 常見的做法是 <code>DontDestroyOnLoad</code> 的物件或 ScriptableObject。</li>
+  </ul>
+  <p><b>在我們的專案裡：</b><code>UFightingHealthComponent</code> 在 <code>BeginPlay</code> 把血量設滿；<code>AFightingPlayerController</code> 用 <code>AddUniqueDynamic</code> 訂閱血量事件（<code>FightingPlayerController.cpp:251</code>），也有對應的 <code>RemoveDynamic</code>（第 193 行），而且它保存血量來源時用的是弱參考，取用前先 <code>.Get()</code> 檢查。跨地圖的流程則交給 <code>UTndaGameFlowSubsystem</code>（GameInstanceSubsystem）。這三件事分別對應上面的「開始」「結束」和「誰活得比較久」。</p>
+</section>
+
+<section id="project">
+  <h2>8. 回到我們的格鬥專案</h2>
+  <p>前面講的每一個概念，在 TndaFighter 裡都找得到實例。以下提到的類別和函式都在課程專案 TndaFighterProject 的 <code>week-17</code> 分支裡，並標出檔名與行號。請打開自己的專案，找到那幾行對照著讀。</p>
+
+  <h3>先看資料夾：模組怎麼分</h3>
+  <p><code>Source/TndaFighter</code> 底下分成四個資料夾，這就是專案最粗的一層「內聚」：關係緊密的東西放在一起。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>資料夾</th><th>負責什麼</th><th>代表類別</th></tr></thead>
+      <tbody>
+        <tr><td><code>Fighting/</code></td><td>對戰本身：角色、命中、回合、CPU、鏡頭、戰鬥中的 HUD</td><td><code>AFightingCharacter</code>、<code>AFightingGameMode</code>、<code>UFightingHealthComponent</code></td></tr>
+        <tr><td><code>DataTable/</code></td><td>招式表、傷害表的讀取與檢查</td><td><code>UTndaDataTableSubsystem</code>、<code>FTndaCommandRow</code></td></tr>
+        <tr><td><code>GameFlow/</code></td><td>進入選單、載入、切換地圖這類跨地圖的流程</td><td><code>UTndaGameFlowSubsystem</code></td></tr>
+        <tr><td><code>UI/</code></td><td>和對戰無關的通用介面：UI 層堆疊、系統訊息框</td><td><code>UTndaUILayerStack</code>、<code>USystemMessageBox</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Observer：血量變了，誰來更新血條？</h3>
+  <p>生命值元件只做一件事：管血量。血量改變時它<b>廣播</b>，不管誰在聽。</p>
+  <ul>
+    <li><b>宣告與廣播：</b><code>UFightingHealthComponent</code> 宣告了一個帶三個參數（來源元件、目前血量、上限）的動態多播 Delegate <code>OnHealthChanged</code>（<code>Fighting/FightingHealthComponent.h</code> 第 22 行）。<code>ApplyDamage()</code> 在實際扣到血之後才呼叫 <code>Broadcast</code>（<code>FightingHealthComponent.cpp</code> 第 48 行），沒扣到血就不發事件。</li>
+  </ul>
+  <p>訂閱的人是 <code>AFightingPlayerController</code>，它收到通知後才去叫 HUD 更新：</p>
+  <ul>
+    <li><b>訂閱：</b><code>Fighting/FightingPlayerController.cpp</code> 第 251、252 行，用 <code>AddUniqueDynamic</code> 分別訂閱玩家和 CPU 的血量事件，兩者都交給同一個處理函式 <code>HandleHUDHealthChanged</code>。</li>
+    <li><b>處理：</b>同檔第 257 行的 <code>HandleHUDHealthChanged</code> 先看事件是哪一個血量元件發出的，再呼叫 HUD 的 <code>ShowHealth</code> 更新對應那一側的血條。</li>
+  </ul>
+  <p>注意箭頭的方向：<code>FightingHealthComponent</code> 的程式碼裡完全沒有出現 HUD。把 HUD 整個換掉，生命值元件一行都不用改。同一個檔案的第 193 行還有對應的 <code>RemoveDynamic</code>：<b>訂閱了就要記得取消</b>，這是 Observer 最容易漏掉的一步。</p>
+  <p>回合狀態也是同樣的做法：<code>AFightingGameMode</code> 宣告了 <code>OnRoundStateChanged</code>、<code>OnHUDStateChanged</code> 等事件（<code>FightingGameMode.h:117</code> 起），GameMode 只管裁判，不管畫面怎麼顯示。</p>
+
+  <h3>State：兩層狀態機</h3>
+  <p>專案裡有兩個各自獨立的狀態，分別回答不同的問題：</p>
+  <div class="grid">
+    <div class="card"><h3>角色現在在做什麼</h3><p><code>ECombatState</code>（<code>FightingCharacter.h:76</code>）：<code>Neutral</code>、<code>Attacking</code>、<code>Defending</code>、<code>Hitstun</code>、<code>Blockstun</code>、<code>KnockedOut</code>、<code>Victory</code>。每名角色同一時間恰好處於其中一種。</p></div>
+    <div class="card"><h3>這一回合進行到哪裡</h3><p><code>EFightingRoundState</code>（<code>FightingRoundTypes.h:11</code>）：<code>Preparing</code>、<code>Ready</code>、<code>Fight</code>、<code>RoundOver</code>。由 GameMode 持有，只有 <code>Fight</code> 允許新的戰鬥行動。</p></div>
+  </div>
+  <p style="margin-top:14px">改變狀態只有一個入口，而且會先問「這個轉換合不合法」，不合法就拒絕並留下 Log。這正是 6-2 示範裡狀態機那一側的做法：</p>
+  <p class="meta">位置：<code>Fighting/FightingCharacter.cpp</code> 第 489 行的 <code>SetCombatState()</code>。它先呼叫 <code>CanTransitionCombatState()</code>（第 479 行）確認「目前狀態 → 新狀態」是否允許，不允許就記一筆 Warning 並直接返回。</p>
+  <p>CPU 的決策則交給 StateTree：<code>FightingCpuStateTree.h</code> 裡定義了「CPU 防禦階段」「CPU 接近或停止」「CPU 攻擊組」「CPU 決策等待」四個 Task，狀態怎麼切換是在編輯器裡排的，不寫死在程式中。</p>
+
+  <h3>Command 與資料驅動：一招就是表格的一列</h3>
+  <p><code>FTndaCommandRow</code>（<code>DataTable/TndaCommandData.h</code> 第 14 行）繼承自 <code>FTableRowBase</code>，一列就是一招。欄位包含顯示名稱 <code>Title</code>、輸入按鍵 <code>Keys</code>、要播的動畫 <code>Montage</code>、播放倍率 <code>PlayRate</code>、優先度 <code>Priority</code>、鏡頭構圖 <code>CameraShot</code>，以及指向傷害表的 <code>Damage</code> ID。</p>
+  <p>加一招是在表格加一列，不是加一個函式。而且玩家和 CPU 出招走的是<b>同一個入口</b>：</p>
+  <ul>
+    <li><code>AFightingCharacter::SubmitCommand()</code> 宣告在 <code>Fighting/FightingCharacter.h</code> 第 234 行，參數是招式名稱和方向。</li>
+    <li>CPU 出招時呼叫的也是它：<code>Fighting/FightingCpuCharacter.cpp</code> 第 336 行。</li>
+  </ul>
+  <p>因為「要出哪一招」已經變成一筆資料，是誰送進來的就不重要了。玩家按鍵、CPU 決策，將來如果要做重播或連線對戰，都可以共用這個入口，出招規則只需要寫一次。</p>
+
+  <h3>Component、Subsystem、Interface</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>模式</th><th>專案裡的實例</th><th>它解決了什麼</th></tr></thead>
+      <tbody>
+        <tr><td>Component</td><td><code>UFightingHealthComponent : UActorComponent</code>，在 <code>FightingCharacter.cpp:525</code> 用 <code>CreateDefaultSubobject</code> 裝到角色上</td><td>血量的規則（夾在 0 到上限、歸零只記一次）集中在一個小類別裡，可以單獨測試</td></tr>
+        <tr><td>Subsystem</td><td><code>UTndaDataTableSubsystem</code>、<code>UTndaGameFlowSubsystem</code>（<code>UGameInstanceSubsystem</code>）；<code>UTndaUILayerStack</code>（<code>ULocalPlayerSubsystem</code>）</td><td>全域可取得，但生命週期由引擎管理：前兩個跨地圖都在，UI 層堆疊跟著本機玩家</td></tr>
+        <tr><td>Interface</td><td><code>IFightingCameraShot</code>（<code>Fighting/Camera/FightingCameraShot.h:19</code>），定義 <code>GetPriority()</code>、<code>Evaluate()</code> 等純虛擬函式</td><td>鏡頭導演只認識「一種構圖」這個介面，新增構圖時不用改導演</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>現實中的程式不會是完美的</h3>
+  <p>架構是取捨，課程專案也一樣。下面兩個地方很適合拿來練習「看出耦合與內聚」，沒有標準答案：</p>
+  <div class="grid">
+    <div class="card">
+      <h3>元件回頭認識了主人</h3>
+      <p>看 <code>FightingHealthComponent.cpp</code> 的 <code>ApplyDamage()</code> 開頭（第 37 行）：</p>
+      <p>它先把擁有者 <code>Cast</code> 成 <code>AFightingCharacter</code>，成功的話就呼叫角色的 <code>ClearCommandBuffer()</code>。</p>
+      <p>生命值元件因此認識了 <code>AFightingCharacter</code>，不能直接裝在別種 Actor 上（例如可破壞的場景物件）。換來的好處是「被打中就清掉指令預約」這條規則不會被漏掉。你會怎麼改？改了之後規則該放哪裡？</p>
+    </div>
+    <div class="card">
+      <h3>一個 3,463 行的檔案</h3>
+      <p><code>FightingCharacter.cpp</code> 是專案裡最長的檔案，它的註解寫明移動、自動面向、出招、推擠、受擊反應都由集中式戰鬥狀態決定。這些規則彼此確實高度相關，放在一起有它的理由；代價是任何一項修改都要在三千多行裡找位置。如果只能拆出一塊，你會先拆哪一塊？拆出去之後，它和角色之間要用什麼方式溝通？</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>重點不是「這樣寫對不對」，而是你看得出這裡做了什麼取捨。</b>能指出「這條線為什麼存在、拿掉要付出什麼」，就已經在用架構的眼光看程式了。</div>
+</section>
+
+<section id="ai">
+  <h2>9. 有了 AI Agent，架構還重要嗎？</h2>
+  <p>現在的 AI Agent 可以自己讀專案、改好幾個檔案、編譯、跑測試。常聽到的說法是：「反正 AI 改程式很快，程式亂一點也沒關係，之後叫它重寫就好。」這個說法只對了一半：<b>AI 讓「寫」變便宜了，但架構要解決的本來就不是「寫」。</b></p>
+  <p>回到<a href="#why">第 2 節</a>：時間大多花在<b>找</b>和<b>讀</b>，還有確認「改了會不會弄壞別的地方」。這三件事 AI 也要做，而且它做的時候受到的限制和人很像。</p>
+
+  <h3>耦合與內聚，對 AI 一樣成立</h3>
+  <div class="grid">
+    <div class="card"><h3>AI 也要先讀懂才能改</h3><p>Agent 一次能放進「腦袋」的內容有限。<a href="#coupling">第 3 節</a>的定義原封不動適用：不先看懂 B 就看不懂 A，那它就得把 B 也讀進來。耦合越高，它要讀的越多，越容易漏看、越慢、也越花錢。</p></div>
+    <div class="card"><h3>漣漪效應不會因為打字快而消失</h3><p>在<a href="#demoRipple">第 2 節的示範</a>裡，把自己換成 Agent 再點一次「血條 UI」。「互相直接呼叫」的版本它要檢查 5 個類別，漏掉一個就是 bug；「透過事件與介面」的版本是 0 個。改得快，壞得也快。</p></div>
+    <div class="card"><h3>AI 會照著現有的程式碼寫</h3><p>Agent 會模仿它在專案裡看到的寫法。原本就用 Delegate 解耦，它多半會延續；原本到處 <code>Cast</code> 來 <code>Cast</code> 去，它也會跟著再加一個。好架構和壞架構都會被放大。</p></div>
+    <div class="card"><h3>瓶頸移到了「驗證」</h3><p>程式碼產生得越快，你要看的就越多。一個高內聚的小類別，你看得出它改得對不對；一個三千行的檔案被改了二十處，你只能相信它。</p></div>
+  </div>
+
+  <h3>研究怎麼說</h3>
+  <p>這個問題還很新，目前的研究都有限制，但方向相當一致：</p>
+  <ul>
+    <li><b>AI 是放大器。</b>Google 的 DORA 團隊在 2025 年的報告中調查了近 5,000 名從業人員，結論是 AI 會放大團隊原本的狀況：基礎好的團隊更好，基礎不好的團隊，問題會更快浮現。（<a href="https://dora.dev/dora-report-2025/" target="_blank" rel="noopener">DORA：2025 State of AI-assisted Software Development</a>）</li>
+    <li><b>感覺變快，不等於真的變快。</b>METR 在 2025 年找了 16 位資深開源開發者，在他們熟悉的大型專案上做隨機對照實驗。使用 AI 工具時，完成任務的時間反而多了 19%，但開發者自己覺得快了約 20%。這是 2025 年初的工具、樣本也小，不代表現在仍然如此；它真正提醒我們的是<b>「感覺很快」不能當作證據</b>。（<a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">METR：Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a>）</li>
+    <li><b>複製貼上變多，重構變少。</b>GitClear 分析了 2020 到 2024 年間約 2.11 億行程式碼變更，發現 2024 年是第一次「複製貼上的行數」超過「被搬移（重構）的行數」。GitClear 本身販售程式碼分析工具，「搬移行數」也只是重構的間接指標，數字要保守看待；但「放著不管，重複的程式碼會越來越多」這個方向值得留意。（報導：<a href="https://techcrunch.com/2025/02/21/report-ai-coding-assistants-arent-a-panacea" target="_blank" rel="noopener">TechCrunch</a>）</li>
+  </ul>
+
+  <h3>常見迷思</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>迷思</th><th>實際上</th></tr></thead>
+      <tbody>
+        <tr><td>AI 改得很快，程式亂一點沒關係</td><td>亂的程式 AI 一樣難讀、一樣容易改壞。它省下的是打字時間，不是理解時間。</td></tr>
+        <tr><td>壞了就叫 AI 整個重寫</td><td>專案小的時候可以。等到有二十幾個檔案互相牽連，重寫等於把所有已經修好的 bug 再賭一次。</td></tr>
+        <tr><td>設計模式 AI 都會，我不用學</td><td>AI 會「寫」模式，但<b>該不該用</b>取決於你的遊戲之後會怎麼變，這只有你知道。而且你看不懂，就沒辦法判斷它給的方案好不好。</td></tr>
+        <tr><td>AI 寫的程式，它自己會負責</td><td>交出去的是你的專案。出了 bug 要找原因的人是你，向隊友解釋的人也是你。</td></tr>
+        <tr><td>有 AI 之後，架構應該設計得越完整越好</td><td>過度設計的成本也還在（<a href="#why">第 2 節</a>）。AI 很擅長一口氣生出一大堆介面和抽象層，看起來專業，但每一層都要有人維護。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>架構知識反而變成你指揮 AI 的語言</h3>
+  <p>比較這兩種對 Agent 的要求：</p>
+  <div class="grid">
+    <div class="card"><h3>說不出架構</h3><p>「幫我做一個血量變了畫面會更新的功能。」</p><p>它可能讓角色直接去改 HUD，也可能每個 Tick 去讀血量。能跑，但你得到的是它猜的架構。</p></div>
+    <div class="card"><h3>說得出架構</h3><p>「在 HealthComponent 加一個 <code>OnHealthChanged</code> 的 Delegate，血量改變時廣播。HUD 由 PlayerController 訂閱，HealthComponent 不可以 include 任何 UI 的標頭檔。」</p><p>一句話就把耦合的方向講死了，結果也很容易檢查。</p></div>
+  </div>
+  <p style="margin-top:14px">第二種說法用到的全是這一頁的內容：Component、Observer、耦合的方向。<b>你懂得越多，AI 越好用。</b>實際合作時可以這樣做：</p>
+  <ul class="check">
+    <li><b>把架構規則寫下來給它看。</b>例如「UI 不可以直接改遊戲狀態」「跨地圖的資料放 GameInstanceSubsystem」。多數 Agent 工具都支援放在專案裡的說明檔，每次工作都會讀（例：<a href="https://www.anthropic.com/engineering/claude-code-best-practices" target="_blank" rel="noopener">Anthropic：Claude Code Best Practices</a> 裡的 <code>CLAUDE.md</code>）。</li>
+    <li><b>一次只改一小塊。</b>高內聚的小模組讓你可以說「只動這個類別」，改完也看得完。</li>
+    <li><b>先問它打算改哪些檔案。</b>如果一個小功能要動七八個檔案，那是耦合太高的訊號，先處理耦合，再做功能。</li>
+    <li><b>要它說明為什麼這樣設計。</b>說不出取捨、只會說「這是最佳實務」的方案，多半是過度設計。</li>
+    <li><b>自己看 diff。</b>特別留意新增的 <code>#include</code> 和 <code>Cast</code>，那就是新增的耦合。</li>
+  </ul>
+  <h3 id="ai-future">「可是 AI 會越來越強，人不用懂這麼多吧？」</h3>
+  <p>AI 會越來越強，這點多半是對的，五年後的工具長什麼樣子也沒有人說得準。所以下面的理由<b>都不靠「AI 不夠強」來成立</b>：</p>
+  <ul>
+    <li><b>耦合是程式的性質，不是寫的人的能力問題。</b>改 A 會影響 B，不管誰來改，都得去確認 B。更強的 AI 確認得更快，但在低耦合的程式上它一樣更快、更不容易出錯。好架構對人和對 AI 都划算，AI 變強不會讓這件事反過來。</li>
+    <li><b>AI 能回答「怎麼做」，但「要做什麼」得由你決定。</b>這個遊戲之後要不要加第二個角色、要不要連線、哪些數值企劃會一直調，這些決定了架構該在哪裡留彈性。AI 再強也只能問你，而你要聽得懂它在問什麼。</li>
+    <li><b>工具每次變強，留下來的都是比較上層的工作。</b>從組合語言到 C++，從自己寫引擎到用 UE，被工具接手的都是底層的細節，人的工作往「決定要蓋什麼、怎麼分工」移動。架構正好就是那一層。</li>
+    <li><b>看不懂，就只能相信。</b>AI 交出來的東西越多、越複雜，你越需要有能力判斷它對不對。完全看不懂的人只剩「能跑就好」一個標準，而能跑和能繼續改之間的差別，就是這一整頁在講的事。</li>
+    <li><b>兩邊的風險不對稱。</b>學了，結果 AI 真的什麼都能包辦：你多花了一些時間，但看得懂它做的每一件事。沒學，結果 AI 沒有包辦到那個程度：專案卡住時你沒有辦法自己解決。而且你現在的專題、接下來幾年的實習和工作，用的都是現在的工具。</li>
+  </ul>
+  <p>這不是要你和 AI 比賽寫程式。<b>該學的不是「寫得比 AI 快」，而是「知道什麼叫寫得好」。</b>前者會被取代，後者是你用 AI 的前提。</p>
+  <div class="callout" style="margin-top:14px"><b>結論：</b>AI Agent 沒有讓架構變得不重要，它讓「寫程式」變便宜，於是「決定程式該長什麼樣子」和「判斷改得對不對」成了更值錢的能力。這兩件事靠的正是耦合、內聚與設計模式。</div>
+</section>
+
+<section id="se">
+  <h2>10. 再往外一步：軟體工程與《人月神話》</h2>
+  <p>這一頁講的架構、耦合、內聚和設計模式，都屬於一門更大的學問：<b>軟體工程</b>（Software Engineering）。</p>
+  <h3>寫程式只是其中一部分</h3>
+  <p>1960 年代，軟體專案越做越大，延期、超出預算、做出來一堆 bug 變成常態，當時稱為「軟體危機」。1968 年 NATO 召開了一場會議討論這個問題，會議名稱用了「Software Engineering」這個詞，意思是：軟體不能只靠個人手藝，要像蓋橋、蓋房子一樣，有一套可以重複、可以檢驗的做法。（<a href="http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF" target="_blank" rel="noopener">1968 年 NATO 會議報告</a>）</p>
+  <figure class="wide">
+    <svg class="fw-svg" viewBox="0 0 770 214" role="img" aria-label="軟體工程涵蓋的五個活動，以及貫穿全程的版本控制與專案管理"><defs><marker id="seA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rp-head"/></marker></defs><rect class="fw-box fw-a" x="4" y="4" width="762" height="206" rx="10"/><rect class="fw-node" x="34" y="26" width="116" height="52" rx="8"/><text class="fw-t" x="92" y="48" text-anchor="middle">需求</text><text class="fw-n" x="92" y="66" text-anchor="middle">要做什麼</text><line class="fw-arrow" x1="151" y1="52" x2="179" y2="52" marker-end="url(#seA)"/><rect class="fw-chip" x="180" y="26" width="116" height="52" rx="8"/><text class="fw-t" x="238" y="48" text-anchor="middle">設計</text><text class="fw-n" x="238" y="66" text-anchor="middle">怎麼分工</text><line class="fw-arrow" x1="297" y1="52" x2="325" y2="52" marker-end="url(#seA)"/><rect class="fw-node" x="326" y="26" width="116" height="52" rx="8"/><text class="fw-t" x="384" y="48" text-anchor="middle">實作</text><text class="fw-n" x="384" y="66" text-anchor="middle">寫程式</text><line class="fw-arrow" x1="443" y1="52" x2="471" y2="52" marker-end="url(#seA)"/><rect class="fw-node" x="472" y="26" width="116" height="52" rx="8"/><text class="fw-t" x="530" y="48" text-anchor="middle">測試</text><text class="fw-n" x="530" y="66" text-anchor="middle">對不對</text><line class="fw-arrow" x1="589" y1="52" x2="617" y2="52" marker-end="url(#seA)"/><rect class="fw-node" x="618" y="26" width="116" height="52" rx="8"/><text class="fw-t" x="676" y="48" text-anchor="middle">維護</text><text class="fw-n" x="676" y="66" text-anchor="middle">上線之後</text><path class="fw-arrow fw-dash" d="M676 79 C676 104 92 104 92 80" marker-end="url(#seA)"/><text class="fw-s" x="384" y="117" text-anchor="middle">做完一輪，帶著學到的東西再來一輪</text><rect class="fw-box fw-b" x="34" y="126" width="702" height="30" rx="6"/><text class="fw-s" x="385" y="146" text-anchor="middle">版本控制（Git）、建置與發佈：貫穿全程</text><rect class="fw-box fw-b" x="34" y="164" width="702" height="30" rx="6"/><text class="fw-s" x="385" y="184" text-anchor="middle">專案管理：誰做什麼、做到哪裡、來不來得及</text></svg>
+    <figcaption>軟體工程涵蓋的活動（本頁自繪的簡化示意）。各領域的完整整理可參考 <a href="https://www.computer.org/education/bodies-of-knowledge/software-engineering" target="_blank" rel="noopener">IEEE Computer Society：SWEBOK</a>。</figcaption>
+  </figure>
+  <ul>
+    <li><b>這一頁談的是「設計」那一格。</b>每週課程做的是「實作」，助教課的 <a href="../Git/basics.html">Git 基本操作</a>是版本控制。</li>
+    <li><b>這些活動不是只走一遍。</b>先做出能玩的版本、試玩、發現問題、回頭修改，一輪一輪往前。架構之所以要「容易改」，正是因為一定會回頭改。</li>
+    <li><b>人越多，寫程式以外的事占比越高。</b>一個人做專題，大部分時間在寫程式；一個團隊做遊戲，溝通、分工、整合花的時間常常比寫程式還多。</li>
+  </ul>
+
+  <h3 id="mmm">推薦一本經典：《人月神話》</h3>
+  <div class="figs book">
+    <figure class="cover">
+      <img src="assets/wiki-fred-brooks.jpg" alt="Fred Brooks，2007 年攝於柏林" loading="lazy">
+      <figcaption>《人月神話》作者 Fred Brooks，2007 年。（圖：<a href="https://commons.wikimedia.org/wiki/File:Fred_Brooks.jpg" target="_blank" rel="noopener">SD&amp;M，Wikimedia Commons，CC BY-SA 3.0</a>）</figcaption>
+    </figure>
+    <div>
+      <p>《The Mythical Man-Month》是 Frederick P. Brooks Jr. 在 1975 年出版的文集。他曾經負責 IBM OS/360 這個當時規模空前的作業系統專案，書裡寫的是他從那次經驗學到的事。1995 年出了 20 週年紀念版，加入了著名的〈No Silver Bullet〉一文。繁體中文版是經濟新潮社的《人月神話：軟體專案管理之道》。</p>
+      <p>它被稱為軟體工程的「聖經」，有個流傳很廣的玩笑是：人人都引用它，有些人讀過它，很少人照著做。書不厚，也幾乎沒有程式碼，談的是<b>人和專案</b>。出版五十年了，裡面描述的問題今天的團隊照樣在犯。</p>
+      <p class="meta">書籍資料：<a href="https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953" target="_blank" rel="noopener">InformIT：The Mythical Man-Month, Anniversary Edition</a>；中文介紹：<a href="https://www.ithome.com.tw/tech/46298" target="_blank" rel="noopener">iThome：The Mythical Man-Month</a>。</p>
+    </div>
+  </div>
+  <p style="margin-top:14px">書裡幾個最常被引用的觀念：</p>
+  <div class="grid">
+    <div class="card"><h3>人和月不能互換</h3><p>「一個人做 6 個月」不等於「6 個人做 1 個月」。書名的「人月」指的就是這種算法，而它是個迷思。Brooks 的比喻是：生一個小孩要九個月，找再多人來也不會變快。</p></div>
+    <div class="card"><h3>Brooks 法則</h3><p>「替已經延誤的軟體專案增加人手，只會讓它更晚完成。」（Adding manpower to a late software project makes it later.）新人要有人帶，而且人越多，彼此要溝通的管道增加得更快。</p></div>
+    <div class="card"><h3>概念完整性</h3><p>Brooks 認為這是系統設計裡最重要的事：整個系統看起來像是出自同一套想法。少幾個功能但前後一致，勝過功能很多卻各做各的。這就是架構在守護的東西。</p></div>
+    <div class="card"><h3>第二系統效應</h3><p>做第一個系統時很克制；做第二個時，容易把上次沒放進去的想法全部塞進來，結果過度設計。這和<a href="#why">第 2 節</a>「架構也有成本」是同一件事。</p></div>
+    <div class="card"><h3>準備好丟掉一個</h3><p>第一版幾乎一定會被重做，不如一開始就把它當成試作品。重點是從裡面學到東西，然後有勇氣丟掉。</p></div>
+    <div class="card"><h3>沒有銀彈</h3><p>軟體的困難分成兩種：<b>本質的</b>（要解決的問題本身就複雜）和<b>附帶的</b>（工具、語言造成的麻煩）。新技術消除的多半是附帶的困難，所以不會有哪一項技術能單獨讓生產力提升十倍。（<a href="https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf" target="_blank" rel="noopener">Brooks, No Silver Bullet, 1986</a>）</p></div>
+  </div>
+
+  <h4 id="demo-brooks-title">動手試試：加人為什麼會變慢</h4>
+  <p>團隊裡每兩個人之間都可能需要溝通。拉動人數，看看溝通管道增加得多快。</p>
+  <div class="demo" id="demoBrooks">
+    <div class="demo-row">
+      <label>團隊人數 <input type="range" id="brN" min="2" max="12" value="4"> <b id="brNv">4</b> 人</label>
+    </div>
+    <svg viewBox="0 0 720 260" role="img" aria-label="團隊成員之間的溝通管道" class="ripple-svg"></svg>
+    <p class="demo-out" id="brOut"></p>
+  </div>
+  <p>管道數是 n × (n − 1) ÷ 2：人數變兩倍，管道大約變四倍。這也是模組要低耦合的同一個理由：類別之間的連線和人之間的連線一樣，越多越難管。課程的小組專題也適用，與其所有人改同一個檔案，不如先講好誰負責哪個模組、模組之間用什麼介面溝通。</p>
+  <div class="callout" style="margin-top:14px"><b>把「沒有銀彈」和上一節放在一起看：</b>AI Agent 很擅長處理附帶的困難，例如語法、樣板程式碼、查 API。但「這個遊戲到底要做什麼、該怎麼分工」屬於本質的困難，它還在那裡。這是本頁對 Brooks 觀點的延伸，不是書裡的原話。</div>
+</section>
+
+<section id="practice">
+  <h2>11. 想一想、動手做</h2>
+  <h3>想一想</h3>
+  <ol class="check">
+    <li>在第 2 節的示範裡，「透過事件與介面」的版本還是有箭頭。為什麼這些箭頭可以留著？</li>
+    <li>你的專案裡，哪一個 <code>.cpp</code> 最長？它負責了幾件不同的事？如果只能拆出一塊，你會先拆哪一塊？</li>
+    <li>「血條 UI 每個 Tick 去讀角色的血量」和「角色廣播血量改變」，各有什麼優缺點？</li>
+    <li>Singleton 很方便，為什麼反而常常讓耦合變高？</li>
+    <li>哪些情況下，直接呼叫、不用任何模式反而是比較好的選擇？</li>
+    <li>請 AI Agent 幫你加一個小功能，先問它打算改哪些檔案。數量比你預期的多還是少？為什麼？</li>
+  </ol>
+  <h3>看自己程式碼時的檢查清單</h3>
+  <ul class="check">
+    <li>這個類別的 <code>#include</code> 清單裡，有沒有「我其實不該認識」的類別？</li>
+    <li>有沒有 <code>Cast&lt;具體類別&gt;</code> 是可以換成介面或事件的？</li>
+    <li>加一個新功能時，我需要修改幾個既有的檔案？理想是只新增、少修改。</li>
+    <li>有沒有一組 <code>bool</code> 其實是在表達「目前處於哪個狀態」？</li>
+    <li>企劃想調數值時，需不需要重新編譯？</li>
+    <li>這份資料在換地圖之後還需要嗎？它放的地方活得夠久嗎？</li>
+    <li>我加的這層抽象，是因為現在真的需要，還是因為「以後可能會用到」？</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>12. 來源與延伸閱讀</h2>
+  <h3>引用來源</h3>
+  <ul class="src">
+    <li>Robert Nystrom，《Game Programming Patterns》，全書可免費線上閱讀。<a href="https://gameprogrammingpatterns.com/contents.html" target="_blank" rel="noopener">https://gameprogrammingpatterns.com/contents.html</a>（<a href="https://gpp.tkchu.me/" target="_blank" rel="noopener">簡體中文譯本</a>）</li>
+    <li>Robert Nystrom，〈Architecture, Performance, and Games〉，《Game Programming Patterns》導論。<a href="https://gameprogrammingpatterns.com/architecture-performance-and-games.html" target="_blank" rel="noopener">https://gameprogrammingpatterns.com/architecture-performance-and-games.html</a></li>
+    <li>Ali Elzoheiry，〈The Most Common Mistake Beginners Make in Unreal Engine | UE5 Observer Pattern〉，YouTube。<a href="https://www.youtube.com/watch?v=YFtLd-bKl-U" target="_blank" rel="noopener">https://www.youtube.com/watch?v=YFtLd-bKl-U</a></li>
+    <li>搞笑談軟工（Teddy Chen），〈內聚與耦合〉，YouTube，2023-11-16。<a href="https://www.youtube.com/watch?v=CKewO09THko" target="_blank" rel="noopener">https://www.youtube.com/watch?v=CKewO09THko</a></li>
+    <li>ExplainThis 軟體工程白話聊，〈透過「低耦合」讓程式碼更容易修改〉，YouTube。<a href="https://www.youtube.com/watch?v=vNO2arWYzi0" target="_blank" rel="noopener">https://www.youtube.com/watch?v=vNO2arWYzi0</a></li>
+    <li>ExplainThis 軟體工程白話聊，〈透過「高內聚」讓改動範圍降低〉，YouTube。<a href="https://www.youtube.com/watch?v=ZRw7taEHF58" target="_blank" rel="noopener">https://www.youtube.com/watch?v=ZRw7taEHF58</a></li>
+    <li>Fireship，〈10 Design Patterns Explained in 10 Minutes〉，YouTube。<a href="https://www.youtube.com/watch?v=tv-_1er1mWI" target="_blank" rel="noopener">https://www.youtube.com/watch?v=tv-_1er1mWI</a></li>
+    <li>Alex Forsythe，〈The Unreal Engine Game Framework: From int main() to BeginPlay〉，YouTube。<a href="https://www.youtube.com/watch?v=IaU2Hue-ApI" target="_blank" rel="noopener">https://www.youtube.com/watch?v=IaU2Hue-ApI</a></li>
+    <li>Epic Games，Unreal Engine 文件：<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine" target="_blank" rel="noopener">Gameplay Framework</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/delegates-and-lambda-functions-in-unreal-engine" target="_blank" rel="noopener">Delegates</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/interfaces-in-unreal-engine" target="_blank" rel="noopener">Interfaces</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/components-in-unreal-engine" target="_blank" rel="noopener">Components</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-subsystems-in-unreal-engine" target="_blank" rel="noopener">Programming Subsystems</a>。</li>
+    <li>蔡昇達，《設計模式與遊戲開發的完美結合》，博碩文化，2016。<a href="https://www.kingstone.com.tw/basic/2013120365971/" target="_blank" rel="noopener">https://www.kingstone.com.tw/basic/2013120365971/</a>；範例專案：<a href="https://github.com/sttsai/PBaseDefense_Unity3D" target="_blank" rel="noopener">https://github.com/sttsai/PBaseDefense_Unity3D</a></li>
+    <li>DORA（Google Cloud），〈2025 State of AI-assisted Software Development〉。<a href="https://dora.dev/dora-report-2025/" target="_blank" rel="noopener">https://dora.dev/dora-report-2025/</a></li>
+    <li>METR，〈Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity〉，2025-07-10。<a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/</a></li>
+    <li>TechCrunch，〈Report: AI coding assistants aren't a panacea〉，2025-02-21（報導 GitClear 的程式碼品質研究）。<a href="https://techcrunch.com/2025/02/21/report-ai-coding-assistants-arent-a-panacea" target="_blank" rel="noopener">https://techcrunch.com/2025/02/21/report-ai-coding-assistants-arent-a-panacea</a></li>
+    <li>Anthropic，〈Claude Code Best Practices〉。<a href="https://www.anthropic.com/engineering/claude-code-best-practices" target="_blank" rel="noopener">https://www.anthropic.com/engineering/claude-code-best-practices</a></li>
+    <li>Epic Games，〈Unreal Engine Actor Lifecycle〉。<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-actor-lifecycle" target="_blank" rel="noopener">https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-actor-lifecycle</a></li>
+    <li>Unity Technologies，〈Order of execution for event functions〉。<a href="https://docs.unity3d.com/Manual/execution-order.html" target="_blank" rel="noopener">https://docs.unity3d.com/Manual/execution-order.html</a></li>
+    <li>Frederick P. Brooks Jr.，《The Mythical Man-Month: Essays on Software Engineering》，Addison-Wesley，1975；20 週年紀念版 1995。<a href="https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953" target="_blank" rel="noopener">https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953</a></li>
+    <li>Frederick P. Brooks Jr.，〈No Silver Bullet: Essence and Accidents of Software Engineering〉，1986。<a href="https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf" target="_blank" rel="noopener">https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf</a></li>
+    <li>Peter Naur、Brian Randell 編，〈Software Engineering: Report on a conference sponsored by the NATO Science Committee〉，1968。<a href="http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF" target="_blank" rel="noopener">http://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF</a></li>
+    <li>Object Management Group，Unified Modeling Language 規格。<a href="https://www.omg.org/spec/UML/" target="_blank" rel="noopener">https://www.omg.org/spec/UML/</a></li>
+    <li>圖片：<a href="https://commons.wikimedia.org/wiki/File:CouplingVsCohesion.svg" target="_blank" rel="noopener">CouplingVsCohesion.svg</a>（Евгений Мирошниченко，CC0）、<a href="https://commons.wikimedia.org/wiki/File:Observer_w_update.svg" target="_blank" rel="noopener">Observer w update.svg</a>（Gregorybleiker，CC BY-SA 4.0）、<a href="https://commons.wikimedia.org/wiki/File:Fred_Brooks.jpg" target="_blank" rel="noopener">Fred_Brooks.jpg</a>（SD&amp;M，CC BY-SA 3.0），Wikimedia Commons。</li>
+  </ul>
+  <h3>想更深入</h3>
+  <ul class="src">
+    <li><a href="https://refactoringguru.cn/design-patterns" target="_blank" rel="noopener">Refactoring.Guru：設計模式</a>。每個模式都有圖解、情境與多種語言的範例（中文版為簡體）。</li>
+    <li>Erich Gamma、Richard Helm、Ralph Johnson、John Vlissides，《Design Patterns: Elements of Reusable Object-Oriented Software》，1994。設計模式的原典，即俗稱的 GoF。</li>
+    <li>Robert C. Martin 提出的 SOLID 五原則，其中「單一職責」與「依賴反轉」和本頁的內聚、耦合直接相關。</li>
+    <li>CodeAesthetic，<a href="https://www.youtube.com/watch?v=hxGOiiR9ZKg" target="_blank" rel="noopener">〈The Flaws of Inheritance〉</a>與<a href="https://www.youtube.com/watch?v=J1f5b4vcxCQ" target="_blank" rel="noopener">〈Dependency Injection, The Best Pattern〉</a>，YouTube。用動畫講「組合代替繼承」與「依賴注入」。</li>
+  </ul>
+</section>
+
+<footer>TNDA 補充教材 · 探討程式架構</footer>
+</main>
+</div>
+<script>
+// 深淺色偏好只存在本機瀏覽器；儲存失敗時照常顯示
+(function(){
+  var root=document.documentElement,key='tnda-wiki-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+})();
+</script>
+<script>
+// 影片：短片跳轉；YouTube 縮圖在 http(s) 下改為頁內播放
+(function(){
+  var v=document.getElementById('xvid');
+  document.querySelectorAll('button[data-seek]').forEach(function(b){
+    b.addEventListener('click',function(){
+      v.currentTime=parseFloat(b.dataset.seek);
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+      v.scrollIntoView({block:'center',behavior:'smooth'});
+    });
+  });
+  // YouTube：以 http(s) 開啟時在頁面內播放，時間標籤直接跳到該秒數
+  if(/^https?:$/.test(location.protocol)){
+    var src=function(id,start){
+      return 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&cc_load_policy=1'+(start?'&start='+start:'');
+    };
+    var playIn=function(holder,id,start,label){
+      var f=holder.querySelector('iframe');
+      if(!f){
+        f=document.createElement('iframe');
+        f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen=true;
+        f.referrerPolicy='strict-origin-when-cross-origin';
+        f.title=label||'YouTube';
+        holder.removeAttribute('href');holder.classList.add('playing');
+        holder.querySelectorAll('img').forEach(function(n){n.remove();});
+        holder.appendChild(f);
+      }
+      f.src=holder.dataset.fb?'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href='+encodeURIComponent(holder.dataset.fb):src(id,start);
+    };
+    document.querySelectorAll('a.yt').forEach(function(a){
+      a.addEventListener('click',function(e){
+        if(a.querySelector('iframe'))return;
+        e.preventDefault();playIn(a,a.dataset.yt,0,a.getAttribute('aria-label'));
+      });
+    });
+    // 浮動播放器：影片卡片不在同一節時使用
+    var fl=document.createElement('div');fl.className='yt-float';fl.hidden=true;
+    fl.innerHTML='<button type="button" aria-label="關閉影片">✕ 關閉</button><div class="yt playing"></div>';
+    document.body.appendChild(fl);
+    var flBox=fl.querySelector('.yt');
+    fl.querySelector('button').addEventListener('click',function(){flBox.replaceChildren();fl.hidden=true;});
+    document.querySelectorAll('a.ts').forEach(function(a){
+      var m=/[?&]v=([\w-]+)/.exec(a.href);if(!m)return;
+      var t=/[?&]t=(\d+)/.exec(a.href),id=m[1],start=t?+t[1]:0;
+      a.addEventListener('click',function(e){
+        e.preventDefault();
+        var card=document.querySelector('.yt[data-yt="'+id+'"]');
+        if(card&&card.closest('section')===a.closest('section')){
+          flBox.replaceChildren();fl.hidden=true;
+          playIn(card,id,start,card.getAttribute('aria-label'));
+          card.scrollIntoView({block:'nearest',behavior:'smooth'});
+        }else{
+          fl.hidden=false;playIn(flBox,id,start,'YouTube');
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function radio(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:'';}
+  function onRadio(name,fn){document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){r.addEventListener('change',fn);});}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  /* ---------- 2. 漣漪效應：一步一步長出來的相依關係圖 ---------- */
+  (function(){
+    var root=$('demoRipple');if(!root)return;
+    var svg=root.querySelector('svg'),out=$('rippleOut'),btn=$('rippleNext'),rst=$('rippleReset'),cnt=$('rippleCount'),NS='http://www.w3.org/2000/svg';
+    var W=128,H=46;
+    var nodes={
+      ch:{x:360,y:118,t:'角色',s:'Character'},
+      bar:{x:104,y:52,t:'血條 UI',s:'Widget'},
+      sfx:{x:104,y:160,t:'受擊音效',s:'Audio'},
+      cam:{x:104,y:268,t:'鏡頭',s:'Camera'},
+      gm:{x:616,y:52,t:'回合裁判',s:'GameMode'},
+      ai:{x:616,y:160,t:'CPU AI',s:'AIController'},
+      inp:{x:616,y:268,t:'玩家輸入',s:'PlayerController'},
+      tbl:{x:360,y:268,t:'招式資料表',s:'DataTable'}
+    };
+    /* 每一步是一個新功能；[A,B] 代表「A 的程式碼裡認識 B」 */
+    var steps=[
+      {name:'先有一個角色',node:['ch'],tight:[],loose:[],dt:'專案從一個角色開始，還沒有任何連線。',dl:'專案從一個角色開始，還沒有任何連線。'},
+      {name:'玩家輸入',node:['inp'],tight:[['inp','ch']],loose:[['inp','ch']],dt:'玩家輸入操作角色。兩種寫法在這一步一樣。',dl:'玩家輸入操作角色。兩種寫法在這一步一樣。'},
+      {name:'招式資料表',node:['tbl'],tight:[['ch','tbl']],loose:[['ch','tbl']],dt:'角色出招時去查資料表。資料表很穩定，被認識沒有關係。',dl:'角色出招時去查資料表。資料表很穩定，被認識沒有關係。'},
+      {name:'血條 UI',node:['bar'],tight:[['ch','bar']],loose:[['bar','ch']],dt:'角色受傷時，直接呼叫血條更新。角色開始認識 UI。',dl:'角色只廣播「血量變了」，血條自己來訂閱。箭頭是血條指向角色。'},
+      {name:'受擊音效',node:['sfx'],tight:[['ch','sfx']],loose:[['sfx','ch']],dt:'角色受傷時，再多呼叫一行播音效。',dl:'音效也訂閱同一個事件。角色的程式碼沒有動。'},
+      {name:'鏡頭',node:['cam'],tight:[['ch','cam'],['cam','ch']],loose:[['cam','ch']],dt:'鏡頭要跟著角色，角色受傷又要叫鏡頭震動：兩邊互相認識了。',dl:'鏡頭跟著角色，也訂閱受傷事件。還是只有一個方向。'},
+      {name:'回合裁判',node:['gm'],tight:[['gm','ch'],['ch','gm'],['gm','bar']],loose:[['gm','ch']],dt:'裁判要看角色血量；角色倒下時直接通知裁判；裁判還順手去改血條上的回合數。',dl:'裁判訂閱角色的事件，自己判斷勝負。'},
+      {name:'CPU AI',node:['ai'],tight:[['ai','ch']],loose:[['ai','ch']],dt:'AI 操作另一名角色。',dl:'AI 操作另一名角色。'},
+      {name:'暫停時血條變灰',node:[],tight:[['inp','bar']],loose:[['bar','gm']],dt:'趕時間，在玩家輸入裡直接找血條改顏色。又多一條線，而且沒有加任何新類別。',dl:'血條訂閱裁判的暫停事件。新的線仍然從 UI 往外指。'}
+    ];
+    var step=0,sel=null,fresh=true;
+    function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+    function clip(a,b){
+      var dx=b.x-a.x,dy=b.y-a.y,hw=W/2+4,hh=H/2+4;
+      var k=Math.min(dx?hw/Math.abs(dx):Infinity,dy?hh/Math.abs(dy):Infinity);
+      return {x:a.x+dx*k,y:a.y+dy*k};
+    }
+    function current(mode){
+      var ns=[],es=[],i;
+      for(i=0;i<=step;i++){ns=ns.concat(steps[i].node);es=es.concat(steps[i][mode]);}
+      return {nodes:ns,edges:es};
+    }
+    function dependents(list,id){
+      var seen={},queue=[id];
+      while(queue.length){var cur=queue.shift();list.forEach(function(e){if(e[1]===cur&&!seen[e[0]]&&e[0]!==id){seen[e[0]]=true;queue.push(e[0]);}});}
+      return seen;
+    }
+    function draw(){
+      var mode=radio('rippleMode'),cur=current(mode),list=cur.edges,st=steps[step];
+      if(sel&&cur.nodes.indexOf(sel)<0)sel=null;
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      var defs=el('defs',{},svg);
+      [['rpA','rp-head'],['rpB','rp-head-hot'],['rpC','rp-head-new']].forEach(function(m){
+        var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+        el('path',{d:'M0 0L10 5L0 10z','class':m[1]},mk);
+      });
+      var hit=sel?dependents(list,sel):{};
+      list.forEach(function(e){
+        var a=nodes[e[0]],b=nodes[e[1]];
+        var both=list.some(function(o){return o[0]===e[1]&&o[1]===e[0];});
+        var p=clip(a,b),q=clip(b,a);
+        if(both){var dx=q.x-p.x,dy=q.y-p.y,len=Math.sqrt(dx*dx+dy*dy)||1,ox=-dy/len*7,oy=dx/len*7;p={x:p.x+ox,y:p.y+oy};q={x:q.x+ox,y:q.y+oy};}
+        var hot=sel&&(e[1]===sel||hit[e[1]])&&hit[e[0]];
+        var isNew=fresh&&!sel&&st[mode].indexOf(e)>=0;
+        el('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,'class':'rp-edge'+(hot?' hot':'')+(isNew?' new':''),'marker-end':'url(#'+(hot?'rpB':isNew?'rpC':'rpA')+')'},svg);
+      });
+      cur.nodes.forEach(function(id){
+        var n=nodes[id],isNew=fresh&&!sel&&st.node.indexOf(id)>=0;
+        var g=el('g',{'class':'rp-node'+(id===sel?' sel':'')+(hit[id]?' hit':'')+(isNew?' new':''),tabindex:'0',role:'button','aria-label':n.t},svg);
+        el('rect',{x:n.x-W/2,y:n.y-H/2,width:W,height:H,rx:8},g);
+        var t=el('text',{x:n.x,y:n.y-1,'text-anchor':'middle'},g);t.textContent=n.t;
+        var s=el('text',{x:n.x,y:n.y+15,'text-anchor':'middle','class':'sub'},g);s.textContent=n.s;
+        function pick(){sel=(sel===id?null:id);draw();}
+        g.addEventListener('click',pick);
+        g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();}});
+      });
+      var done=step>=steps.length-1;
+      btn.disabled=done;btn.textContent=done?'已全部加完':'＋ 加下一個功能';
+      cnt.textContent='第 '+step+' / '+(steps.length-1)+' 步　類別 '+cur.nodes.length+'　連線 '+list.length;
+      if(!sel){
+        out.innerHTML='<b>'+(step?'加入「'+st.name+'」：':st.name+'。')+'</b>'+(mode==='tight'?st.dt:st.dl)+(done?' 現在點任何一個方塊，看看修改它會波及誰。':'');
+        return;
+      }
+      var names=Object.keys(hit).map(function(k){return nodes[k].t;});
+      out.innerHTML=names.length
+        ?'修改「'+nodes[sel].t+'」之後，要跟著檢查的類別有 <b class="bad">'+names.length+' 個</b>：'+names.join('、')+'。'
+        :'修改「'+nodes[sel].t+'」之後，要跟著檢查的類別有 <b>0 個</b>。沒有人認識它，所以可以放心改。';
+    }
+    btn.addEventListener('click',function(){if(step<steps.length-1){step++;sel=null;fresh=true;draw();}});
+    rst.addEventListener('click',function(){step=0;sel=null;fresh=true;draw();});
+    onRadio('rippleMode',function(){fresh=true;draw();});draw();
+  })();
+
+  /* ---------- 4. 內聚：把大類別依職責拆開 ---------- */
+  (function(){
+    var area=$('cohArea');if(!area)return;
+    var out=$('cohOut'),btn=$('cohToggle'),split=false;
+    var groups={
+      ui:{name:'血條顯示',cls:'UHealthBarWidget'},
+      combat:{name:'連段規則',cls:'UComboComponent'},
+      audio:{name:'受擊音效',cls:'UHitAudioComponent'},
+      move:{name:'移動手感',cls:'UFighterMovement'}
+    };
+    var fns=[['MoveForward','move'],['UpdateHealthBar','ui'],['CheckComboWindow','combat'],['PlayHitSound','audio'],['Jump','move'],['FlashDamageNumber','ui'],['AddComboCount','combat'],['UpdateFacing','move'],['PlayVoice','audio'],['ResetCombo','combat'],['SetBarColor','ui'],['ApplyFriction','move']];
+    function box(title,list,task,cls){
+      var h='<div class="coh-box '+cls+'"><h5>'+title+'</h5><div class="coh-fns">';
+      list.forEach(function(f){h+='<span class="coh-fn'+(f[1]===task?' on':'')+'">'+f[0]+'()</span>';});
+      return h+'</div></div>';
+    }
+    function draw(){
+      var task=radio('cohTask'),g=groups[task];
+      var mine=fns.filter(function(f){return f[1]===task;}).length;
+      if(!split){
+        area.innerHTML=box('AFighter（一個類別包辦所有事）',fns,task,'focus');
+        out.innerHTML='要改「'+g.name+'」，得打開 <code>AFighter</code>，在 <b class="bad">'+fns.length+' 個</b>函式裡找出相關的 '+mine+' 個。其餘 '+(fns.length-mine)+' 個和這次修改無關，卻住在同一個檔案裡，一不小心就會被碰壞。';
+        btn.textContent='依職責拆開';
+      }else{
+        area.innerHTML=Object.keys(groups).map(function(k){
+          return box(groups[k].cls,fns.filter(function(f){return f[1]===k;}),task,k===task?'focus':'dim');
+        }).join('');
+        out.innerHTML='要改「'+g.name+'」，只需要打開 <code>'+g.cls+'</code>。裡面 <b>'+mine+' 個</b>函式全都和這次修改有關，其他三個類別連看都不用看。';
+        btn.textContent='合併回一個類別';
+      }
+    }
+    btn.addEventListener('click',function(){split=!split;draw();});
+    onRadio('cohTask',draw);draw();
+  })();
+
+  /* ---------- 6-1. Observer：直接呼叫 vs 廣播事件 ---------- */
+  (function(){
+    var root=$('demoObserver');if(!root)return;
+    var wires=$('obsWires'),code=$('obsCode'),out=$('obsOut'),hpEl=$('obsHp'),ch=$('obsChar');
+    var boxes=[].slice.call(root.querySelectorAll('#obsListeners input'));
+    var hp=100,combo=0,lastAdded=null;
+    var L={
+      bar:{name:'血條 UI',cls:'UHealthBarWidget',mem:'HealthBar',call:'SetHealth(HP)',fn:'Refresh',say:function(){return '血條變成 '+hp+' / 100';}},
+      sfx:{name:'受擊音效',cls:'UHitSoundPlayer',mem:'HitSound',call:'Play()',fn:'PlayHit',say:function(){return '播放「砰！」';}},
+      cam:{name:'鏡頭震動',cls:'AFightCamera',mem:'Camera',call:'Shake()',fn:'Shake',say:function(){return '畫面晃了一下';}},
+      combo:{name:'連段計數',cls:'UComboCounter',mem:'Combo',call:'AddHit()',fn:'AddHit',say:function(){return combo+' Hit!';}},
+      pad:{name:'手把震動',cls:'URumblePlayer',mem:'Rumble',call:'Pulse()',fn:'Pulse',say:function(){return '手把震了一下';}}
+    };
+    function active(){return boxes.filter(function(b){return b.checked;}).map(function(b){return b.dataset.k;});}
+    function line(s,k){return (k&&k===lastAdded?'<span class="add">':'')+esc(s)+(k&&k===lastAdded?'</span>':'')+'\n';}
+    function draw(fire){
+      var mode=radio('obsMode'),act=active(),h='';
+      hpEl.textContent='HP '+hp;
+      act.forEach(function(k){
+        h+='<div class="obs-l'+(fire?' fire':'')+'"><span>'+L[k].name+'</span><span class="arrow">'+(mode==='direct'?'← 角色呼叫它':'→ 自己訂閱角色')+'</span><span class="say">'+(fire?L[k].say():'')+'</span></div>';
+      });
+      wires.innerHTML=h||'<div class="obs-empty">目前沒有任何功能在關心血量。</div>';
+      var c='';
+      if(mode==='direct'){
+        c+=line('// Fighter.cpp');
+        act.forEach(function(k){c+=line('#include "'+L[k].cls.slice(1)+'.h"',k);});
+        c+=line('')+line('void AFighter::TakeHit(int32 Damage)')+line('{')+line('    HP -= Damage;');
+        act.forEach(function(k){c+=line('    '+L[k].mem+'->'+L[k].call+';',k);});
+        c+=line('}');
+        out.innerHTML='角色的程式碼認識 <b class="bad">'+act.length+' 個</b>類別。每勾一個新功能，<code>Fighter.cpp</code> 就要多一個 <code>#include</code> 和一行呼叫；拿掉功能時也得回來刪。';
+      }else{
+        c+=line('// Fighter.cpp（不管有幾個聽眾，都長這樣）')+line('void AFighter::TakeHit(int32 Damage)')+line('{')+line('    HP -= Damage;')+line('    OnHealthChanged.Broadcast(HP);')+line('}')+line('');
+        c+=line('// 各功能在「自己的」檔案裡訂閱');
+        act.forEach(function(k){c+=line('// '+L[k].cls.slice(1)+'.cpp',k)+line('Fighter->OnHealthChanged.AddDynamic(this, &'+L[k].cls+'::'+L[k].fn+');',k);});
+        out.innerHTML='角色的程式碼認識 <b>0 個</b>聽眾。目前有 '+act.length+' 個功能訂閱了事件，新增或拿掉任何一個，<code>Fighter.cpp</code> 都不用動。';
+      }
+      code.innerHTML=c;
+    }
+    $('obsHit').addEventListener('click',function(){
+      if(hp<=0){hp=100;combo=0;}
+      hp=Math.max(0,hp-10);combo++;lastAdded=null;
+      ch.classList.add('shake');setTimeout(function(){ch.classList.remove('shake');},120);
+      draw(true);
+    });
+    $('obsReset').addEventListener('click',function(){hp=100;combo=0;lastAdded=null;draw(false);});
+    boxes.forEach(function(b){b.addEventListener('change',function(){lastAdded=b.checked?b.dataset.k:null;draw(false);});});
+    onRadio('obsMode',function(){lastAdded=null;draw(false);});
+    draw(false);
+  })();
+
+  /* ---------- 6-2. State：三個 bool vs 狀態機 ---------- */
+  (function(){
+    var root=$('demoState');if(!root)return;
+    var view=$('stView'),out=$('stOut');
+    var EV={attack:'按下攻擊',block:'按住防禦',release:'放開防禦',hit:'被打中',end:'動作結束'};
+    var f,state,log;
+    var T={
+      Neutral:{attack:'Attacking',block:'Blocking',hit:'Hitstun'},
+      Attacking:{hit:'Hitstun',end:'Neutral'},
+      Blocking:{release:'Neutral',hit:'Blocking'},
+      Hitstun:{hit:'Hitstun',end:'Neutral'}
+    };
+    function reset(){f={bAttacking:false,bBlocking:false,bHitstun:false};state='Neutral';log=[];}
+    function chips(list){return '<div class="st-chips">'+list.map(function(c){return '<span class="st-chip '+c[1]+'">'+c[0]+'</span>';}).join('')+'</div>';}
+    function draw(){
+      var mode=radio('stMode'),h='';
+      if(mode==='flags'){
+        var on=Object.keys(f).filter(function(k){return f[k];});
+        var bad=on.length>1;
+        h+=chips(Object.keys(f).map(function(k){return [k+' = '+f[k],f[k]?(bad?'bad':'on'):''];}));
+        h+='<p class="st-note">3 個 bool 一共有 8 種組合，但合理的只有 4 種（都沒有、只有攻擊、只有防禦、只有受擊）。另外 4 種都是 bug。</p>';
+        out.innerHTML=bad
+          ?'<b class="bad">矛盾狀態：</b>角色現在同時是「'+on.map(function(k){return {bAttacking:'攻擊中',bBlocking:'防禦中',bHitstun:'受擊硬直'}[k];}).join('」又是「')+'」。要避免它，每一個改 bool 的地方都得記得檢查另外兩個。'
+          :'目前狀態合理。試試「按下攻擊」之後再「按住防禦」，或是攻擊到一半「被打中」。';
+      }else{
+        h+=chips(Object.keys(T).map(function(k){return [k,k===state?'on':''];}));
+        var ok=Object.keys(T[state]).map(function(e){return EV[e]+' → '+T[state][e];}).join('　｜　');
+        h+='<p class="st-note">'+state+' 狀態只接受：'+ok+'</p>';
+        out.innerHTML='狀態只有一個變數，永遠只會是 4 種其中之一，<b>不可能出現矛盾組合</b>。規則集中在一張轉換表裡，要查「硬直中能不能出招」只要看 Hitstun 那一列。';
+      }
+      h+='<pre class="st-log">'+(log.length?esc(log.slice(-8).join('\n')):'（還沒有事件，按上面的按鈕）')+'</pre>';
+      view.innerHTML=h;
+      var lg=view.querySelector('.st-log');lg.scrollTop=lg.scrollHeight;
+    }
+    function fire(ev){
+      if(ev==='reset'){reset();draw();return;}
+      if(radio('stMode')==='flags'){
+        /* 刻意寫成「每個事件只管自己的 bool」的常見寫法 */
+        if(ev==='attack')f.bAttacking=true;
+        else if(ev==='block')f.bBlocking=true;
+        else if(ev==='release')f.bBlocking=false;
+        else if(ev==='hit')f.bHitstun=true;
+        else if(ev==='end'){if(f.bAttacking)f.bAttacking=false;else f.bHitstun=false;}
+        log.push(EV[ev]+'  →  '+Object.keys(f).filter(function(k){return f[k];}).join(' + ')||EV[ev]);
+        if(!Object.keys(f).some(function(k){return f[k];}))log[log.length-1]=EV[ev]+'  →  （三個都是 false）';
+      }else{
+        var next=T[state][ev];
+        if(!next){log.push(EV[ev]+'  →  '+state+' 不接受這個事件，忽略');}
+        else{log.push(EV[ev]+'  →  '+state+' ⇒ '+next+(state==='Blocking'&&ev==='hit'?'（防住了）':''));state=next;}
+      }
+      draw();
+    }
+    root.querySelectorAll('[data-ev]').forEach(function(b){b.addEventListener('click',function(){fire(b.dataset.ev);});});
+    onRadio('stMode',function(){reset();draw();});
+    reset();draw();
+  })();
+
+  /* ---------- 10. Brooks：人數與溝通管道 ---------- */
+  (function(){
+    var root=$('demoBrooks');if(!root)return;
+    var svg=root.querySelector('svg'),out=$('brOut'),rng=$('brN'),nv=$('brNv'),NS='http://www.w3.org/2000/svg';
+    function el(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);svg.appendChild(e);return e;}
+    function draw(){
+      var n=parseInt(rng.value,10),ch=n*(n-1)/2,pts=[],i,j;
+      nv.textContent=n;
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      for(i=0;i<n;i++){var a=-Math.PI/2+i*2*Math.PI/n;pts.push({x:360+Math.cos(a)*220,y:130+Math.sin(a)*100});}
+      for(i=0;i<n;i++)for(j=i+1;j<n;j++)el('line',{x1:pts[i].x,y1:pts[i].y,x2:pts[j].x,y2:pts[j].y,'class':'rp-edge'});
+      pts.forEach(function(p){el('circle',{cx:p.x,cy:p.y,r:13,'class':'br-dot'});});
+      out.innerHTML=n+' 個人之間有 <b'+(ch>20?' class="bad"':'')+'>'+ch+' 條</b>溝通管道。'+(n>=8?'每多一個人，就要再多 '+n+' 條。':'再加一個人，會多 '+n+' 條。');
+    }
+    rng.addEventListener('input',draw);draw();
+  })();
+})();
+</script>
+<script id="reading-navigation">
+(() => {
+  const article=document.querySelector('article.paper,main');
+  const nav=document.querySelector('.quick-nav,nav.toc');
+  if(!article||!nav)return;
+  if(nav.matches('nav.toc'))nav.classList.add('quick-nav','sidebar');
+  const bar=document.createElement('div');bar.className='reading-bar';
+  bar.innerHTML='<span class="reading-label">整體閱讀進度</span><progress max="100" value="0" aria-label="整體閱讀進度"></progress><span class="reading-percent">0%</span>';
+  document.body.prepend(bar);
+  const progress=bar.querySelector('progress'),percent=bar.querySelector('.reading-percent');
+  const list=document.createElement('ul');list.className='nav-tree';
+  const nodes=[],headingPath=[];let headingLevel=2;
+  function makeAnchor(key){
+    let hash=2166136261;
+    for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+    const base='reading-'+hash.toString(16);let id=base,suffix=1;
+    while(document.getElementById(id))id=base+'-'+(++suffix);
+    return id;
+  }
+  for(const el of article.querySelectorAll('h2,h3,h4,h5,p,summary')){
+    if(el.closest('figure,pre,blockquote,.card'))continue;
+    const tag=el.tagName.toLowerCase();let level;
+    if(/^h[2-5]$/.test(tag)){level=+tag[1];headingLevel=level;headingPath.length=level;headingPath[level]=el.textContent.trim();}
+    else if(tag==='summary')level=Math.min(headingLevel+2,6);
+    else{
+      if(el.children.length!==1||el.firstElementChild.tagName!=='STRONG'||el.textContent.trim()!==el.firstElementChild.textContent.trim()||el.textContent.trim().length>85)continue;
+      if(el.closest('details'))continue;
+      level=Math.min(headingLevel+1,6);
+    }
+    if(!el.id)el.id=makeAnchor(headingPath.join('/')+'/'+tag+'/'+el.textContent.trim());
+    nodes.push({el,level,text:el.textContent.trim(),parents:[]});
+  }
+  const stack=[];
+  for(const node of nodes){
+    while(stack.length&&stack.at(-1).level>=node.level)stack.pop();
+    const parent=stack.at(-1);let container=list;
+    if(parent){
+      if(!parent.children){parent.children=document.createElement('ul');parent.children.id='reading-children-'+nodes.indexOf(parent);parent.li.append(parent.children);}
+      container=parent.children;node.parents=[...parent.parents,parent];
+    }
+    const li=document.createElement('li'),row=document.createElement('div'),link=document.createElement('a');
+    row.className='nav-row';link.href='#'+node.el.id;link.textContent=node.text;row.append(link);li.append(row);container.append(li);
+    Object.assign(node,{li,row,link});stack.push(node);
+  }
+  function expand(node,open){if(!node.children)return;node.children.hidden=!open;node.button.setAttribute('aria-expanded',String(open));node.button.textContent=open?'▾':'▸';}
+  for(const node of nodes){
+    if(node.children){
+      const button=document.createElement('button');button.type='button';button.className='nav-toggle';button.setAttribute('aria-label','展開或收合：'+node.text);button.setAttribute('aria-controls',node.children.id);node.button=button;node.row.prepend(button);
+      expand(node,node.level===2);button.addEventListener('click',()=>expand(node,node.children.hidden));
+    }else{const spacer=document.createElement('span');spacer.className='nav-spacer';spacer.setAttribute('aria-hidden','true');node.row.prepend(spacer);}
+  }
+  nav.replaceChildren();const title=document.createElement('p');title.className='quick-nav-title';title.textContent='本頁導覽';nav.append(title,list);
+  function reveal(target){
+    for(let p=target.parentElement;p&&p!==article;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+    if(target.tagName==='SUMMARY')target.parentElement.open=true;
+  }
+  for(const node of nodes)node.link.addEventListener('click',event=>{
+    event.preventDefault();reveal(node.el);node.parents.forEach(p=>expand(p,true));
+    history.pushState(null,'','#'+node.el.id);node.el.scrollIntoView({block:'start'});update();
+  });
+  let active=null,pending=false;
+  function update(){
+    pending=false;
+    const rect=article.getBoundingClientRect(),start=rect.top+scrollY,end=rect.bottom+scrollY-innerHeight;
+    const value=end<=start?100:Math.round(Math.max(0,Math.min(1,(scrollY-start)/(end-start)))*100);
+    progress.value=value;percent.textContent=value+'%';
+    let current=nodes[0];
+    for(const node of nodes){if(node.el.getClientRects().length&&node.el.getBoundingClientRect().top<=110)current=node;}
+    if(current&&current!==active){
+      if(active)active.link.removeAttribute('aria-current');active=current;current.link.setAttribute('aria-current','location');current.parents.forEach(p=>expand(p,true));
+      const sidebar=nav.closest('.sidebar'),r=current.link.getBoundingClientRect(),s=sidebar.getBoundingClientRect();
+      if(r.top<s.top||r.bottom>s.bottom)sidebar.scrollTop+=r.top-s.top-sidebar.clientHeight/3;
+    }
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+  function followHash(){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target&&article.contains(target)){reveal(target);requestAnimationFrame(()=>{target.scrollIntoView({block:'start'});update();});}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('hashchange',followHash);article.addEventListener('toggle',schedule,true);
+  new ResizeObserver(schedule).observe(article);update();if(location.hash)followHash();
+})();
+</script>
+</body>
+</html>
